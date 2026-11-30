@@ -349,6 +349,7 @@ the play timer*); lock it to turn them back on, always allowed.
 | Play time this week | The last 7 days, with each day's (`days`), each game's (`games`) and each account's (`accounts`) minutes. | this integration's; once PlayGuard or its agent has published play time |
 | Play ends | While a game is played, when play has to stop: the end of today's limit or bedtime, whichever comes first (attribute `ends_by`: `limit` or `bedtime`). For a countdown on a dashboard, a watch or a Live Activity. | this integration's; unknown when no game is played, when games are already blocked, with the play timer off, or with neither a limit nor bedtime |
 | *Account*'s play time today, *Account*'s play time this week | One pair per user account, created as the console speaks of it (its name, or its play time). Minutes, the week's shown in hours. | this integration's; unknown when nobody's time was read (the app reads the accounts when asked, the agent from the play log) |
+| Next break | When the next eye-care break is due: the console asks for one after the *Break interval* of continuous play (needs the Boréale agent, with breaks set up in PlayGuard). | unknown without breaks, or when no break is armed |
 | Last seen | When the console last said something (its state comes every 30 s while it is awake). | diagnostic, this integration's |
 | Now playing | The game being played, by name (attributes `app_id`, `since`). Games only: a homebrew or a system program is *Current app*. | unknown while PlayGuard is open, or when no game is played |
 | Current app | The app in front, of any type, by name; attribute `type`: `game`, `homebrew`, `system` (a system program, by its id when its name is unknown) or `applet` (Boréale's own applet, named *Boréale*), plus `app_id` and `since`. The agent gives the kind (an older one gives games only). | this integration's; unknown when no app is in front (the HOME menu) |
@@ -362,6 +363,8 @@ the play timer*); lock it to turn them back on, always allowed.
 day* (unknown when the days differ), *Max screentime today* (today only; the
 usual limit comes back tomorrow), *Limit Sunday* … *Limit Saturday*
 (disabled by default).
+
+Also numbers (config, minutes): *Break interval* (0 to 240; 0 means no breaks: the continuous play after which a break is asked) and *Break length* (1 to 60: how long play must stop for it to count as one). They are written through the Boréale agent.
 
 **Time** (config): *Bedtime* (when the alarm sounds), *Wake-up time* (when
 play is allowed again).

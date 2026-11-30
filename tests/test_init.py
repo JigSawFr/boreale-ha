@@ -59,6 +59,9 @@ async def test_entities_from_the_state(hass: HomeAssistant, setup) -> None:
     assert state("number", "limit_mon") == "120"
     assert state("number", "limit_sat") == "1440"
     assert state("number", "limit_uniform") == STATE_UNKNOWN  # the days differ
+    assert state("number", "break_interval") == "30"
+    assert state("number", "break_pause") == "5"
+    assert state("sensor", "next_break") == "2026-09-21T14:13:20+00:00"  # POSIX seconds
     assert state("time", "bedtime_alarm") == "21:30:00"
     assert state("time", "bedtime_end_time") == "06:00:00"
     assert state("switch", "bedtime_enabled") == STATE_ON
@@ -359,6 +362,18 @@ async def test_week_and_names(hass: HomeAssistant, setup) -> None:
     publish(hass, "activity/2026-10-05", "")  # cleared by the console
     await hass.async_block_till_done()
     assert hass.states.get(_id("sensor", "week_play_time", hass)).attributes["days"]["2026-10-05"] == 0
+
+
+async def test_break_orders(hass: HomeAssistant, setup, mqtt_mock) -> None:
+    mqtt_mock.async_publish.reset_mock()
+    for key, value in (("break_interval", 45), ("break_pause", 10)):
+        await hass.services.async_call(
+            "number", "set_value", {"entity_id": _id("number", key, hass), "value": value}, blocking=True
+        )
+    assert _published(mqtt_mock) == [
+        (f"{BASE}/break_interval/set", "45", 1, True),
+        (f"{BASE}/break_pause/set", "10", 1, True),
+    ]
 
 
 async def test_services(hass: HomeAssistant, setup, mqtt_mock) -> None:

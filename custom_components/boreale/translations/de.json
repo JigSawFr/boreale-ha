@@ -239,6 +239,12 @@
       },
       "max_screentime_today": {
         "name": "Max. Bildschirmzeit heute"
+      },
+      "break_interval": {
+        "name": "Pausenintervall"
+      },
+      "break_pause": {
+        "name": "Pausendauer"
       }
     },
     "select": {
@@ -469,6 +475,9 @@
       },
       "clock_user_drift": {
         "name": "Abweichung der Benutzeruhr"
+      },
+      "next_break": {
+        "name": "Nächste Pause"
       }
     },
     "switch": {

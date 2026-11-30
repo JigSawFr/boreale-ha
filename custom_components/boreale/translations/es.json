@@ -239,6 +239,12 @@
       },
       "max_screentime_today": {
         "name": "Tiempo de pantalla máximo hoy"
+      },
+      "break_interval": {
+        "name": "Intervalo de descanso"
+      },
+      "break_pause": {
+        "name": "Duración del descanso"
       }
     },
     "select": {
@@ -469,6 +475,9 @@
       },
       "clock_user_drift": {
         "name": "Desfase del reloj del usuario"
+      },
+      "next_break": {
+        "name": "Próximo descanso"
       }
     },
     "switch": {

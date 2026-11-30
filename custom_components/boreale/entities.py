@@ -215,6 +215,33 @@ ENTITIES: tuple[EntityDef, ...] = (
         category="config",
     ),
     _switch("bedtime_enabled", ("timer", "bedtime", "enabled"), category="config"),
+    # eye-care breaks: the interval of continuous play (0 = none), the break
+    # length, and when the next one is due
+    EntityDef(
+        key="break_interval",
+        platform=Platform.NUMBER,
+        write=WRITE_TIMER,
+        path=("breaks", "interval_min"),
+        category="config",
+        unit=UnitOfTime.MINUTES,
+        device_class="duration",
+        minimum=0,
+        maximum=240,
+        step=1,
+    ),
+    EntityDef(
+        key="break_pause",
+        platform=Platform.NUMBER,
+        write=WRITE_TIMER,
+        path=("breaks", "pause_min"),
+        category="config",
+        unit=UnitOfTime.MINUTES,
+        device_class="duration",
+        minimum=1,
+        maximum=60,
+        step=1,
+    ),
+    EntityDef(key="next_break", platform=Platform.SENSOR, path=("breaks", "next_ts"), device_class="timestamp"),
     # switches
     _switch("console_lock", ("timer", "console_locked")),
     _switch("play_timer_alarm", ("timer", "alarm_on"), category="config"),

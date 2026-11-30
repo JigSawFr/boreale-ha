@@ -191,6 +191,9 @@
       },
       "clock_user_drift": {
         "default": "mdi:clock-edit-outline"
+      },
+      "next_break": {
+        "default": "mdi:eye-refresh-outline"
       }
     },
     "switch": {
@@ -249,6 +252,14 @@
     "event": {
       "bridge_journal": {
         "default": "mdi:format-list-bulleted"
+      }
+    },
+    "number": {
+      "break_interval": {
+        "default": "mdi:eye-outline"
+      },
+      "break_pause": {
+        "default": "mdi:coffee-outline"
       }
     }
   },

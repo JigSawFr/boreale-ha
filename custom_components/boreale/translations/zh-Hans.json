@@ -239,6 +239,12 @@
       },
       "max_screentime_today": {
         "name": "今天最长屏幕时间"
+      },
+      "break_interval": {
+        "name": "休息间隔"
+      },
+      "break_pause": {
+        "name": "休息时长"
       }
     },
     "select": {
@@ -469,6 +475,9 @@
       },
       "clock_user_drift": {
         "name": "用户时钟偏差"
+      },
+      "next_break": {
+        "name": "下次休息"
       }
     },
     "switch": {

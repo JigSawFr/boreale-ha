@@ -92,5 +92,10 @@
   "profiles": [
     "School week",
     "Vacances d'été"
-  ]
+  ],
+  "breaks": {
+    "interval_min": 30,
+    "pause_min": 5,
+    "next_ts": 1790000000
+  }
 }
