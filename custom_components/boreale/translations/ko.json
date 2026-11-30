@@ -245,6 +245,9 @@
       },
       "break_pause": {
         "name": "휴식 시간"
+      },
+      "week_budget": {
+        "name": "주간 제한"
       }
     },
     "select": {
@@ -478,6 +481,12 @@
       },
       "next_break": {
         "name": "다음 휴식"
+      },
+      "week_played": {
+        "name": "이번 주 플레이한 시간"
+      },
+      "week_left": {
+        "name": "이번 주 남은 시간"
       }
     },
     "switch": {

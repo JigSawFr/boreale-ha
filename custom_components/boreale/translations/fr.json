@@ -245,6 +245,9 @@
       },
       "break_pause": {
         "name": "Durée de pause"
+      },
+      "week_budget": {
+        "name": "Limite de la semaine"
       }
     },
     "select": {
@@ -478,6 +481,12 @@
       },
       "next_break": {
         "name": "Prochaine pause"
+      },
+      "week_played": {
+        "name": "Joué cette semaine"
+      },
+      "week_left": {
+        "name": "Reste cette semaine"
       }
     },
     "switch": {

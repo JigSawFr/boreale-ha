@@ -371,6 +371,7 @@ en heures)
 | Fin de partie prévue | Pendant une partie, l'heure où le jeu doit s'arrêter : la fin de la limite du jour ou le coucher, le premier des deux (attribut `ends_by` : `limit` ou `bedtime`). Pour un compte à rebours sur un tableau de bord, une montre ou une Live Activity. | propre à cette intégration ; inconnue quand personne ne joue, quand les jeux sont déjà bloqués, avec le minuteur de jeu désactivé, ou sans limite ni coucher |
 | Temps de jeu aujourd'hui de *Compte*, Temps de jeu cette semaine de *Compte* | Une paire par compte utilisateur, créée dès que la console en parle (son nom, ou son temps de jeu). En minutes, celui de la semaine affiché en heures. | propres à cette intégration ; inconnus tant que le temps des comptes n'a pas été lu (l'app lit les comptes à la demande, l'agent d'après le journal de jeu) |
 | Prochaine pause | Quand la prochaine pause yeux est due : la console en demande une après l'*Intervalle de pause* de jeu continu (demande l'agent Boréale, avec les pauses réglées dans PlayGuard). | inconnue sans pauses, ou quand aucune pause n'est armée |
+| Joué cette semaine, Reste cette semaine | Ce que la limite de la semaine a compté depuis le début de la semaine, et ce qu'il en reste, en minutes (la semaine commence le jour réglé dans PlayGuard). | inconnu sans limite de la semaine, ou tant que l'agent n'a pas lu la semaine |
 | Vu pour la dernière fois | Quand la console a parlé pour la dernière fois (son état arrive toutes les 30 s tant qu'elle est réveillée). | diagnostic, propre à cette intégration |
 | Jeu en cours | Le jeu en cours, par son nom (attributs `app_id`, `since`). Les jeux seulement : un homebrew ou un programme système est *App en cours*. | inconnu tant que PlayGuard est ouvert, ou si aucun jeu n'est lancé |
 | App en cours | L'app au premier plan, de tout type, par son nom ; attribut `type` : `game`, `homebrew`, `system` (un programme système, par son identifiant si son nom est inconnu) ou `applet` (l'applet de Boréale, nommée *Boréale*), plus `app_id` et `since`. L'agent donne le genre (un agent plus ancien ne donne que les jeux). | propre à cette intégration ; inconnue si aucune app n'est au premier plan (menu HOME) |
@@ -386,6 +387,8 @@ max aujourd'hui* (aujourd'hui seulement ; la limite habituelle revient demain),
 *Limite dimanche* … *Limite samedi* (désactivées par défaut).
 
 Aussi des nombres (configuration, minutes) : *Intervalle de pause* (0 à 240 ; 0 veut dire sans pauses : le jeu continu au bout duquel une pause est demandée) et *Durée de pause* (1 à 60 : combien de temps le jeu doit s'arrêter pour compter comme une pause). Ils passent par l'agent Boréale.
+
+Et *Limite de la semaine* (configuration, 0 à 10080 minutes ; 0 veut dire sans limite de la semaine) : le plus que la semaine peut totaliser, en plus de la limite de chaque jour. Elle passe par l'agent Boréale, qui abaisse les limites du jour à mesure que la semaine se consomme.
 
 **Heure** (configuration) : *Coucher* (quand l'alarme sonne), *Lever* (quand le
 jeu est de nouveau permis).
