@@ -239,6 +239,12 @@
       },
       "max_screentime_today": {
         "name": "오늘 최대 사용 시간"
+      },
+      "break_interval": {
+        "name": "휴식 간격"
+      },
+      "break_pause": {
+        "name": "휴식 시간"
       }
     },
     "select": {
@@ -469,6 +475,9 @@
       },
       "clock_user_drift": {
         "name": "사용자 시계 오차"
+      },
+      "next_break": {
+        "name": "다음 휴식"
       }
     },
     "switch": {

@@ -239,6 +239,12 @@
       },
       "max_screentime_today": {
         "name": "今日の最大スクリーンタイム"
+      },
+      "break_interval": {
+        "name": "休憩の間隔"
+      },
+      "break_pause": {
+        "name": "休憩の長さ"
       }
     },
     "select": {
@@ -469,6 +475,9 @@
       },
       "clock_user_drift": {
         "name": "ユーザー時計のずれ"
+      },
+      "next_break": {
+        "name": "次の休憩"
       }
     },
     "switch": {

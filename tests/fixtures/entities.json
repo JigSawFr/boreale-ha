@@ -437,6 +437,57 @@
       }
     },
     {
+      "id": "break_interval",
+      "platform": "number",
+      "write": "timer",
+      "name": "Break interval",
+      "value_template": "{{ value_json.breaks.interval_min }}",
+      "topic": "state",
+      "publish": "controls",
+      "extra": {
+        "min": 0,
+        "max": 240,
+        "step": 1,
+        "mode": "box",
+        "unit_of_meas": "min",
+        "dev_cla": "duration",
+        "ent_cat": "config",
+        "ic": "mdi:eye-outline"
+      }
+    },
+    {
+      "id": "break_pause",
+      "platform": "number",
+      "write": "timer",
+      "name": "Break length",
+      "value_template": "{{ value_json.breaks.pause_min }}",
+      "topic": "state",
+      "publish": "controls",
+      "extra": {
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "mode": "box",
+        "unit_of_meas": "min",
+        "dev_cla": "duration",
+        "ent_cat": "config",
+        "ic": "mdi:coffee-outline"
+      }
+    },
+    {
+      "id": "next_break",
+      "platform": "sensor",
+      "write": "none",
+      "name": "Next break",
+      "value_template": "{{ as_datetime(value_json.breaks.next_ts) if value_json.breaks.next_ts else None }}",
+      "topic": "state",
+      "publish": "controls",
+      "extra": {
+        "dev_cla": "timestamp",
+        "ic": "mdi:eye-refresh-outline"
+      }
+    },
+    {
       "id": "console_lock",
       "platform": "switch",
       "write": "timer",

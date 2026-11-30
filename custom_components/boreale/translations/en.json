@@ -239,6 +239,12 @@
       },
       "max_screentime_today": {
         "name": "Max screentime today"
+      },
+      "break_interval": {
+        "name": "Break interval"
+      },
+      "break_pause": {
+        "name": "Break length"
       }
     },
     "select": {
@@ -469,6 +475,9 @@
       },
       "clock_user_drift": {
         "name": "User clock offset"
+      },
+      "next_break": {
+        "name": "Next break"
       }
     },
     "switch": {
