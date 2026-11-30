@@ -242,6 +242,21 @@ ENTITIES: tuple[EntityDef, ...] = (
         step=1,
     ),
     EntityDef(key="next_break", platform=Platform.SENSOR, path=("breaks", "next_ts"), device_class="timestamp"),
+    # the week's budget (0 = none) and what the week has used and left of it
+    EntityDef(
+        key="week_budget",
+        platform=Platform.NUMBER,
+        write=WRITE_TIMER,
+        path=("week", "budget_min"),
+        category="config",
+        unit=UnitOfTime.MINUTES,
+        device_class="duration",
+        minimum=0,
+        maximum=10080,
+        step=5,
+    ),
+    _minutes("week_played", ("week", "played_min")),
+    _minutes("week_left", ("week", "left_min"), SensorStateClass.MEASUREMENT),
     # switches
     _switch("console_lock", ("timer", "console_locked")),
     _switch("play_timer_alarm", ("timer", "alarm_on"), category="config"),

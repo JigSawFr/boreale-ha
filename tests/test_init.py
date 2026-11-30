@@ -62,6 +62,9 @@ async def test_entities_from_the_state(hass: HomeAssistant, setup) -> None:
     assert state("number", "break_interval") == "30"
     assert state("number", "break_pause") == "5"
     assert state("sensor", "next_break") == "2026-09-21T14:13:20+00:00"  # POSIX seconds
+    assert state("number", "week_budget") == "300"
+    assert state("sensor", "week_played") == "190"
+    assert state("sensor", "week_left") == "110"
     assert state("time", "bedtime_alarm") == "21:30:00"
     assert state("time", "bedtime_end_time") == "06:00:00"
     assert state("switch", "bedtime_enabled") == STATE_ON
@@ -374,6 +377,14 @@ async def test_break_orders(hass: HomeAssistant, setup, mqtt_mock) -> None:
         (f"{BASE}/break_interval/set", "45", 1, True),
         (f"{BASE}/break_pause/set", "10", 1, True),
     ]
+
+
+async def test_week_budget_order(hass: HomeAssistant, setup, mqtt_mock) -> None:
+    mqtt_mock.async_publish.reset_mock()
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": _id("number", "week_budget", hass), "value": 420}, blocking=True
+    )
+    assert _published(mqtt_mock) == [(f"{BASE}/week_budget/set", "420", 1, True)]
 
 
 async def test_services(hass: HomeAssistant, setup, mqtt_mock) -> None:

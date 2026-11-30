@@ -245,6 +245,9 @@
       },
       "break_pause": {
         "name": "Pauzeduur"
+      },
+      "week_budget": {
+        "name": "Weeklimiet"
       }
     },
     "select": {
@@ -478,6 +481,12 @@
       },
       "next_break": {
         "name": "Volgende pauze"
+      },
+      "week_played": {
+        "name": "Deze week gespeeld"
+      },
+      "week_left": {
+        "name": "Over deze week"
       }
     },
     "switch": {

@@ -194,6 +194,12 @@
       },
       "next_break": {
         "default": "mdi:eye-refresh-outline"
+      },
+      "week_played": {
+        "default": "mdi:calendar-check"
+      },
+      "week_left": {
+        "default": "mdi:calendar-end"
       }
     },
     "switch": {
@@ -260,6 +266,9 @@
       },
       "break_pause": {
         "default": "mdi:coffee-outline"
+      },
+      "week_budget": {
+        "default": "mdi:calendar-clock"
       }
     }
   },

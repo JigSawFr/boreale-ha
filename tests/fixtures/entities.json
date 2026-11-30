@@ -488,6 +488,54 @@
       }
     },
     {
+      "id": "week_budget",
+      "platform": "number",
+      "write": "timer",
+      "name": "Weekly limit",
+      "value_template": "{{ value_json.week.budget_min }}",
+      "topic": "state",
+      "publish": "controls",
+      "extra": {
+        "min": 0,
+        "max": 10080,
+        "step": 5,
+        "mode": "box",
+        "unit_of_meas": "min",
+        "dev_cla": "duration",
+        "ent_cat": "config",
+        "ic": "mdi:calendar-clock"
+      }
+    },
+    {
+      "id": "week_played",
+      "platform": "sensor",
+      "write": "none",
+      "name": "Played this week",
+      "value_template": "{{ value_json.week.played_min }}",
+      "topic": "state",
+      "publish": "controls",
+      "extra": {
+        "unit_of_meas": "min",
+        "dev_cla": "duration",
+        "ic": "mdi:calendar-check"
+      }
+    },
+    {
+      "id": "week_left",
+      "platform": "sensor",
+      "write": "none",
+      "name": "Left this week",
+      "value_template": "{{ value_json.week.left_min }}",
+      "topic": "state",
+      "publish": "controls",
+      "extra": {
+        "unit_of_meas": "min",
+        "dev_cla": "duration",
+        "stat_cla": "measurement",
+        "ic": "mdi:calendar-end"
+      }
+    },
+    {
       "id": "console_lock",
       "platform": "switch",
       "write": "timer",

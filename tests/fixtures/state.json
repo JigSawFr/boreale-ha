@@ -97,5 +97,10 @@
     "interval_min": 30,
     "pause_min": 5,
     "next_ts": 1790000000
+  },
+  "week": {
+    "budget_min": 300,
+    "played_min": 190,
+    "left_min": 110
   }
 }

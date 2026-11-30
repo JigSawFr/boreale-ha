@@ -245,6 +245,9 @@
       },
       "break_pause": {
         "name": "休息时长"
+      },
+      "week_budget": {
+        "name": "每周限额"
       }
     },
     "select": {
@@ -478,6 +481,12 @@
       },
       "next_break": {
         "name": "下次休息"
+      },
+      "week_played": {
+        "name": "本周已玩时间"
+      },
+      "week_left": {
+        "name": "本周剩余时间"
       }
     },
     "switch": {
