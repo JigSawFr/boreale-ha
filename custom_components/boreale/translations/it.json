@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "attende la conferma di PlayGuard: {order}"
+    },
+    "bedtime_both": {
+      "message": "Indica sia l'inizio sia la fine, oppure nessuno dei due."
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "Oggi",
         "week": "Gli ultimi sette giorni"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "Domenica",
+        "monday": "Lunedì",
+        "tuesday": "Martedì",
+        "wednesday": "Mercoledì",
+        "thursday": "Giovedì",
+        "friday": "Venerdì",
+        "saturday": "Sabato"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "Settimana",
           "description": "Sette limiti, a partire dalla domenica, al posto di minuti e giorno."
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "Aggiorna le restrizioni di un giorno",
+      "description": "Imposta il limite di gioco di un giorno e l'ora di andare a letto, con gli stessi campi dell'azione Nintendo di Home Assistant. L'ora di andare a letto è quella della console, uguale ogni giorno; un campo omesso resta com'è.",
+      "fields": {
+        "device_id": {
+          "name": "Console",
+          "description": "La console."
+        },
+        "day_of_week": {
+          "name": "Giorno della settimana",
+          "description": "Il giorno di cui impostare il limite."
+        },
+        "max_play_time": {
+          "name": "Tempo di gioco max",
+          "description": "Minuti, da 0 a 1440 (1440 = nessun limite)."
+        },
+        "bedtime_start": {
+          "name": "Inizio dell'ora di andare a letto",
+          "description": "Quando inizia. Richiede anche la fine."
+        },
+        "bedtime_end": {
+          "name": "Fine dell'ora di andare a letto",
+          "description": "Quando si può tornare a giocare. Richiede anche l'inizio."
         }
       }
     },

@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "正在等待 PlayGuard 确认 {order}"
+    },
+    "bedtime_both": {
+      "message": "请同时提供就寝开始和结束时间，或都不提供。"
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "今天",
         "week": "最近七天"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "星期日",
+        "monday": "星期一",
+        "tuesday": "星期二",
+        "wednesday": "星期三",
+        "thursday": "星期四",
+        "friday": "星期五",
+        "saturday": "星期六"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "周",
           "description": "七个限制，从星期日开始，代替分钟和日期。"
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "更新某一天的限制",
+      "description": "设置某一天的游玩时长上限和就寝时间，字段与 Home Assistant 的 Nintendo 操作相同。就寝时间属于主机，每天相同；省略的字段保持不变。",
+      "fields": {
+        "device_id": {
+          "name": "主机",
+          "description": "目标主机。"
+        },
+        "day_of_week": {
+          "name": "星期",
+          "description": "要设置上限的日期。"
+        },
+        "max_play_time": {
+          "name": "最长游玩时间",
+          "description": "分钟，0 到 1440（1440 = 不限）。"
+        },
+        "bedtime_start": {
+          "name": "就寝开始",
+          "description": "就寝时间开始的时刻。还需要提供结束时间。"
+        },
+        "bedtime_end": {
+          "name": "就寝结束",
+          "description": "可以再次游玩的时刻。还需要提供开始时间。"
         }
       }
     },

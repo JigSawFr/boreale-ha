@@ -74,7 +74,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   leurs dernières valeurs (*En ligne* dit qu'elle est partie), et un
   changement fait sur un contrôle ou par une action attend sur le broker et
   est exécuté quand la console sort de veille.
-- **Des actions** : `set_limits`, `add_bonus_time`, `apply_profile`,
+- **Des actions** : `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`,
   `stop_today`, `lock_now`, `sync_now`, `request_report`, `get_play_time`.
 - Une **entité d'événement** pour chaque ordre traité (exécuté, refusé avec la
   raison, en attente de la confirmation de PlayGuard), pour les automatisations.
@@ -554,6 +554,7 @@ elle se termine ; un refus qui arrive plus tard crée une notification (option
 | Action | Champs | Ce qu'elle fait |
 |---|---|---|
 | `boreale.set_limits` | `minutes` (0 à 1440 ; 1440 = pas de limite), `day` (`all`, par défaut, `today`, ou `sun` … `sat`), ou `week` (sept limites, dimanche d'abord, à la place de `minutes` et `day`) | Règle la limite d'un jour, de tous les jours, d'aujourd'hui seulement, ou de toute la semaine. |
+| `boreale.update_daily_restrictions` | `day_of_week` (`monday` … `sunday`), `max_play_time` (0 à 1440 ; 1440 = pas de limite), `bedtime_start` et `bedtime_end` (les deux, ou aucun) | Les champs de l'action `nintendo_parental_controls.update_daily_restrictions` de Home Assistant : une automatisation écrite pour l'une tourne sur l'autre en changeant l'appareil. Différences : un champ omis reste inchangé (l'action native le désactive), et le coucher est celui de la console, le même chaque jour. |
 | `boreale.add_bonus_time` | `minutes` (5 à 180, 30 par défaut) | Des minutes en plus aujourd'hui ; la limite habituelle revient demain. |
 | `boreale.apply_profile` | `profile` (son nom dans PlayGuard) | Applique les limites d'un profil enregistré. |
 | `boreale.stop_today` | | 0 minute aujourd'hui ; la limite habituelle revient demain. |
@@ -574,7 +575,7 @@ actions:
       message: "{{ week.minutes }} minutes cette semaine, {{ week.games[0].name }} en tête."
 ```
 
-`set_limits`, `add_bonus_time`, `apply_profile` et `stop_today` demandent
+`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile` et `stop_today` demandent
 *Les ordres peuvent changer le temps de jeu*.
 
 ## 🔔 Événements

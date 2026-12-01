@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "{order} について PlayGuard の確認を待っています"
+    },
+    "bedtime_both": {
+      "message": "就寝の開始と終了の両方を指定するか、どちらも指定しないでください。"
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "今日",
         "week": "過去7日間"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "日曜日",
+        "monday": "月曜日",
+        "tuesday": "火曜日",
+        "wednesday": "水曜日",
+        "thursday": "木曜日",
+        "friday": "金曜日",
+        "saturday": "土曜日"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "週",
           "description": "日曜日から始まる7つの上限。分と曜日の代わりに使います。"
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "1日の制限を更新",
+      "description": "1日のプレイ時間の上限と就寝時間を設定します。項目はHome AssistantのNintendoアクションと同じです。就寝時間は本体共通で毎日同じです。省略した項目は変更されません。",
+      "fields": {
+        "device_id": {
+          "name": "本体",
+          "description": "対象の本体。"
+        },
+        "day_of_week": {
+          "name": "曜日",
+          "description": "上限を設定する曜日。"
+        },
+        "max_play_time": {
+          "name": "最大プレイ時間",
+          "description": "分、0〜1440（1440＝制限なし）。"
+        },
+        "bedtime_start": {
+          "name": "就寝開始",
+          "description": "就寝時間の開始。終了も必要です。"
+        },
+        "bedtime_end": {
+          "name": "就寝終了",
+          "description": "再びプレイできる時刻。開始も必要です。"
         }
       }
     },

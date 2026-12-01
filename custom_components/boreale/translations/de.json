@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "wartet auf die Bestätigung von PlayGuard: {order}"
+    },
+    "bedtime_both": {
+      "message": "Gib Beginn und Ende der Schlafenszeit an, oder keins von beiden."
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "Heute",
         "week": "Die letzten sieben Tage"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "Sonntag",
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "Woche",
           "description": "Sieben Limits, mit Sonntag beginnend, anstelle von Minuten und Tag."
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "Einschränkungen eines Tages aktualisieren",
+      "description": "Legt das Spielzeitlimit eines Tages und die Schlafenszeit fest, mit denselben Feldern wie die Nintendo-Aktion von Home Assistant. Die Schlafenszeit gehört zur Konsole und gilt jeden Tag; ein ausgelassenes Feld bleibt unverändert.",
+      "fields": {
+        "device_id": {
+          "name": "Konsole",
+          "description": "Die Konsole."
+        },
+        "day_of_week": {
+          "name": "Wochentag",
+          "description": "Der Tag, dessen Limit gesetzt wird."
+        },
+        "max_play_time": {
+          "name": "Max. Spielzeit",
+          "description": "Minuten, 0 bis 1440 (1440 = kein Limit)."
+        },
+        "bedtime_start": {
+          "name": "Beginn der Schlafenszeit",
+          "description": "Wann die Schlafenszeit beginnt. Braucht auch das Ende."
+        },
+        "bedtime_end": {
+          "name": "Ende der Schlafenszeit",
+          "description": "Ab wann wieder gespielt werden darf. Braucht auch den Beginn."
         }
       }
     },

@@ -31,6 +31,40 @@ set_limits:
       selector:
         object:
 
+update_daily_restrictions:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: boreale
+    day_of_week:
+      required: true
+      selector:
+        select:
+          translation_key: day_of_week
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    max_play_time:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          step: 5
+          unit_of_measurement: min
+    bedtime_start:
+      selector:
+        time:
+    bedtime_end:
+      selector:
+        time:
+
 add_bonus_time:
   fields:
     device_id:

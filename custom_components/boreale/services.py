@@ -17,6 +17,10 @@ ATTR_MINUTES = "minutes"
 ATTR_DAY = "day"
 ATTR_WEEK = "week"
 ATTR_PROFILE = "profile"
+ATTR_DAY_OF_WEEK = "day_of_week"
+ATTR_MAX_PLAY_TIME = "max_play_time"
+ATTR_BEDTIME_START = "bedtime_start"
+ATTR_BEDTIME_END = "bedtime_end"
 ATTR_PERIOD = "period"
 
 _LIMIT = probatio.All(probatio.Coerce(int), probatio.Range(min=0, max=1440))
@@ -31,6 +35,20 @@ SET_LIMITS_SCHEMA = probatio.All(
         }
     ),
     cv.has_at_least_one_key(ATTR_MINUTES, ATTR_WEEK),
+)
+# Same field names as Home Assistant's own Nintendo parental controls action,
+# so an automation written for one runs on the other with the device changed.
+DAY_OF_WEEK = {
+    day: DAYS[i] for i, day in enumerate(("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"))
+}
+DAILY_RESTRICTIONS_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        probatio.Required(ATTR_DAY_OF_WEEK): probatio.In(tuple(DAY_OF_WEEK)),
+        probatio.Optional(ATTR_MAX_PLAY_TIME): _LIMIT,
+        probatio.Optional(ATTR_BEDTIME_START): cv.time,
+        probatio.Optional(ATTR_BEDTIME_END): cv.time,
+    }
 )
 BONUS_SCHEMA = probatio.Schema(
     {
@@ -82,6 +100,21 @@ def async_setup_services(hass: HomeAssistant) -> None:
         key = {"all": "limit_uniform", "today": "max_screentime_today"}.get(day, f"limit_{day}")
         await console.async_order(key, WRITE_TIMER, minutes)
 
+    async def update_daily_restrictions(call: ServiceCall) -> None:
+        # Unlike the native action, an omitted field is left as it is, and the
+        # bedtime is the console's one, for every day (it has no per-day bedtime).
+        console = _console(hass, call.data[ATTR_DEVICE_ID])
+        start, end = call.data.get(ATTR_BEDTIME_START), call.data.get(ATTR_BEDTIME_END)
+        if (start is None) != (end is None):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bedtime_both")
+        if ATTR_MAX_PLAY_TIME in call.data:
+            day = DAY_OF_WEEK[call.data[ATTR_DAY_OF_WEEK]]
+            await console.async_order(f"limit_{day}", WRITE_TIMER, str(call.data[ATTR_MAX_PLAY_TIME]))
+        if start is not None and end is not None:
+            await console.async_order("bedtime_alarm", WRITE_TIMER, start.strftime("%H:%M"))
+            await console.async_order("bedtime_end_time", WRITE_TIMER, end.strftime("%H:%M"))
+            await console.async_order("bedtime_enabled", WRITE_TIMER, "ON")
+
     async def add_bonus_time(call: ServiceCall) -> None:
         console = _console(hass, call.data[ATTR_DEVICE_ID])
         await console.async_order("add_bonus_time", WRITE_TIMER, str(call.data[ATTR_MINUTES]))
@@ -109,6 +142,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
         return {"console": console.name, **summary}
 
     hass.services.async_register(DOMAIN, "set_limits", set_limits, schema=SET_LIMITS_SCHEMA)
+    hass.services.async_register(
+        DOMAIN, "update_daily_restrictions", update_daily_restrictions, schema=DAILY_RESTRICTIONS_SCHEMA
+    )
     hass.services.async_register(DOMAIN, "add_bonus_time", add_bonus_time, schema=BONUS_SCHEMA)
     hass.services.async_register(DOMAIN, "apply_profile", apply_profile, schema=PROFILE_SCHEMA)
     hass.services.async_register(
