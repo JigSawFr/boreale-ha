@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "attend la confirmation de PlayGuard pour {order}"
+    },
+    "bedtime_both": {
+      "message": "Donnez le début et la fin du coucher, ou aucun des deux."
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "Aujourd'hui",
         "week": "Les sept derniers jours"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "Dimanche",
+        "monday": "Lundi",
+        "tuesday": "Mardi",
+        "wednesday": "Mercredi",
+        "thursday": "Jeudi",
+        "friday": "Vendredi",
+        "saturday": "Samedi"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "Semaine",
           "description": "Sept limites, dimanche d'abord, à la place des minutes et du jour."
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "Mettre à jour les restrictions d'un jour",
+      "description": "Règle la limite de jeu d'un jour et le coucher, avec les mêmes champs que l'action Nintendo de Home Assistant. Le coucher est celui de la console, le même chaque jour ; un champ omis reste inchangé.",
+      "fields": {
+        "device_id": {
+          "name": "Console",
+          "description": "La console."
+        },
+        "day_of_week": {
+          "name": "Jour de la semaine",
+          "description": "Le jour dont on règle la limite."
+        },
+        "max_play_time": {
+          "name": "Temps de jeu max",
+          "description": "Minutes, de 0 à 1440 (1440 = aucune limite)."
+        },
+        "bedtime_start": {
+          "name": "Début du coucher",
+          "description": "Quand le coucher commence. Demande aussi la fin du coucher."
+        },
+        "bedtime_end": {
+          "name": "Fin du coucher",
+          "description": "Quand on peut rejouer. Demande aussi le début du coucher."
         }
       }
     },

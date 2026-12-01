@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "{order}에 대한 PlayGuard의 확인을 기다리는 중"
+    },
+    "bedtime_both": {
+      "message": "취침 시작과 종료를 모두 지정하거나, 둘 다 지정하지 마세요."
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "오늘",
         "week": "최근 7일"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "일요일",
+        "monday": "월요일",
+        "tuesday": "화요일",
+        "wednesday": "수요일",
+        "thursday": "목요일",
+        "friday": "금요일",
+        "saturday": "토요일"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "주",
           "description": "일요일부터 시작하는 7개의 제한. 분과 요일 대신 사용합니다."
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "하루 제한 업데이트",
+      "description": "하루의 플레이 시간 제한과 취침 시간을 설정합니다. 필드는 Home Assistant의 Nintendo 동작과 같습니다. 취침 시간은 본체 전체에 매일 같게 적용되며, 생략한 필드는 그대로 유지됩니다.",
+      "fields": {
+        "device_id": {
+          "name": "본체",
+          "description": "대상 본체."
+        },
+        "day_of_week": {
+          "name": "요일",
+          "description": "제한을 설정할 요일."
+        },
+        "max_play_time": {
+          "name": "최대 플레이 시간",
+          "description": "분, 0~1440 (1440 = 제한 없음)."
+        },
+        "bedtime_start": {
+          "name": "취침 시작",
+          "description": "취침 시간이 시작되는 때. 종료 시각도 필요합니다."
+        },
+        "bedtime_end": {
+          "name": "취침 종료",
+          "description": "다시 플레이할 수 있는 때. 시작 시각도 필요합니다."
         }
       }
     },

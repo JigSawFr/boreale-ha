@@ -387,6 +387,50 @@ async def test_week_budget_order(hass: HomeAssistant, setup, mqtt_mock) -> None:
     assert _published(mqtt_mock) == [(f"{BASE}/week_budget/set", "420", 1, True)]
 
 
+async def test_update_daily_restrictions(hass: HomeAssistant, setup, mqtt_mock) -> None:
+    """The fields of Home Assistant's own action: a day's limit, then the bedtime."""
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, CONSOLE_ID), setup.entry_id)
+    mqtt_mock.async_publish.reset_mock()
+    await hass.services.async_call(
+        DOMAIN,
+        "update_daily_restrictions",
+        {
+            "device_id": device.id,
+            "day_of_week": "friday",
+            "max_play_time": 120,
+            "bedtime_start": "21:00:00",
+            "bedtime_end": "07:00:00",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "update_daily_restrictions",
+        {"device_id": device.id, "day_of_week": "sunday", "max_play_time": 0},
+        blocking=True,
+    )
+    assert _published(mqtt_mock) == [
+        (f"{BASE}/limit_fri/set", "120", 1, True),
+        (f"{BASE}/bedtime_alarm/set", "21:00", 1, True),
+        (f"{BASE}/bedtime_end_time/set", "07:00", 1, True),
+        (f"{BASE}/bedtime_enabled/set", "ON", 1, True),
+        (f"{BASE}/limit_sun/set", "0", 1, True),
+    ]
+
+
+async def test_update_daily_restrictions_needs_both_bedtimes(hass: HomeAssistant, setup, mqtt_mock) -> None:
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, CONSOLE_ID), setup.entry_id)
+    mqtt_mock.async_publish.reset_mock()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_daily_restrictions",
+            {"device_id": device.id, "day_of_week": "monday", "max_play_time": 60, "bedtime_start": "21:00:00"},
+            blocking=True,
+        )
+    assert _published(mqtt_mock) == []
+
+
 async def test_services(hass: HomeAssistant, setup, mqtt_mock) -> None:
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, CONSOLE_ID), setup.entry_id)
     mqtt_mock.async_publish.reset_mock()

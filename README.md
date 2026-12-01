@@ -68,7 +68,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
 - **Orders while the console sleeps**: its entities keep their last values
   (*Online* says it is gone), and a change made to a control or an action
   waits on the broker and is carried out when the console wakes up.
-- **Actions**: `set_limits`, `add_bonus_time`, `apply_profile`, `stop_today`,
+- **Actions**: `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`, `stop_today`,
   `lock_now`, `sync_now`, `request_report`, `get_play_time`.
 - An **event entity** for every order handled (applied, refused with the
   reason, waiting for PlayGuard's confirmation), for automations.
@@ -521,6 +521,7 @@ raises a notification (option *Notify an order refused later*).
 | Action | Fields | What it does |
 |---|---|---|
 | `boreale.set_limits` | `minutes` (0 to 1440; 1440 = no limit), `day` (`all`, the default, `today`, or `sun` … `sat`), or `week` (seven limits, Sunday first, in place of `minutes` and `day`) | Sets a day's limit, every day's, today's only, or the whole week's. |
+| `boreale.update_daily_restrictions` | `day_of_week` (`monday` … `sunday`), `max_play_time` (0 to 1440; 1440 = no limit), `bedtime_start` and `bedtime_end` (both, or neither) | The fields of Home Assistant's own `nintendo_parental_controls.update_daily_restrictions` action: an automation written for one runs on the other with the device changed. Differences: a field left out stays as it is (the native action turns it off), and the bedtime is the console's, the same every day. |
 | `boreale.add_bonus_time` | `minutes` (5 to 180, default 30) | Extra minutes today; the usual limit comes back tomorrow. |
 | `boreale.apply_profile` | `profile` (its name in PlayGuard) | Applies the limits of a saved profile. |
 | `boreale.stop_today` | | 0 minutes today; the usual limit comes back tomorrow. |
@@ -541,7 +542,7 @@ actions:
       message: "{{ week.minutes }} minutes this week, {{ week.games[0].name }} first."
 ```
 
-`set_limits`, `add_bonus_time`, `apply_profile` and `stop_today` need
+`set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile` and `stop_today` need
 *Orders may change the play timer*.
 
 ## 🔔 Events

@@ -675,6 +675,9 @@
     },
     "logbook_command_waiting": {
       "message": "waits for PlayGuard's confirmation of {order}"
+    },
+    "bedtime_both": {
+      "message": "Give both the bedtime start and the bedtime end, or neither."
     }
   },
   "issues": {
@@ -771,6 +774,17 @@
         "today": "Today",
         "week": "The last seven days"
       }
+    },
+    "day_of_week": {
+      "options": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      }
     }
   },
   "services": {
@@ -793,6 +807,32 @@
         "week": {
           "name": "Week",
           "description": "Seven limits, Sunday first, in place of minutes and day."
+        }
+      }
+    },
+    "update_daily_restrictions": {
+      "name": "Update a day's restrictions",
+      "description": "Sets a day's play limit and the bedtime, with the same fields as Home Assistant's own Nintendo action. The bedtime is the console's, the same every day; a field left out stays as it is.",
+      "fields": {
+        "device_id": {
+          "name": "Console",
+          "description": "The console."
+        },
+        "day_of_week": {
+          "name": "Day of the week",
+          "description": "The day whose limit to set."
+        },
+        "max_play_time": {
+          "name": "Max play time",
+          "description": "Minutes, 0 to 1440 (1440 = no limit)."
+        },
+        "bedtime_start": {
+          "name": "Bedtime start",
+          "description": "When bedtime starts. Needs the bedtime end too."
+        },
+        "bedtime_end": {
+          "name": "Bedtime end",
+          "description": "When play is allowed again. Needs the bedtime start too."
         }
       }
     },
