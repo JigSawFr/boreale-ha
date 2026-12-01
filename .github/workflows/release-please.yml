@@ -170,7 +170,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           SHA: ${{ steps.version.outputs.sha }}
         run: |
-          gh release create "v$VERSION" --prerelease --target "$SHA" --title "$VERSION" \
+          # Title = tag, like the stable releases release-please makes: the Marketplace shows "tag - title".
+          gh release create "v$VERSION" --prerelease --target "$SHA" --title "v$VERSION" \
             --notes-file notes.md dist/boreale.zip dist/SHA256SUMS.txt
           python scripts/prerelease.py stale "${VERSION%%-*}" --keep 4 < tags.txt \
             | while read -r old; do if [ -n "$old" ]; then gh release delete "$old" --cleanup-tag --yes; fi; done
