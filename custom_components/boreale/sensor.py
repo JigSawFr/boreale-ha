@@ -128,7 +128,7 @@ class PlayGuardSensor(PlayGuardEntity, SensorEntity):
         return list(EMPTY_OPTIONS) if self._reason else super().options
 
     @property
-    def state_class(self) -> SensorStateClass | str | None:
+    def state_class(self) -> SensorStateClass | None:
         return None if self._reason else super().state_class
 
     @property
