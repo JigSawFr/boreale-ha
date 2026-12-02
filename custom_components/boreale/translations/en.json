@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: a function is back on",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: a function is back on",
+            "description": "{name} had a function off, so these entities, which showed nothing, were disabled: {entities}.\n\nThe function is on again. Enable them, or leave them disabled?",
+            "menu_options": {
+              "enable": "Enable them",
+              "ignore": "Leave them disabled"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} runs an older PlayGuard agent",
       "description": "PlayGuard {app} is installed on {name}, but its agent, which works while PlayGuard is closed, is still {agent}: its update was put off. Update it in PlayGuard › Console › Optional modules › Link agent (PlayGuard also offers it when it starts)."

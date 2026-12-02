@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: uma função voltou a estar ativa",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: uma função voltou a estar ativa",
+            "description": "{name} tinha uma função desativada, por isso estas entidades, que não mostravam nada, foram desativadas: {entities}.\n\nA função voltou a estar ativa. Ativá-las ou deixá-las desativadas?",
+            "menu_options": {
+              "enable": "Ativá-las",
+              "ignore": "Deixá-las desativadas"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} executa um agente do PlayGuard mais antigo",
       "description": "O PlayGuard {app} está instalado em {name}, mas o seu agente, que funciona enquanto o PlayGuard está fechado, continua na versão {agent}: a sua atualização foi adiada. Atualize-o em PlayGuard › Consola › Módulos opcionais › Agente da ligação (o PlayGuard também o propõe ao iniciar)."

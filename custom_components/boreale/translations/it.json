@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: una funzione è di nuovo attiva",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: una funzione è di nuovo attiva",
+            "description": "{name} aveva una funzione disattivata, quindi queste entità, che non mostravano nulla, sono state disattivate: {entities}.\n\nLa funzione è di nuovo attiva. Attivarle o lasciarle disattivate?",
+            "menu_options": {
+              "enable": "Attivale",
+              "ignore": "Lasciale disattivate"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} esegue un agente PlayGuard più vecchio",
       "description": "PlayGuard {app} è installato su {name}, ma il suo agente, che lavora quando PlayGuard è chiuso, è ancora alla versione {agent}: il suo aggiornamento è stato rimandato. Aggiornalo in PlayGuard › Console › Moduli facoltativi › Agente del collegamento (PlayGuard lo propone anche all'avvio)."

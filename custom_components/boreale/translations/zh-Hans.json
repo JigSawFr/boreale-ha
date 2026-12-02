@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}：某项功能已重新开启",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}：某项功能已重新开启",
+            "description": "{name} 的某项功能曾处于关闭状态，因此这些不显示任何内容的实体已被停用：{entities}。\n\n该功能已重新开启。要启用这些实体，还是保持停用？",
+            "menu_options": {
+              "enable": "启用",
+              "ignore": "保持停用"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} 运行的是旧版 PlayGuard 代理程序",
       "description": "{name} 上安装了 PlayGuard {app}，但在 PlayGuard 关闭时工作的代理程序仍是 {agent}：它的更新被推迟了。请在 PlayGuard › 主机 › 可选模块 › 连接代理程序 中更新（PlayGuard 启动时也会提示）。"
