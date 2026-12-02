@@ -279,6 +279,10 @@ class PlayEndsSensor(PlayGuardSensor):
     blocked, with the play timer off, or with neither a limit nor bedtime. Counted from the state's
     time, so it holds still between two states."""
 
+    @property
+    def _reason(self) -> str | None:
+        return None if self._end() else empty_reason(self.definition.key, self.console.state)
+
     def _end(self) -> tuple[datetime, str] | None:
         state = self.console.state or {}
         timer = state.get("timer") or {}
@@ -311,9 +315,9 @@ class PlayEndsSensor(PlayGuardSensor):
         return min(ends) if ends else None
 
     @property
-    def native_value(self) -> datetime | None:
+    def native_value(self) -> datetime | str | None:
         end = self._end()
-        return end[0] if end else None
+        return end[0] if end else self._reason
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

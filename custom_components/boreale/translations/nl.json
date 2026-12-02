@@ -311,7 +311,11 @@
         "name": "Speeltijd deze week"
       },
       "play_ends": {
-        "name": "Einde speeltijd"
+        "name": "Einde speeltijd",
+        "state": {
+          "not_applicable": "Niet van toepassing",
+          "not_activated": "Niet geactiveerd"
+        }
       },
       "account_today": {
         "name": "Speeltijd van {account} vandaag"

@@ -311,7 +311,11 @@
         "name": "今週のプレイ時間"
       },
       "play_ends": {
-        "name": "プレイ終了時刻"
+        "name": "プレイ終了時刻",
+        "state": {
+          "not_applicable": "該当なし",
+          "not_activated": "未設定"
+        }
       },
       "account_today": {
         "name": "{account} の今日のプレイ時間"

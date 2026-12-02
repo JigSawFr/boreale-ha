@@ -311,7 +311,11 @@
         "name": "Время игры за неделю"
       },
       "play_ends": {
-        "name": "Конец игры"
+        "name": "Конец игры",
+        "state": {
+          "not_applicable": "Не применимо",
+          "not_activated": "Не включено"
+        }
       },
       "account_today": {
         "name": "Время игры {account} сегодня"

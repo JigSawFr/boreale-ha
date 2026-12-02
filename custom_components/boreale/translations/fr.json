@@ -311,7 +311,11 @@
         "name": "Temps de jeu cette semaine"
       },
       "play_ends": {
-        "name": "Fin de partie prévue"
+        "name": "Fin de partie prévue",
+        "state": {
+          "not_applicable": "Sans objet",
+          "not_activated": "Non activé"
+        }
       },
       "account_today": {
         "name": "Temps de jeu aujourd'hui de {account}"
