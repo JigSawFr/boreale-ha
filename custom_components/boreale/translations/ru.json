@@ -273,10 +273,18 @@
         "name": "Время игры сегодня"
       },
       "screen_time_remaining": {
-        "name": "Оставшееся экранное время"
+        "name": "Оставшееся экранное время",
+        "state": {
+          "not_applicable": "Не применимо",
+          "not_activated": "Не включено"
+        }
       },
       "extended_screen_time": {
-        "name": "Продлённое экранное время"
+        "name": "Продлённое экранное время",
+        "state": {
+          "not_applicable": "Не применимо",
+          "not_activated": "Не включено"
+        }
       },
       "now_playing": {
         "name": "Сейчас играет"
@@ -480,13 +488,25 @@
         "name": "Расхождение пользовательских часов"
       },
       "next_break": {
-        "name": "Следующий перерыв"
+        "name": "Следующий перерыв",
+        "state": {
+          "not_applicable": "Не применимо",
+          "not_activated": "Не включено"
+        }
       },
       "week_played": {
-        "name": "Сыграно за неделю"
+        "name": "Сыграно за неделю",
+        "state": {
+          "not_applicable": "Не применимо",
+          "not_activated": "Не включено"
+        }
       },
       "week_left": {
-        "name": "Осталось на неделю"
+        "name": "Осталось на неделю",
+        "state": {
+          "not_applicable": "Не применимо",
+          "not_activated": "Не включено"
+        }
       }
     },
     "switch": {

@@ -273,10 +273,18 @@
         "name": "Speeltijd vandaag"
       },
       "screen_time_remaining": {
-        "name": "Resterende schermtijd"
+        "name": "Resterende schermtijd",
+        "state": {
+          "not_applicable": "Niet van toepassing",
+          "not_activated": "Niet geactiveerd"
+        }
       },
       "extended_screen_time": {
-        "name": "Verlengde schermtijd"
+        "name": "Verlengde schermtijd",
+        "state": {
+          "not_applicable": "Niet van toepassing",
+          "not_activated": "Niet geactiveerd"
+        }
       },
       "now_playing": {
         "name": "Speelt nu"
@@ -480,13 +488,25 @@
         "name": "Afwijking gebruikersklok"
       },
       "next_break": {
-        "name": "Volgende pauze"
+        "name": "Volgende pauze",
+        "state": {
+          "not_applicable": "Niet van toepassing",
+          "not_activated": "Niet geactiveerd"
+        }
       },
       "week_played": {
-        "name": "Deze week gespeeld"
+        "name": "Deze week gespeeld",
+        "state": {
+          "not_applicable": "Niet van toepassing",
+          "not_activated": "Niet geactiveerd"
+        }
       },
       "week_left": {
-        "name": "Over deze week"
+        "name": "Over deze week",
+        "state": {
+          "not_applicable": "Niet van toepassing",
+          "not_activated": "Niet geactiveerd"
+        }
       }
     },
     "switch": {

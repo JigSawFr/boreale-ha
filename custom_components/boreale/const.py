@@ -122,6 +122,12 @@ EVENT_PLAYGUARD: Final = "playguard_event"
 
 # What the console is doing (the state's activity_today.now, PlayGuard 1.5),
 # and "offline" while it is off the broker (asleep, off, out of reach).
+# What a sensor shows in place of `unknown` when the state says why it has no
+# value (reasons.py).
+NOT_APPLICABLE: Final = "not_applicable"
+NOT_ACTIVATED: Final = "not_activated"
+EMPTY_OPTIONS: Final = (NOT_APPLICABLE, NOT_ACTIVATED)
+
 ACTIVITY_OPTIONS: Final = ("game", "homebrew", "playguard", "home", "suspended", "offline")
 
 # The name of the app in front when it is Boréale's own applet (the console's

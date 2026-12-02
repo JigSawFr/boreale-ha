@@ -273,10 +273,18 @@
         "name": "今天的遊玩時間"
       },
       "screen_time_remaining": {
-        "name": "剩餘螢幕時間"
+        "name": "剩餘螢幕時間",
+        "state": {
+          "not_applicable": "不適用",
+          "not_activated": "未啟用"
+        }
       },
       "extended_screen_time": {
-        "name": "延長的螢幕時間"
+        "name": "延長的螢幕時間",
+        "state": {
+          "not_applicable": "不適用",
+          "not_activated": "未啟用"
+        }
       },
       "now_playing": {
         "name": "正在遊玩"
@@ -480,13 +488,25 @@
         "name": "使用者時鐘偏差"
       },
       "next_break": {
-        "name": "下次休息"
+        "name": "下次休息",
+        "state": {
+          "not_applicable": "不適用",
+          "not_activated": "未啟用"
+        }
       },
       "week_played": {
-        "name": "本週已玩時間"
+        "name": "本週已玩時間",
+        "state": {
+          "not_applicable": "不適用",
+          "not_activated": "未啟用"
+        }
       },
       "week_left": {
-        "name": "本週剩餘時間"
+        "name": "本週剩餘時間",
+        "state": {
+          "not_applicable": "不適用",
+          "not_activated": "未啟用"
+        }
       }
     },
     "switch": {

@@ -273,10 +273,18 @@
         "name": "今日のプレイ時間"
       },
       "screen_time_remaining": {
-        "name": "残りのスクリーンタイム"
+        "name": "残りのスクリーンタイム",
+        "state": {
+          "not_applicable": "該当なし",
+          "not_activated": "未設定"
+        }
       },
       "extended_screen_time": {
-        "name": "延長したスクリーンタイム"
+        "name": "延長したスクリーンタイム",
+        "state": {
+          "not_applicable": "該当なし",
+          "not_activated": "未設定"
+        }
       },
       "now_playing": {
         "name": "プレイ中のソフト"
@@ -480,13 +488,25 @@
         "name": "ユーザー時計のずれ"
       },
       "next_break": {
-        "name": "次の休憩"
+        "name": "次の休憩",
+        "state": {
+          "not_applicable": "該当なし",
+          "not_activated": "未設定"
+        }
       },
       "week_played": {
-        "name": "今週のプレイ時間"
+        "name": "今週のプレイ時間",
+        "state": {
+          "not_applicable": "該当なし",
+          "not_activated": "未設定"
+        }
       },
       "week_left": {
-        "name": "今週の残り時間"
+        "name": "今週の残り時間",
+        "state": {
+          "not_applicable": "該当なし",
+          "not_activated": "未設定"
+        }
       }
     },
     "switch": {

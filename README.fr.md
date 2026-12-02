@@ -365,13 +365,13 @@ en heures)
 |---|---|---|
 | Temps de jeu aujourd'hui | Le temps de jeu du jour d'après le journal de jeu (chaque jeu, avec ou sans limite), avec les minutes de chaque jeu (`games`) et de chaque compte (`accounts`). | total quotidien, remis à 0 à minuit ; `accounts` seulement quand PlayGuard a lu les comptes (le filtre par compte de son onglet Activité), sinon aucun |
 | Temps d'écran utilisé | Le temps de jeu du jour, tel que le minuteur le compte (seulement avec une limite) ; celui du journal de jeu quand le minuteur est éteint. | total quotidien, désactivé par défaut |
-| Temps d'écran restant | Ce qui reste de la limite du jour. | |
-| Temps d'écran prolongé | Le temps en plus accordé aujourd'hui. | |
+| Temps d'écran restant | Ce qui reste de la limite du jour. | *Sans objet* sans limite aujourd'hui, *Non activé* minuteur éteint |
+| Temps d'écran prolongé | Le temps en plus accordé aujourd'hui. | *Sans objet* sans limite aujourd'hui, *Non activé* minuteur éteint |
 | Temps de jeu cette semaine | Les 7 derniers jours, avec les minutes de chaque jour (`days`), de chaque jeu (`games`) et de chaque compte (`accounts`). | propre à cette intégration ; dès que PlayGuard ou son agent a publié du temps de jeu |
 | Fin de partie prévue | Pendant une partie, l'heure où le jeu doit s'arrêter : la fin de la limite du jour ou le coucher, le premier des deux (attribut `ends_by` : `limit` ou `bedtime`). Pour un compte à rebours sur un tableau de bord, une montre ou une Live Activity. | propre à cette intégration ; inconnue quand personne ne joue, quand les jeux sont déjà bloqués, avec le minuteur de jeu désactivé, ou sans limite ni coucher |
 | Temps de jeu aujourd'hui de *Compte*, Temps de jeu cette semaine de *Compte* | Une paire par compte utilisateur, créée dès que la console en parle (son nom, ou son temps de jeu). En minutes, celui de la semaine affiché en heures. | propres à cette intégration ; inconnus tant que le temps des comptes n'a pas été lu (l'app lit les comptes à la demande, l'agent d'après le journal de jeu) |
-| Prochaine pause | Quand la prochaine pause yeux est due : la console en demande une après l'*Intervalle de pause* de jeu continu (demande l'agent Boréale, avec les pauses réglées dans PlayGuard). | inconnue sans pauses, ou quand aucune pause n'est armée |
-| Joué cette semaine, Reste cette semaine | Ce que la limite de la semaine a compté depuis le début de la semaine, et ce qu'il en reste, en minutes (la semaine commence le jour réglé dans PlayGuard). | inconnu sans limite de la semaine, ou tant que l'agent n'a pas lu la semaine |
+| Prochaine pause | Quand la prochaine pause yeux est due : la console en demande une après l'*Intervalle de pause* de jeu continu (demande l'agent Boréale, avec les pauses réglées dans PlayGuard). | *Non activé* sans pauses (intervalle 0) ; inconnue quand aucune pause n'est armée |
+| Joué cette semaine, Reste cette semaine | Ce que la limite de la semaine a compté depuis le début de la semaine, et ce qu'il en reste, en minutes (la semaine commence le jour réglé dans PlayGuard). | *Non activé* sans limite de la semaine (budget 0) ; inconnu tant que l'agent n'a pas lu la semaine |
 | Vu pour la dernière fois | Quand la console a parlé pour la dernière fois (son état arrive toutes les 30 s tant qu'elle est réveillée). | diagnostic, propre à cette intégration |
 | Jeu en cours | Le jeu en cours, par son nom (attributs `app_id`, `since`). Les jeux seulement : un homebrew ou un programme système est *App en cours*. | inconnu tant que PlayGuard est ouvert, ou si aucun jeu n'est lancé |
 | App en cours | L'app au premier plan, de tout type, par son nom ; attribut `type` : `game`, `homebrew`, `system` (un programme système, par son identifiant si son nom est inconnu) ou `applet` (l'applet de Boréale, nommée *Boréale*), plus `app_id` et `since`. L'agent donne le genre (un agent plus ancien ne donne que les jeux). | propre à cette intégration ; inconnue si aucune app n'est au premier plan (menu HOME) |
@@ -380,6 +380,8 @@ en heures)
 | Firmware, Atmosphère | Les versions de la console (les infos de l'appareil les montrent aussi). | diagnostic, désactivé par défaut |
 | Dernier ordre | Le dernier ordre traité, et comment. | diagnostic, désactivé par défaut |
 | Temps passé (1952) | Le décompte brut du minuteur. | diagnostic, désactivé par défaut |
+
+Un capteur vide pour une raison que la console indique la montre (*Sans objet*, *Non activé*) à la place de *inconnu*, puis reprend son nombre. Il est alors un capteur à énumération : ni unité ni statistiques.
 
 **Nombres** (configuration, minutes, 0 à 1440 ; 1440 signifie pas de limite) :
 *Limite tous les jours* (inconnue quand les jours diffèrent), *Temps d'écran

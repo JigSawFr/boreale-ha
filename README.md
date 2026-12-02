@@ -344,13 +344,13 @@ the play timer*); lock it to turn them back on, always allowed.
 |---|---|---|
 | Play time today | Today's play time from the play log (every game, with or without a limit), with each game's minutes (`games`) and each account's (`accounts`). | daily total, back to 0 at midnight; `accounts` only when PlayGuard read the accounts (its Activity tab's account filter), else none |
 | Used screen time | Today's play time, as the play timer counts it (only while a limit is set); the play log's while the timer is off. | daily total, disabled by default |
-| Screen time remaining | What is left of today's limit. | |
-| Extended screen time | Extra time granted today. | |
+| Screen time remaining | What is left of today's limit. | *Not applicable* with no limit today, *Not activated* with the play timer off |
+| Extended screen time | Extra time granted today. | *Not applicable* with no limit today, *Not activated* with the play timer off |
 | Play time this week | The last 7 days, with each day's (`days`), each game's (`games`) and each account's (`accounts`) minutes. | this integration's; once PlayGuard or its agent has published play time |
 | Play ends | While a game is played, when play has to stop: the end of today's limit or bedtime, whichever comes first (attribute `ends_by`: `limit` or `bedtime`). For a countdown on a dashboard, a watch or a Live Activity. | this integration's; unknown when no game is played, when games are already blocked, with the play timer off, or with neither a limit nor bedtime |
 | *Account*'s play time today, *Account*'s play time this week | One pair per user account, created as the console speaks of it (its name, or its play time). Minutes, the week's shown in hours. | this integration's; unknown when nobody's time was read (the app reads the accounts when asked, the agent from the play log) |
-| Next break | When the next eye-care break is due: the console asks for one after the *Break interval* of continuous play (needs the Boréale agent, with breaks set up in PlayGuard). | unknown without breaks, or when no break is armed |
-| Played this week, Left this week | What the week's limit has counted since the week began, and what is left of it, in minutes (the week begins on the day set in PlayGuard). | unknown without a weekly limit, or while the agent has not yet read the week |
+| Next break | When the next eye-care break is due: the console asks for one after the *Break interval* of continuous play (needs the Boréale agent, with breaks set up in PlayGuard). | *Not activated* without breaks (interval 0); unknown when no break is armed |
+| Played this week, Left this week | What the week's limit has counted since the week began, and what is left of it, in minutes (the week begins on the day set in PlayGuard). | *Not activated* without a weekly limit (budget 0); unknown while the agent has not yet read the week |
 | Last seen | When the console last said something (its state comes every 30 s while it is awake). | diagnostic, this integration's |
 | Now playing | The game being played, by name (attributes `app_id`, `since`). Games only: a homebrew or a system program is *Current app*. | unknown while PlayGuard is open, or when no game is played |
 | Current app | The app in front, of any type, by name; attribute `type`: `game`, `homebrew`, `system` (a system program, by its id when its name is unknown) or `applet` (Boréale's own applet, named *Boréale*), plus `app_id` and `since`. The agent gives the kind (an older one gives games only). | this integration's; unknown when no app is in front (the HOME menu) |
@@ -359,6 +359,8 @@ the play timer*); lock it to turn them back on, always allowed.
 | Firmware, Atmosphère | The console's versions (the device's info shows them too). | diagnostic, disabled by default |
 | Last order | The last order handled, and how. | diagnostic, disabled by default |
 | Time spent (1952) | The play timer's raw count. | diagnostic, disabled by default |
+
+A sensor that is empty for a reason the console states shows that reason (*Not applicable*, *Not activated*) in place of *unknown*, then its number again. While it does, it is an enum sensor: no unit, no statistics.
 
 **Numbers** (config, minutes, 0 to 1440; 1440 means no limit): *Limit every
 day* (unknown when the days differ), *Max screentime today* (today only; the

@@ -273,10 +273,18 @@
         "name": "Play time today"
       },
       "screen_time_remaining": {
-        "name": "Screen time remaining"
+        "name": "Screen time remaining",
+        "state": {
+          "not_applicable": "Not applicable",
+          "not_activated": "Not activated"
+        }
       },
       "extended_screen_time": {
-        "name": "Extended screen time"
+        "name": "Extended screen time",
+        "state": {
+          "not_applicable": "Not applicable",
+          "not_activated": "Not activated"
+        }
       },
       "now_playing": {
         "name": "Now playing"
@@ -480,13 +488,25 @@
         "name": "User clock offset"
       },
       "next_break": {
-        "name": "Next break"
+        "name": "Next break",
+        "state": {
+          "not_applicable": "Not applicable",
+          "not_activated": "Not activated"
+        }
       },
       "week_played": {
-        "name": "Played this week"
+        "name": "Played this week",
+        "state": {
+          "not_applicable": "Not applicable",
+          "not_activated": "Not activated"
+        }
       },
       "week_left": {
-        "name": "Left this week"
+        "name": "Left this week",
+        "state": {
+          "not_applicable": "Not applicable",
+          "not_activated": "Not activated"
+        }
       }
     },
     "switch": {

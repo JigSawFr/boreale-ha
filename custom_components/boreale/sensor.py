@@ -15,10 +15,11 @@ from homeassistant.util import dt as dt_util
 
 from . import PlayGuardConfigEntry, bridge, is_bridge, play, playshelf
 from .bridge import BridgeConfigEntry
-from .const import ACTIVITY_OPTIONS, APPLET_NAME, NO_PLAYGUARD, PUBLISH_ACTIVITY
+from .const import ACTIVITY_OPTIONS, APPLET_NAME, EMPTY_OPTIONS, NO_PLAYGUARD, PUBLISH_ACTIVITY
 from .coordinator import PlayGuardConsole
 from .entities import ACCOUNT_ENTITIES, EntityDef, for_platform
 from .entity import PlayGuardEntity
+from .reasons import empty_reason
 
 PARALLEL_UPDATES = 0
 
@@ -99,14 +100,40 @@ class PlayGuardSensor(PlayGuardEntity, SensorEntity):
         if definition.precision is not None:
             self._attr_suggested_display_precision = definition.precision
 
-    @property
-    def native_value(self) -> Any:
+    def _value(self) -> Any:
         value = self.read()
         if self.definition.device_class == SensorDeviceClass.TIMESTAMP:
             return _timestamp(value)
         if self.definition.options and value not in self.definition.options:
             return None  # an option this integration does not know (a newer console)
         return value if isinstance(value, (int, float, str)) and not isinstance(value, bool) else None
+
+    @property
+    def _reason(self) -> str | None:
+        """Why there is no value, when the state says so (reasons.py)."""
+        return empty_reason(self.definition.key, self.console.state) if self._value() is None else None
+
+    @property
+    def native_value(self) -> Any:
+        return self._reason or self._value()
+
+    # With a reason the sensor is an enum one, shown as the reason (translated);
+    # without, it is the number it was declared as.
+    @property
+    def device_class(self) -> SensorDeviceClass | None:
+        return SensorDeviceClass.ENUM if self._reason else super().device_class
+
+    @property
+    def options(self) -> list[str] | None:
+        return list(EMPTY_OPTIONS) if self._reason else super().options
+
+    @property
+    def state_class(self) -> SensorStateClass | None:
+        return None if self._reason else super().state_class
+
+    @property
+    def native_unit_of_measurement(self) -> str | None:
+        return None if self._reason else super().native_unit_of_measurement
 
 
 def current_app(state: dict[str, Any] | None, game_name: Callable[[Any], str | None]) -> dict[str, Any] | None:
