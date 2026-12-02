@@ -1,0 +1,95 @@
+blueprint:
+  name: PlayGuard — the console stopped answering
+  description: >-
+    A notification on a phone when the console (or its agent, when PlayGuard is
+    closed) has been offline for a while, during the hours you choose: a console
+    that sleeps at night is not a problem, one that is gone in the afternoon
+    may be. Needs the Home Assistant app on the phone.
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/console_offline.yaml
+  input:
+    online:
+      name: Online
+      description: The console's *Online* sensor.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: binary_sensor
+              device_class: connectivity
+    phone:
+      name: Phone
+      description: The phone told (the Home Assistant app).
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    offline_for:
+      name: Offline for
+      description: How long the console must stay offline before anyone is told.
+      default:
+        hours: 0
+        minutes: 30
+        seconds: 0
+      selector:
+        duration:
+    from_time:
+      name: Tell me from
+      description: Nothing is sent before this time of day.
+      default: "07:00:00"
+      selector:
+        time:
+    until_time:
+      name: Tell me until
+      description: Nothing is sent after this time of day (a console offline at that time is told at *Tell me from*).
+      default: "22:00:00"
+      selector:
+        time:
+    message:
+      name: Message
+      default: The console does not answer.
+      selector:
+        text:
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input online
+    to: "off"
+    for: !input offline_for
+  # Offline all night: told when the hours begin.
+  - trigger: time
+    at: !input from_time
+
+variables:
+  online: !input online
+  offline_for: !input offline_for
+  console: "{{ device_id(online) }}"
+
+conditions:
+  - condition: state
+    entity_id: !input online
+    state: "off"
+  - condition: time
+    after: !input from_time
+    before: !input until_time
+  - condition: template
+    # Offline for as long as asked, whichever trigger fired.
+    value_template: >-
+      {{ now() - expand(online)[0].last_changed >=
+         timedelta(hours=offline_for.get('hours', 0), minutes=offline_for.get('minutes', 0),
+                   seconds=offline_for.get('seconds', 0)) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "{{ device_attr(console, 'name_by_user') or device_attr(console, 'name') }}"
+    message: !input message
+    data:
+      tag: "{{ 'playguard_offline_' ~ console }}"

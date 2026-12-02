@@ -5,7 +5,7 @@ caught on its way to the phone."""
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -171,6 +171,18 @@ async def test_dashboard_example(hass: HomeAssistant, setup, readme: str) -> Non
     ]
 
 
+async def test_dashboard_file(hass: HomeAssistant, setup) -> None:
+    """dashboards/boreale.yaml: a valid view whose entities are the console's."""
+    text = (ROOT / "dashboards" / "boreale.yaml").read_text(encoding="utf-8")
+    dashboard = yaml.safe_load(text.replace("living_room", "salon").replace("a1b2c3d4", CONSOLE_ID))
+    [view] = dashboard["views"]
+    assert view["type"] == "sections"
+    ids = _entities(dashboard)
+    assert len(ids) == 10
+    for entity_id in ids:
+        assert hass.states.get(entity_id), entity_id
+
+
 async def test_time_is_up(hass: HomeAssistant, setup, mqtt_mock, state, phone, notified) -> None:
     await _automation(
         hass, "time_is_up.yaml", {"time_is_up": _id(hass, "binary_sensor", "limit_reached"), "phone": phone}
@@ -230,6 +242,100 @@ async def test_time_warning(hass: HomeAssistant, setup, mqtt_mock, phone, notifi
     hass.bus.async_fire("mobile_app_notification_action", {"action": button["action"]})
     await hass.async_block_till_done()
     assert _orders(mqtt_mock, "add_bonus_time") == ["15"]
+
+
+async def test_time_left(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, state, mqtt_mock, phone, notified
+) -> None:
+    state["timer"]["remaining_min"] = 20  # the limit ends play, before bedtime
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    play_ends = _id(hass, "sensor", "play_ends")
+    ends = dt_util.parse_datetime(hass.states.get(play_ends).state)
+    assert ends and hass.states.get(play_ends).attributes["ends_by"] == "limit"
+    inputs = {"play_ends": play_ends, "now_playing": _id(hass, "sensor", "now_playing"), "phone": phone}
+    freezer.move_to(ends - timedelta(minutes=12))
+    await _automation(hass, "time_left.yaml", inputs)
+    _later(freezer, hass, 1)
+    await hass.async_block_till_done()
+    assert notified == []
+    _later(freezer, hass, 1)  # 10 minutes left
+    await _soon(lambda: notified)
+    [sent] = notified
+    assert sent["title"] == "Salon" and sent["message"] == "10 min left on Moonhop Odyssey."
+    assert sent["data"]["tag"].startswith("playguard_time_left_")
+    [button] = sent["data"]["actions"]
+    assert button["title"] == "+15 min" and button["action"].startswith("PLAYGUARD_MORE_")
+    hass.bus.async_fire("mobile_app_notification_action", {"action": button["action"]})
+    await hass.async_block_till_done()
+    assert _orders(mqtt_mock, "add_bonus_time") == ["15"]
+
+
+async def test_time_left_bedtime(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, state, phone, notified
+) -> None:
+    """Bedtime before the limit: the message says so and no button gives extra time."""
+    state["timer"]["remaining_min"] = 900  # the limit is far off: bedtime comes first
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    play_ends = _id(hass, "sensor", "play_ends")
+    assert hass.states.get(play_ends).attributes["ends_by"] == "bedtime"
+    ends = dt_util.parse_datetime(hass.states.get(play_ends).state)
+    inputs = {"play_ends": play_ends, "now_playing": _id(hass, "sensor", "now_playing"), "phone": phone, "before": 5}
+    freezer.move_to(ends - timedelta(minutes=10))
+    await _automation(hass, "time_left.yaml", inputs)
+    _later(freezer, hass, 5)
+    await hass.async_block_till_done()
+    assert [n["message"] for n in notified] == ["5 min left on Moonhop Odyssey before bedtime."]
+    assert notified[0]["data"]["actions"] == []
+
+
+async def test_console_offline(hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, phone, notified) -> None:
+    inputs = {"online": _id(hass, "binary_sensor", "online"), "phone": phone}
+    _local(freezer, hass, "14:00:00")
+    await _automation(hass, "console_offline.yaml", inputs)
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    _later(freezer, hass, 20)
+    await hass.async_block_till_done()
+    assert notified == []
+    # Back before the 30 minutes: nobody is told.
+    publish(hass, "availability", "online")
+    await hass.async_block_till_done()
+    _later(freezer, hass, 40)
+    await hass.async_block_till_done()
+    assert notified == []
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    _later(freezer, hass, 31)
+    await _soon(lambda: notified)
+    assert notified == [
+        {
+            "title": "Salon",
+            "message": "The console does not answer.",
+            "data": {"tag": notified[0]["data"]["tag"]},
+        }
+    ]
+    assert notified[0]["data"]["tag"].startswith("playguard_offline_")
+
+
+async def test_console_offline_at_night(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, phone, notified
+) -> None:
+    """Offline in the night: nothing then, and told when the hours begin."""
+    inputs = {"online": _id(hass, "binary_sensor", "online"), "phone": phone}
+    _local(freezer, hass, "23:00:00")
+    await _automation(hass, "console_offline.yaml", inputs)
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    _local(freezer, hass, "23:40:00")
+    await hass.async_block_till_done()
+    assert notified == []
+    _local(freezer, hass, "07:00:00")
+    freezer.tick(86400)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(notified) == 1
 
 
 async def test_extra_time(hass: HomeAssistant, setup, mqtt_mock) -> None:
