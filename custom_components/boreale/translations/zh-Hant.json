@@ -311,7 +311,11 @@
         "name": "本週遊玩時間"
       },
       "play_ends": {
-        "name": "遊玩結束時間"
+        "name": "遊玩結束時間",
+        "state": {
+          "not_applicable": "不適用",
+          "not_activated": "未啟用"
+        }
       },
       "account_today": {
         "name": "{account} 今天的遊玩時間"

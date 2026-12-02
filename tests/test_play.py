@@ -44,21 +44,22 @@ async def test_play_ends(hass: HomeAssistant, setup, state: dict) -> None:
     await _state(hass, state, limit_today_min=1440, bedtime={"enabled": True, "start": "05:00:00", "end": "06:00:00"})
     assert hass.states.get(ends).state == "2026-10-04T03:00:00+00:00"  # no limit; bedtime tomorrow
 
-    for timer in (
-        {"limit_reached": True},  # already blocked
-        {"limit_today_min": 1440, "bedtime": {"enabled": False, "start": None, "end": None}},  # nothing ends it
-        {"supported": False},
-        {"enabled": False},  # the play timer off: its bedtime does not block either
+    for timer, shown in (
+        ({"limit_reached": True}, "not_applicable"),  # already blocked
+        ({"limit_today_min": 1440, "bedtime": {"enabled": False, "start": None, "end": None}}, "not_applicable"),
+        ({"supported": False}, STATE_UNKNOWN),
+        ({"enabled": False}, "not_activated"),  # the play timer off: its bedtime does not block either
     ):
         await _state(hass, state, **timer)
-        assert hass.states.get(ends).state == STATE_UNKNOWN, timer
+        assert hass.states.get(ends).state == shown, timer
         assert hass.states.get(ends).attributes["ends_by"] is None
 
     doc = copy.deepcopy(state)
     doc["activity_today"]["now_playing"] = None  # PlayGuard in front: nobody plays
     publish(hass, "state", doc)
     await hass.async_block_till_done()
-    assert hass.states.get(ends).state == STATE_UNKNOWN
+    assert hass.states.get(ends).state == "not_applicable"
+    assert hass.states.get(ends).attributes["device_class"] == "enum"
 
     doc = copy.deepcopy(state)
     doc["ts"] = None  # no time of its own: when it was last seen

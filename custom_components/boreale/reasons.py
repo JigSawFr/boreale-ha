@@ -45,8 +45,26 @@ def _breaks(state: dict[str, Any]) -> str | None:
     breaks = state.get("breaks")
     if not isinstance(breaks, dict) or "interval_min" not in breaks:
         return None
-    return NOT_ACTIVATED if not breaks["interval_min"] else None
+    if not breaks["interval_min"]:
+        return NOT_ACTIVATED
+    # On, but none armed: breaks are counted from continuous play, so with
+    # nobody playing there is none to wait for.
+    return NOT_APPLICABLE if breaks.get("next_ts") is None else None
 
+
+def _play_ends(state: dict[str, Any]) -> str | None:
+    """When play has to stop: with the play timer off there is no limit nor
+    bedtime to count to; otherwise nothing is due (no game played, games
+    already blocked, neither a limit nor bedtime)."""
+    timer = state.get("timer")
+    if not isinstance(timer, dict) or not timer.get("supported"):
+        return None
+    return NOT_ACTIVATED if timer.get("enabled") is False else NOT_APPLICABLE
+
+
+# What a sensor shows in place of unknown without that function being on or
+# off for the integration to follow (no entities disabled for it).
+DISPLAY_ONLY: dict[str, Reason] = {"play_ends": _play_ends}
 
 # The sensors that can say why they are empty, by key.
 REASONS: dict[str, Reason] = {
@@ -94,5 +112,5 @@ def _known(key: str, state: dict[str, Any]) -> bool:
 
 def empty_reason(key: str, state: dict[str, Any] | None) -> str | None:
     """Why `key` has no value in `state`, None when that is not known."""
-    rule = REASONS.get(key)
+    rule = REASONS.get(key) or DISPLAY_ONLY.get(key)
     return rule(state) if rule and isinstance(state, dict) else None

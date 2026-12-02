@@ -311,7 +311,11 @@
         "name": "Tempo di gioco questa settimana"
       },
       "play_ends": {
-        "name": "Fine del gioco"
+        "name": "Fine del gioco",
+        "state": {
+          "not_applicable": "Non applicabile",
+          "not_activated": "Non attivato"
+        }
       },
       "account_today": {
         "name": "Tempo di gioco di {account} oggi"

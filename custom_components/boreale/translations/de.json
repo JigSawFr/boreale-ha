@@ -311,7 +311,11 @@
         "name": "Spielzeit diese Woche"
       },
       "play_ends": {
-        "name": "Spielende"
+        "name": "Spielende",
+        "state": {
+          "not_applicable": "Nicht zutreffend",
+          "not_activated": "Nicht aktiviert"
+        }
       },
       "account_today": {
         "name": "Spielzeit heute von {account}"

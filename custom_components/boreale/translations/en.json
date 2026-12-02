@@ -311,7 +311,11 @@
         "name": "Play time this week"
       },
       "play_ends": {
-        "name": "Play ends"
+        "name": "Play ends",
+        "state": {
+          "not_applicable": "Not applicable",
+          "not_activated": "Not activated"
+        }
       },
       "account_today": {
         "name": "{account}'s play time today"

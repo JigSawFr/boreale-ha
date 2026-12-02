@@ -311,7 +311,11 @@
         "name": "이번 주 플레이 시간"
       },
       "play_ends": {
-        "name": "플레이 종료 시각"
+        "name": "플레이 종료 시각",
+        "state": {
+          "not_applicable": "해당 없음",
+          "not_activated": "사용 안 함"
+        }
       },
       "account_today": {
         "name": "{account}의 오늘 플레이 시간"
