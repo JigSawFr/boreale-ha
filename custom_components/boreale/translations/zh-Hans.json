@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "游玩记录"
+      },
+      "play_rules": {
+        "name": "限制与就寝时间"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "请同时提供就寝开始和结束时间，或都不提供。"
+    },
+    "calendar_bedtime": {
+      "message": "就寝时间"
+    },
+    "calendar_limit": {
+      "message": "限制：{minutes} 分钟"
     }
   },
   "issues": {

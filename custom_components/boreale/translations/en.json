@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "Play sessions"
+      },
+      "play_rules": {
+        "name": "Limits and bedtime"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "Give both the bedtime start and the bedtime end, or neither."
+    },
+    "calendar_bedtime": {
+      "message": "Bedtime"
+    },
+    "calendar_limit": {
+      "message": "Limit: {minutes} min"
     }
   },
   "issues": {

@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "Parties"
+      },
+      "play_rules": {
+        "name": "Limites et coucher"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "Donnez le début et la fin du coucher, ou aucun des deux."
+    },
+    "calendar_bedtime": {
+      "message": "Heure du coucher"
+    },
+    "calendar_limit": {
+      "message": "Limite : {minutes} min"
     }
   },
   "issues": {

@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "Sesiones de juego"
+      },
+      "play_rules": {
+        "name": "Límites y hora de dormir"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "Indica el inicio y el final de la hora de dormir, o ninguno."
+    },
+    "calendar_bedtime": {
+      "message": "Hora de dormir"
+    },
+    "calendar_limit": {
+      "message": "Límite: {minutes} min"
     }
   },
   "issues": {

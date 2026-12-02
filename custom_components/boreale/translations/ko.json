@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "플레이 세션"
+      },
+      "play_rules": {
+        "name": "제한 및 취침 시간"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "취침 시작과 종료를 모두 지정하거나, 둘 다 지정하지 마세요."
+    },
+    "calendar_bedtime": {
+      "message": "취침 시간"
+    },
+    "calendar_limit": {
+      "message": "제한: {minutes}분"
     }
   },
   "issues": {

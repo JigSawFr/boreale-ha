@@ -3,7 +3,7 @@ recorder's history of *Now playing* while the console was online."""
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
@@ -11,6 +11,7 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.translation import async_get_cached_translations
 from homeassistant.util import dt as dt_util
 
 from . import PlayGuardConfigEntry
@@ -24,13 +25,20 @@ PARALLEL_UPDATES = 0
 NOT_PLAYING = frozenset({STATE_UNKNOWN, STATE_UNAVAILABLE, "", "None"})
 # How far ahead the session going on ends, until the next state says more.
 ONGOING = timedelta(minutes=5)
+# The keys of the state's `timer.limits`, by weekday (Monday is 0).
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+# A limit of a whole day is no limit.
+NO_LIMIT = 1440
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: PlayGuardConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     console = entry.runtime_data
-    async_add_entities(PlaySessions(console, d) for d in for_platform(Platform.CALENDAR, console.unpublished))
+    async_add_entities(
+        (PlayRules if d.key == "play_rules" else PlaySessions)(console, d)
+        for d in for_platform(Platform.CALENDAR, console.unpublished)
+    )
 
 
 def sessions(
@@ -113,5 +121,85 @@ class PlaySessions(PlayGuardEntity, CalendarEntity):
         return [
             e
             for e in sessions(found, playing_id, online_id, until)
+            if e.end_datetime_local > start_date and e.start_datetime_local < end_date
+        ]
+
+
+def _time(value: Any) -> time | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return time.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def rules(timer: dict[str, Any], first: date, last: date, tz: tzinfo, bedtime: str, limit: str) -> list[CalendarEvent]:
+    """The rules of the days from `first` to `last`: each day's limit (a whole-day
+    event, none when there is none) and the bedtime that starts that evening
+    (up to the morning after, when it ends before it starts)."""
+    out: list[CalendarEvent] = []
+    nap: dict[str, Any] = timer["bedtime"] if isinstance(timer.get("bedtime"), dict) else {}
+    start, end = _time(nap.get("start")), _time(nap.get("end"))
+    limits: dict[str, Any] = timer["limits"] if isinstance(timer.get("limits"), dict) else {}
+    day = first
+    while day <= last:
+        minutes = limits.get(WEEKDAYS[day.weekday()], timer.get("uniform_min"))
+        if isinstance(minutes, int) and not isinstance(minutes, bool) and 0 <= minutes < NO_LIMIT:
+            out.append(CalendarEvent(start=day, end=day + timedelta(days=1), summary=limit.format(minutes=minutes)))
+        if nap.get("enabled") and start and end and start != end:
+            stop_day = day + timedelta(days=1) if end <= start else day
+            out.append(
+                CalendarEvent(
+                    start=datetime.combine(day, start, tz),
+                    end=datetime.combine(stop_day, end, tz),
+                    summary=bedtime,
+                )
+            )
+        day += timedelta(days=1)
+    return out
+
+
+class PlayRules(PlayGuardEntity, CalendarEntity):
+    """What the console allows, day by day: the limit of each day and the
+    bedtime, from its state (the limits of the week and the bedtime hours)."""
+
+    @property
+    def available(self) -> bool:
+        return self.shown
+
+    def _texts(self) -> tuple[str, str]:
+        texts = async_get_cached_translations(self.hass, self.hass.config.language, "exceptions", DOMAIN)
+        return (
+            texts.get(f"component.{DOMAIN}.exceptions.calendar_bedtime.message", "Bedtime"),
+            texts.get(f"component.{DOMAIN}.exceptions.calendar_limit.message", "Limit: {minutes} min"),
+        )
+
+    def _rules(self, first: date, last: date) -> list[CalendarEvent]:
+        timer = (self.console.state or {}).get("timer")
+        if not isinstance(timer, dict):
+            return []
+        return rules(timer, first, last, dt_util.get_default_time_zone(), *self._texts())
+
+    @property
+    def event(self) -> CalendarEvent | None:
+        """The bedtime going on, else the next one; else today's limit."""
+        now = dt_util.now()
+        found = self._rules(now.date() - timedelta(days=1), now.date() + timedelta(days=1))
+        bedtimes = sorted(
+            (e for e in found if isinstance(e.start, datetime) and e.end_datetime_local > now),
+            key=lambda e: e.start_datetime_local,
+        )
+        if bedtimes:
+            return bedtimes[0]
+        return next((e for e in found if e.start == now.date()), None)
+
+    async def async_get_events(
+        self, hass: HomeAssistant, start_date: datetime, end_date: datetime
+    ) -> list[CalendarEvent]:
+        first, last = dt_util.as_local(start_date).date() - timedelta(days=1), dt_util.as_local(end_date).date()
+        return [
+            e
+            for e in self._rules(first, last)
             if e.end_datetime_local > start_date and e.start_datetime_local < end_date
         ]
