@@ -364,7 +364,7 @@ en heures)
 | Entité | Ce qu'elle indique | Remarques |
 |---|---|---|
 | Temps de jeu aujourd'hui | Le temps de jeu du jour d'après le journal de jeu (chaque jeu, avec ou sans limite), avec les minutes de chaque jeu (`games`) et de chaque compte (`accounts`). | total quotidien, remis à 0 à minuit ; `accounts` seulement quand PlayGuard a lu les comptes (le filtre par compte de son onglet Activité), sinon aucun |
-| Temps d'écran utilisé | Le temps de jeu du jour, tel que le minuteur le compte (seulement avec une limite). | total quotidien, désactivé par défaut |
+| Temps d'écran utilisé | Le temps de jeu du jour, tel que le minuteur le compte (seulement avec une limite) ; celui du journal de jeu quand le minuteur est éteint. | total quotidien, désactivé par défaut |
 | Temps d'écran restant | Ce qui reste de la limite du jour. | |
 | Temps d'écran prolongé | Le temps en plus accordé aujourd'hui. | |
 | Temps de jeu cette semaine | Les 7 derniers jours, avec les minutes de chaque jour (`days`), de chaque jeu (`games`) et de chaque compte (`accounts`). | propre à cette intégration ; dès que PlayGuard ou son agent a publié du temps de jeu |

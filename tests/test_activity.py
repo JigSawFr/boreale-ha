@@ -119,3 +119,15 @@ async def test_current_app(hass: HomeAssistant, setup, state) -> None:
     await _now(hass, state, "home", now_playing=None)
     current = hass.states.get(_id(hass, "current_app"))
     assert current.state == STATE_UNKNOWN and current.attributes["type"] is None
+
+
+async def test_used_screen_time_without_the_timer(hass: HomeAssistant, setup, state) -> None:
+    """The play timer off: its count is null, today's play time is the play log's."""
+    used = _id(hass, "used_screen_time")
+    assert hass.states.get(used).state == "75"
+    state["timer"] = {**state["timer"], "enabled": False, "used_min": None, "remaining_min": None}
+    state["activity_today"] = {**state["activity_today"], "used_min": 76}
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert hass.states.get(used).state == "76"
+    assert hass.states.get(_id(hass, "used_screen_time_log")).state == "76"
