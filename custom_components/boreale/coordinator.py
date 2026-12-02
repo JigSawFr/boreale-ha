@@ -631,7 +631,7 @@ class PlayGuardConsole:
                 continue
             entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{key}")
             reg = registry.async_get(entity_id) if entity_id else None
-            if reg is None:
+            if entity_id is None or reg is None:
                 continue
             ours = reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION
             if key in waiting and not ours:  # the user enabled it again, or disabled it themselves
@@ -688,7 +688,12 @@ class PlayGuardConsole:
                 continue
             entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{definition.key}")
             reg = registry.async_get(entity_id) if entity_id else None
-            if enable and reg is not None and reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION:
+            if (
+                enable
+                and entity_id is not None
+                and reg is not None
+                and reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+            ):
                 registry.async_update_entity(entity_id, disabled_by=None)
             waiting.discard(definition.key)
             handled.add(definition.key)
