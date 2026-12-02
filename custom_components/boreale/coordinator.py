@@ -737,16 +737,16 @@ class PlayGuardConsole:
         """PlayGuard offers to update its agent when it starts after an update;
         put off, the console runs an older agent: a repair issue says so."""
         versions = (self.system or {}).get("versions") or {}
-        app, agent = versions.get("app"), versions.get("agent")
-        # `app` is the app's full build (`1.4.0+abc1234`), `agent` its release: compare the releases.
-        app_release, agent_release = release_of(app), release_of(agent)
-        if (
-            isinstance(app, str)
-            and isinstance(agent, str)
-            and app_release
-            and agent_release
-            and app_release != agent_release
-        ):
+        app, agent, build = versions.get("app"), versions.get("agent"), versions.get("agent_build")
+        # `app` is the app's full build (`1.4.0+abc1234`, `1.4.1-dev.653+abc1234`); `agent` is only
+        # the version the app compiled it from (a development build leads to the next release, the
+        # agent says the last one), `agent_build` the full build, in the app's own format.
+        if isinstance(app, str) and app and isinstance(build, str) and build:
+            agent, behind = build, app != build
+        else:  # an agent that does not publish its build yet: the releases
+            app_release, agent_release = release_of(app), release_of(agent)
+            behind = bool(app_release and agent_release and app_release != agent_release)
+        if behind and isinstance(app, str) and isinstance(agent, str):
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,

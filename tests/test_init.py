@@ -485,7 +485,18 @@ async def test_agent_version(hass: HomeAssistant, setup) -> None:
     await hass.async_block_till_done()
     issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     assert issue and issue.translation_placeholders["app"] == "1.5.0-dev.3+abc1234"
+    # A development build leads to the next release: the agent's version is the last one, its build says.
+    system["versions"].update(app="1.4.1-dev.653+21b2899", agent="1.4.0", agent_build="1.4.1-dev.653+21b2899")
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    system["versions"]["agent_build"] = "1.4.1-dev.650+0123abc"  # a real lag: the same version, an older build
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue and issue.translation_placeholders["agent"] == "1.4.1-dev.650+0123abc"
     system["versions"]["agent"] = None  # no agent: nothing to update
+    system["versions"]["agent_build"] = None
     publish(hass, "system", system)
     await hass.async_block_till_done()
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
