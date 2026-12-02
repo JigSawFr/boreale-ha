@@ -130,3 +130,26 @@ async def test_clock_drift(hass: HomeAssistant, setup) -> None:
     publish(hass, "system", system)
     await hass.async_block_till_done()
     assert hass.states.get(_system_id(hass, "sensor", "clock_network_drift")).state == STATE_UNKNOWN
+
+
+async def test_full_build(hass: HomeAssistant, setup, state, latest_release) -> None:
+    """The app's full build (`versions.app`): a release build is its release, a development one is not."""
+    await hass.async_block_till_done()
+    system = fixture("system.json")
+    system["versions"]["app"] = "1.4.0+abc1234"
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    update = hass.states.get(_id(hass))
+    assert update.state == STATE_OFF  # the suffix is no update
+    assert update.attributes[ATTR_INSTALLED_VERSION] == "1.4.0+abc1234"
+
+    system["versions"]["app"] = "1.4.0-dev.7+abc1234"  # before the release it leads to
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert hass.states.get(_id(hass)).state == STATE_ON
+
+    system["versions"]["app"] = "1.5.0-dev.12+abc1234"  # ahead of the latest release
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    update = hass.states.get(_id(hass))
+    assert update.state == STATE_OFF and update.attributes[ATTR_INSTALLED_VERSION] == "1.5.0-dev.12+abc1234"
