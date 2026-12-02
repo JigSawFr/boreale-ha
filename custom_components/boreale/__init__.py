@@ -61,6 +61,8 @@ BRIDGE_PLATFORMS: list[Platform] = [
     Platform.UPDATE,
 ]
 
+TAKEN_OVER_ISSUE = "taken_over"
+
 type PlayGuardConfigEntry = ConfigEntry[PlayGuardConsole]
 
 
@@ -101,6 +103,51 @@ def _retire(hass: HomeAssistant, entry: PlayGuardConfigEntry, minor_version: int
         hass.config_entries.async_update_entry(entry, options=options)
 
 
+async def _async_legacy_installed(hass: HomeAssistant) -> bool:
+    """Whether Home Assistant still finds the integration before Boréale (its
+    folder custom_components/playguard) on disk."""
+    try:
+        await async_get_integration(hass, LEGACY_DOMAIN)
+    except IntegrationNotFound:
+        return False
+    return True
+
+
+async def async_sync_taken_over_issue(hass: HomeAssistant, create: bool = False) -> None:
+    """The repair that says the consoles moved from the old integration, kept
+    true. Right after a take-over (`create`) it is made, asking to remove the
+    old integration if Home Assistant still finds it. At every later start an
+    existing one follows what is on disk: still found, it asks for the removal;
+    removed since (it is persistent, so it would else stay for ever), the
+    request goes away. The notice that the actions' names changed stays, until
+    ignored."""
+    registry = ir.async_get(hass)
+    issue = registry.async_get_issue(DOMAIN, TAKEN_OVER_ISSUE)
+    if issue is None and not create:
+        return
+    installed = await _async_legacy_installed(hass)
+    if issue is not None and not create:
+        if installed == (issue.translation_key == "taken_over_installed"):
+            return
+        if not installed and issue.translation_key == "taken_over_installed":
+            _LOGGER.info("The integration %s is gone: its repair is closed", LEGACY_DOMAIN)
+            ir.async_delete_issue(hass, DOMAIN, TAKEN_OVER_ISSUE)
+            return
+    _LOGGER.debug(
+        "Repair %s: the integration %s is %s", TAKEN_OVER_ISSUE, LEGACY_DOMAIN, "found" if installed else "gone"
+    )
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        TAKEN_OVER_ISSUE,
+        is_fixable=False,
+        is_persistent=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="taken_over_installed" if installed else "taken_over",
+        translation_placeholders={"legacy": LEGACY_DOMAIN},
+    )
+
+
 async def _async_take_over(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> None:
     """An entry imported from the integration before Boréale ("playguard"):
     its device and entities move to this one, entity ids, history, names,
@@ -136,27 +183,13 @@ async def _async_take_over(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> 
         _retire(hass, entry, old.minor_version)
         await hass.config_entries.async_remove(old.entry_id)
         _LOGGER.info("%s: taken over from the integration %s", entry.title, LEGACY_DOMAIN)
-        try:
-            await async_get_integration(hass, LEGACY_DOMAIN)
-        except IntegrationNotFound:
-            installed = False
-        else:
-            installed = True
+        if await _async_legacy_installed(hass):
             await hass.config_entries.flow.async_init(
                 LEGACY_DOMAIN,
                 context={"source": SOURCE_IGNORE},
                 data={"unique_id": entry.unique_id, "title": entry.title},
             )
-        ir.async_create_issue(
-            hass,
-            DOMAIN,
-            "taken_over",
-            is_fixable=False,
-            is_persistent=True,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="taken_over_installed" if installed else "taken_over",
-            translation_placeholders={"legacy": LEGACY_DOMAIN},
-        )
+        await async_sync_taken_over_issue(hass, create=True)
     hass.config_entries.async_update_entry(entry, data=data)
 
 
@@ -172,6 +205,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) ->
         return True
     if CONF_IMPORTED in entry.data:
         await _async_take_over(hass, entry)
+    else:
+        await async_sync_taken_over_issue(hass)
     console = PlayGuardConsole(hass, entry)
     entry.runtime_data = console
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

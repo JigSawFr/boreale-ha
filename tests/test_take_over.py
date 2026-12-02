@@ -165,3 +165,29 @@ async def test_taken_over_when_added_by_hand(hass: HomeAssistant, mqtt_mock, leg
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert hass.config_entries.async_get_entry(legacy.entry_id) is None
+
+
+async def test_taken_over_issue_follows_the_old_integration(hass: HomeAssistant) -> None:
+    """The repair asks to remove the old integration while it is found, and
+    closes once it is gone (a restart after removing it); the notice stays."""
+    from custom_components.boreale import async_sync_taken_over_issue
+
+    issues = ir.async_get(hass)
+    await async_sync_taken_over_issue(hass)
+    assert issues.async_get_issue(DOMAIN, "taken_over") is None  # nothing to keep true
+
+    await async_sync_taken_over_issue(hass, create=True)
+    assert issues.async_get_issue(DOMAIN, "taken_over").translation_key == "taken_over"
+    await async_sync_taken_over_issue(hass)
+    assert issues.async_get_issue(DOMAIN, "taken_over").translation_key == "taken_over"  # kept
+
+    mock_integration(hass, MockModule(LEGACY_DOMAIN), built_in=False)
+    await async_sync_taken_over_issue(hass)  # found again: asks for the removal
+    assert issues.async_get_issue(DOMAIN, "taken_over").translation_key == "taken_over_installed"
+
+    from homeassistant import loader
+
+    hass.data[loader.DATA_INTEGRATIONS].pop(LEGACY_DOMAIN, None)
+    hass.data[loader.DATA_COMPONENTS].pop(LEGACY_DOMAIN, None)
+    await async_sync_taken_over_issue(hass)  # removed since: the request goes
+    assert issues.async_get_issue(DOMAIN, "taken_over") is None
