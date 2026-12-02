@@ -94,7 +94,7 @@
       "platform": "sensor",
       "write": "none",
       "name": "Used screen time",
-      "value_template": "{{ value_json.timer.used_min }}",
+      "value_template": "{{ value_json.timer.used_min or value_json.activity_today.used_min }}",
       "topic": "state",
       "publish": "controls",
       "extra": {

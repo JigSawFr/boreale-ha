@@ -343,7 +343,7 @@ the play timer*); lock it to turn them back on, always allowed.
 | Entity | What it says | Notes |
 |---|---|---|
 | Play time today | Today's play time from the play log (every game, with or without a limit), with each game's minutes (`games`) and each account's (`accounts`). | daily total, back to 0 at midnight; `accounts` only when PlayGuard read the accounts (its Activity tab's account filter), else none |
-| Used screen time | Today's play time, as the play timer counts it (only while a limit is set). | daily total, disabled by default |
+| Used screen time | Today's play time, as the play timer counts it (only while a limit is set); the play log's while the timer is off. | daily total, disabled by default |
 | Screen time remaining | What is left of today's limit. | |
 | Extended screen time | Extra time granted today. | |
 | Play time this week | The last 7 days, with each day's (`days`), each game's (`games`) and each account's (`accounts`) minutes. | this integration's; once PlayGuard or its agent has published play time |

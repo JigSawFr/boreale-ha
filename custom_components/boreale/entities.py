@@ -144,8 +144,15 @@ ENTITIES: tuple[EntityDef, ...] = (
     # sensors
     # A day's play time, back to 0 at midnight: a daily total. The play log's
     # is today's play time; the play timer's own count (only while a limit
-    # is set) is off.
-    _minutes("used_screen_time", ("timer", "used_min"), SensorStateClass.TOTAL_INCREASING, enabled=False),
+    # is set) is off, and falls back on the play log's while the timer is
+    # off (its count is then null).
+    _minutes(
+        "used_screen_time",
+        ("timer", "used_min"),
+        SensorStateClass.TOTAL_INCREASING,
+        enabled=False,
+        fallback=("activity_today", "used_min"),
+    ),
     _minutes(
         "used_screen_time_log",
         ("activity_today", "used_min"),
