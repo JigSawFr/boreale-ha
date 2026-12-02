@@ -126,9 +126,11 @@ class PlaySessions(PlayGuardEntity, CalendarEntity):
 
 
 def _time(value: Any) -> time | None:
+    if not isinstance(value, str):
+        return None
     try:
         return time.fromisoformat(value)
-    except TypeError, ValueError:
+    except ValueError:
         return None
 
 
@@ -137,9 +139,9 @@ def rules(timer: dict[str, Any], first: date, last: date, tz: tzinfo, bedtime: s
     event, none when there is none) and the bedtime that starts that evening
     (up to the morning after, when it ends before it starts)."""
     out: list[CalendarEvent] = []
-    nap = timer.get("bedtime") if isinstance(timer.get("bedtime"), dict) else {}
+    nap: dict[str, Any] = timer["bedtime"] if isinstance(timer.get("bedtime"), dict) else {}
     start, end = _time(nap.get("start")), _time(nap.get("end"))
-    limits = timer.get("limits") if isinstance(timer.get("limits"), dict) else {}
+    limits: dict[str, Any] = timer["limits"] if isinstance(timer.get("limits"), dict) else {}
     day = first
     while day <= last:
         minutes = limits.get(WEEKDAYS[day.weekday()], timer.get("uniform_min"))
