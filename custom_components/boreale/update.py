@@ -65,8 +65,8 @@ async def async_latest_release(hass: HomeAssistant) -> dict[str, Any] | None:
 
 
 class PlayGuardUpdate(PlayGuardEntity, UpdateEntity):
-    """PlayGuard on the console: its version (the app's, else the agent's)
-    and the latest release."""
+    """PlayGuard on the console: its version (the app's full build, else the
+    agent's) and the latest release."""
 
     _attr_supported_features = UpdateEntityFeature.RELEASE_NOTES
     _attr_title = "PlayGuard"
@@ -114,8 +114,16 @@ class PlayGuardUpdate(PlayGuardEntity, UpdateEntity):
     @property
     def latest_version(self) -> str | None:
         tag = (self._release or {}).get("tag_name")
-        # Unknown yet (offline, rate-limited): the installed one, not "update available".
-        return tag.removeprefix("v") if isinstance(tag, str) and tag else self.installed_version
+        installed = self.installed_version
+        if not isinstance(tag, str) or not tag:
+            # Unknown yet (offline, rate-limited): the installed one, not "update available".
+            return installed
+        latest = tag.removeprefix("v")
+        # The console reports its full build: `1.4.0+abc1234` is the 1.4.0 release.
+        # A development build (`1.4.0-dev.7+abc1234`) is not.
+        if installed and installed.partition("+")[0] == latest:
+            return installed
+        return latest
 
     @property
     def release_url(self) -> str | None:

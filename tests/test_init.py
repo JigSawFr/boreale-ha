@@ -476,6 +476,15 @@ async def test_agent_version(hass: HomeAssistant, setup) -> None:
     await hass.async_block_till_done()
     issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     assert issue and issue.translation_placeholders == {"name": "Salon", "app": "1.5.0", "agent": "1.2.0"}
+    system["versions"]["app"] = "1.2.0+abc1234"  # the full build of the agent's release: no issue
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    system["versions"]["app"] = "1.5.0-dev.3+abc1234"  # a development build of a later release
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue and issue.translation_placeholders["app"] == "1.5.0-dev.3+abc1234"
     system["versions"]["agent"] = None  # no agent: nothing to update
     publish(hass, "system", system)
     await hass.async_block_till_done()

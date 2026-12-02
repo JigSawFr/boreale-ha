@@ -11,6 +11,7 @@ MiB); Home Assistant shows some in a larger one (`suggested_unit`).
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from homeassistant.components.sensor import SensorStateClass
@@ -610,3 +611,15 @@ def dig(doc: dict[str, Any] | None, path: tuple[str, ...] | None) -> Any:
             return None
         value = value.get(step)
     return value if path else None
+
+
+_RELEASE = re.compile(r"v?(\d+(?:\.\d+)*)")
+
+
+def release_of(version: Any) -> str | None:
+    """The release a build belongs to: `1.4.0+abc1234` and
+    `1.5.0-dev.12+abc1234` both give their `X.Y.Z` (`1.4.0`, `1.5.0`), a plain
+    `1.4.0` itself. None for anything else, so that two versions are only
+    compared when both are readable."""
+    match = _RELEASE.match(version) if isinstance(version, str) else None
+    return match.group(1) if match else None

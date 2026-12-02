@@ -62,7 +62,7 @@ from .const import (
     tree_prefix,
     tree_topic,
 )
-from .entities import ENTITIES, dig, is_published
+from .entities import ENTITIES, dig, is_published, release_of
 from .reasons import inactive_keys
 
 _LOGGER = logging.getLogger(__name__)
@@ -738,7 +738,9 @@ class PlayGuardConsole:
         put off, the console runs an older agent: a repair issue says so."""
         versions = (self.system or {}).get("versions") or {}
         app, agent = versions.get("app"), versions.get("agent")
-        if isinstance(app, str) and isinstance(agent, str) and app and agent and app != agent:
+        # `app` is the app's full build (`1.4.0+abc1234`), `agent` its release: compare the releases.
+        app_release, agent_release = release_of(app), release_of(agent)
+        if app_release and agent_release and app_release != agent_release:
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
