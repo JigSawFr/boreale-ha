@@ -1,0 +1,118 @@
+blueprint:
+  name: PlayGuard — play ends in X minutes
+  description: >-
+    A notification on a phone some minutes before play has to stop (the end of
+    today's limit or bedtime, whichever comes first, from the console's *Play
+    ends* sensor), with the game being played. When it is the day's limit that
+    ends play, a button gives extra time. Needs the Home Assistant app on the
+    phone, and *Orders may change the play timer* on the console for the button.
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/time_left.yaml
+  input:
+    play_ends:
+      name: Play ends
+      description: The console's *Play ends* sensor.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: sensor
+              device_class: timestamp
+    now_playing:
+      name: Now playing
+      description: The console's *Now playing* sensor.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: sensor
+    phone:
+      name: Phone
+      description: The phone told (the Home Assistant app).
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    before:
+      name: How long before
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: min
+    minutes:
+      name: Extra time
+      description: What the notification's button gives (when the day's limit ends play).
+      default: 15
+      selector:
+        number:
+          min: 5
+          max: 180
+          step: 5
+          unit_of_measurement: min
+    wait:
+      name: Button valid for
+      description: How long the notification's button gives extra time.
+      default:
+        hours: 0
+        minutes: 30
+        seconds: 0
+      selector:
+        duration:
+
+mode: single
+max_exceeded: silent
+
+trigger_variables:
+  play_ends: !input play_ends
+  before: !input before
+
+triggers:
+  # True from `before` minutes before play ends until it does: fires once per
+  # game played (the sensor has no value when nobody plays).
+  - trigger: template
+    value_template: >-
+      {%- set at = states(play_ends) | as_datetime -%}
+      {{ at is not none and at - timedelta(minutes=before | int) <= now() < at }}
+
+variables:
+  play_ends: !input play_ends
+  now_playing: !input now_playing
+  minutes: !input minutes
+  console: "{{ device_id(play_ends) }}"
+  game: "{{ states(now_playing) if states(now_playing) not in ['unknown', 'unavailable', ''] else '' }}"
+  by_limit: "{{ state_attr(play_ends, 'ends_by') == 'limit' }}"
+  left: "{{ ((states(play_ends) | as_datetime - now()).total_seconds() / 60) | round(0, 'ceil') | int }}"
+
+actions:
+  # The button's id: this run's own, so an older notification's does nothing.
+  - variables:
+      more: "{{ 'PLAYGUARD_MORE_' ~ context.id }}"
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "{{ device_attr(console, 'name_by_user') or device_attr(console, 'name') }}"
+    message: >-
+      {{ left }} min left{{ (' on ' ~ game) if game else '' }}{{ '' if by_limit else ' before bedtime' }}.
+    data:
+      tag: "{{ 'playguard_time_left_' ~ console }}"
+      actions: >-
+        {{ [{'action': more, 'title': '+' ~ minutes ~ ' min'}] if by_limit else [] }}
+  - condition: template
+    value_template: "{{ by_limit }}"
+  - wait_for_trigger:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "{{ more }}"
+    timeout: !input wait
+    continue_on_timeout: false
+  - action: boreale.add_bonus_time
+    data:
+      device_id: "{{ console }}"
+      minutes: "{{ minutes }}"

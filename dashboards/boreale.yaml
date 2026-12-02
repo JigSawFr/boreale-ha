@@ -1,0 +1,80 @@
+# A Boréale dashboard for one console, to paste in a dashboard's raw
+# configuration editor (⋮ › Edit dashboard › ⋮ › Raw configuration editor), or
+# as a view of an existing one. Change `living_room` to your console's name
+# in Home Assistant, and `a1b2c3d4` to its id (Settings › Devices & services ›
+# PlayGuard, the part of the statistic's name before `_play_time`).
+title: Boréale
+views:
+  - title: Console
+    path: console
+    icon: mdi:controller
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Today
+            icon: mdi:timer-outline
+          - type: tile
+            entity: sensor.living_room_play_time_today
+          - type: tile
+            entity: sensor.living_room_screen_time_remaining
+          - type: tile
+            entity: sensor.living_room_now_playing
+          - type: tile
+            entity: binary_sensor.living_room_online
+      - type: grid
+        cards:
+          - type: heading
+            heading: Extra time
+            icon: mdi:timer-plus-outline
+          - type: button
+            name: +15 min
+            icon: mdi:timer-plus-outline
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.living_room_extra_time_15_min
+          - type: button
+            name: +30 min
+            icon: mdi:timer-plus-outline
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.living_room_extra_time_30_min
+          - type: button
+            name: +1 h
+            icon: mdi:timer-plus-outline
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.living_room_extra_time_1_h
+          - type: tile
+            entity: switch.living_room_block_all_games
+      - type: grid
+        cards:
+          - type: heading
+            heading: Bedtime
+            icon: mdi:weather-night
+          - type: tile
+            entity: time.living_room_bedtime
+          - type: tile
+            entity: time.living_room_wake_up_time
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: The last 14 days
+            icon: mdi:chart-bar
+          - type: statistics-graph
+            entities:
+              - playguard:a1b2c3d4_play_time
+            period: day
+            days_to_show: 14
+            stat_types:
+              - mean
+            chart_type: bar
