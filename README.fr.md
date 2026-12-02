@@ -421,6 +421,8 @@ l'historique de *Jeu en cours* et *En ligne* dans l'enregistreur, il remonte
 donc aussi loin que l'enregistreur les garde (10 jours par défaut) ; vide sans
 l'enregistreur ou avec *Jeu en cours* désactivé. Propre à cette intégration.
 
+**Calendrier** : *Limites et coucher*, ce que la console autorise, jour par jour : un événement sur la journée avec la limite de chaque jour (aucun un jour sans limite) et l'heure du coucher qui commence chaque soir, jusqu'au matin. Lu dans l'état de la console (les limites de la semaine et les heures du coucher), il regarde donc aussi loin qu'on le lui demande ; le coucher en cours, sinon le prochain, met le calendrier à *activé*. Propre à cette intégration.
+
 **Image** : *Icône de l'app en cours*, l'icône de l'app au premier plan, de
 tout type (un homebrew aussi), depuis un PlayGuard qui publie les icônes des
 jeux (*Accès à distance › Publier les icônes des jeux* : celles de tous les

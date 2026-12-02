@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "遊玩紀錄"
+      },
+      "play_rules": {
+        "name": "限制與就寢時間"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "請同時提供就寢開始與結束時間，或都不提供。"
+    },
+    "calendar_bedtime": {
+      "message": "就寢時間"
+    },
+    "calendar_limit": {
+      "message": "限制：{minutes} 分鐘"
     }
   },
   "issues": {

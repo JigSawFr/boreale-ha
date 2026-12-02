@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "プレイ記録"
+      },
+      "play_rules": {
+        "name": "制限と就寝時間"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "就寝の開始と終了の両方を指定するか、どちらも指定しないでください。"
+    },
+    "calendar_bedtime": {
+      "message": "就寝時間"
+    },
+    "calendar_limit": {
+      "message": "制限：{minutes}分"
     }
   },
   "issues": {

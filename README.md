@@ -398,6 +398,8 @@ history of *Now playing* and *Online*, so it goes back as far as the recorder
 keeps them (10 days by default); empty without the recorder or with *Now
 playing* off. This integration's.
 
+**Calendar**: *Limits and bedtime*, what the console allows, day by day: a whole-day event with each day's limit (none on a day without one) and the bedtime that starts each evening, up to the morning. Read from the console's state (the week's limits and the bedtime hours), so it looks ahead as far as the calendar is asked; the bedtime going on, else the next one, makes it *on*. This integration's.
+
 **Image**: *Current app icon*, the icon of the app in front, of any type (a
 homebrew's too), from a PlayGuard that publishes the games' icons (*Remote
 access › Publish the games' icons*: every installed or played game's, and the

@@ -70,6 +70,9 @@
     "calendar": {
       "play_sessions": {
         "default": "mdi:calendar-clock"
+      },
+      "play_rules": {
+        "default": "mdi:calendar-lock"
       }
     },
     "sensor": {

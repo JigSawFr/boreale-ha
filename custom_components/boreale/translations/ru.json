@@ -184,6 +184,9 @@
     "calendar": {
       "play_sessions": {
         "name": "Игровые сеансы"
+      },
+      "play_rules": {
+        "name": "Лимиты и время сна"
       }
     },
     "event": {
@@ -714,6 +717,12 @@
     },
     "bedtime_both": {
       "message": "Укажите и начало, и конец времени сна, либо ни то ни другое."
+    },
+    "calendar_bedtime": {
+      "message": "Время сна"
+    },
+    "calendar_limit": {
+      "message": "Лимит: {minutes} мин"
     }
   },
   "issues": {
