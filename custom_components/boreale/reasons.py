@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from .const import NOT_ACTIVATED, NOT_APPLICABLE
+from .const import FAILED, NOT_ACTIVATED, NOT_APPLICABLE
 
 Reason = Callable[[dict[str, Any]], str | None]
 
@@ -114,3 +114,34 @@ def empty_reason(key: str, state: dict[str, Any] | None) -> str | None:
     """Why `key` has no value in `state`, None when that is not known."""
     rule = REASONS.get(key) or DISPLAY_ONLY.get(key)
     return rule(state) if rule and isinstance(state, dict) else None
+
+
+# The clocks' sensors: the `clock` block's drift and the agent's error code
+# (its Result, "0x..."), for the network clock and the user clock.
+_CLOCKS = {
+    "clock_network_drift": ("network_drift_s", "network_error"),
+    "clock_user_drift": ("user_drift_s", "user_error"),
+}
+
+
+def clock_error(key: str, system: dict[str, Any] | None) -> str | None:
+    """The agent's error code for the clock `key`, None when it read it, did
+    not say, or an older agent does not publish it."""
+    clock = system.get("clock") if isinstance(system, dict) else None
+    if key not in _CLOCKS or not isinstance(clock, dict):
+        return None
+    code = clock.get(_CLOCKS[key][1])
+    return code if isinstance(code, str) and code else None
+
+
+def clock_reason(key: str, system: dict[str, Any] | None) -> str | None:
+    """Why a clock's offset has no value, from the system document: no `clock`
+    block is the agent's check off (it publishes the block when it checks);
+    a code with no offset is a clock that could not be read. Neither: not
+    measured yet, or an agent that does not give the code, so still unknown."""
+    if key not in _CLOCKS or not isinstance(system, dict):
+        return None
+    clock = system.get("clock")
+    if not isinstance(clock, dict):
+        return NOT_ACTIVATED if "versions" in system else None
+    return FAILED if clock_error(key, system) else None

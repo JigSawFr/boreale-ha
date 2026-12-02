@@ -486,10 +486,18 @@
         "name": "Durée de fonctionnement de l'agent"
       },
       "clock_network_drift": {
-        "name": "Écart de l'horloge réseau"
+        "name": "Écart de l'horloge réseau",
+        "state": {
+          "not_activated": "Non activé",
+          "failed": "Échec"
+        }
       },
       "clock_user_drift": {
-        "name": "Écart de l'horloge utilisateur"
+        "name": "Écart de l'horloge utilisateur",
+        "state": {
+          "not_activated": "Non activé",
+          "failed": "Échec"
+        }
       },
       "next_break": {
         "name": "Prochaine pause",

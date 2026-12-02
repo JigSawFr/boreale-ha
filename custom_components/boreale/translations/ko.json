@@ -486,10 +486,18 @@
         "name": "에이전트 가동 시간"
       },
       "clock_network_drift": {
-        "name": "네트워크 시계 오차"
+        "name": "네트워크 시계 오차",
+        "state": {
+          "not_activated": "사용 안 함",
+          "failed": "실패"
+        }
       },
       "clock_user_drift": {
-        "name": "사용자 시계 오차"
+        "name": "사용자 시계 오차",
+        "state": {
+          "not_activated": "사용 안 함",
+          "failed": "실패"
+        }
       },
       "next_break": {
         "name": "다음 휴식",

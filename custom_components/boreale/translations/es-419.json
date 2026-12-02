@@ -486,10 +486,18 @@
         "name": "Tiempo de actividad del agente"
       },
       "clock_network_drift": {
-        "name": "Desfase del reloj de red"
+        "name": "Desfase del reloj de red",
+        "state": {
+          "not_activated": "No activado",
+          "failed": "Falló"
+        }
       },
       "clock_user_drift": {
-        "name": "Desfase del reloj del usuario"
+        "name": "Desfase del reloj del usuario",
+        "state": {
+          "not_activated": "No activado",
+          "failed": "Falló"
+        }
       },
       "next_break": {
         "name": "Próximo descanso",

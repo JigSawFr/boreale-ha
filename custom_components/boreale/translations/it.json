@@ -486,10 +486,18 @@
         "name": "Tempo di attività dell'agente"
       },
       "clock_network_drift": {
-        "name": "Scarto dell'orologio di rete"
+        "name": "Scarto dell'orologio di rete",
+        "state": {
+          "not_activated": "Non attivato",
+          "failed": "Non riuscito"
+        }
       },
       "clock_user_drift": {
-        "name": "Scarto dell'orologio utente"
+        "name": "Scarto dell'orologio utente",
+        "state": {
+          "not_activated": "Non attivato",
+          "failed": "Non riuscito"
+        }
       },
       "next_break": {
         "name": "Prossima pausa",

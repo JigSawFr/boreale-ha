@@ -486,10 +486,18 @@
         "name": "Looptijd van de agent"
       },
       "clock_network_drift": {
-        "name": "Afwijking netwerkklok"
+        "name": "Afwijking netwerkklok",
+        "state": {
+          "not_activated": "Niet geactiveerd",
+          "failed": "Mislukt"
+        }
       },
       "clock_user_drift": {
-        "name": "Afwijking gebruikersklok"
+        "name": "Afwijking gebruikersklok",
+        "state": {
+          "not_activated": "Niet geactiveerd",
+          "failed": "Mislukt"
+        }
       },
       "next_break": {
         "name": "Volgende pauze",

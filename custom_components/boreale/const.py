@@ -133,6 +133,9 @@ EVENT_PLAYGUARD: Final = "playguard_event"
 NOT_APPLICABLE: Final = "not_applicable"
 NOT_ACTIVATED: Final = "not_activated"
 EMPTY_OPTIONS: Final = (NOT_APPLICABLE, NOT_ACTIVATED)
+# A check that ran and could not read what it measures (the clocks): its own state.
+FAILED: Final = "failed"
+CLOCK_OPTIONS: Final = (NOT_ACTIVATED, FAILED)
 
 ACTIVITY_OPTIONS: Final = ("game", "homebrew", "playguard", "home", "suspended", "offline")
 
