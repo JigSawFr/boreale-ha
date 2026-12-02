@@ -63,5 +63,7 @@ class PlayGuardEvent(PlayGuardEntity, EventEntity):
                 "minutes_left": doc.get("minutes_left"),
                 "blocked_by": doc.get("blocked_by"),
             }
+        if event_type == "time_added":
+            attributes |= {"minutes": doc.get("minutes"), "extended_today_min": doc.get("extended_today_min")}
         self._trigger_event(event_type, attributes)
         self.async_write_ha_state()

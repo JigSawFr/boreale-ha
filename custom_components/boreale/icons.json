@@ -311,6 +311,9 @@
     "time_running_out": {
       "trigger": "mdi:timer-alert-outline"
     },
+    "time_added": {
+      "trigger": "mdi:timer-plus-outline"
+    },
     "games_blocked": {
       "trigger": "mdi:block-helper"
     },

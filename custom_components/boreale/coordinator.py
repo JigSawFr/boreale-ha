@@ -303,6 +303,7 @@ class PlayGuardConsole:
         self._seen(msg)
         if not self._readable("state", doc):
             return
+        self._follow_extra_time(self.state, doc)
         self.state = doc
         self._clear_refusals()
         self._update_device()
@@ -482,6 +483,29 @@ class PlayGuardConsole:
         self._fire(doc)
 
     @callback
+    def _follow_extra_time(self, before: dict[str, Any] | None, after: dict[str, Any]) -> None:
+        """Extra time given: the day's extended minutes went up since the last
+        state of the same day (the console publishes no event for it)."""
+        if not before or before.get("local_date") != after.get("local_date"):
+            return
+        old, new = (
+            t.get("extended_today_min") if isinstance(t := doc.get("timer"), dict) else None for doc in (before, after)
+        )
+        if not isinstance(old, int) or not isinstance(new, int) or isinstance(old, bool) or new <= old:
+            return
+        doc = {
+            "schema": 1,
+            "source": "state",
+            "ts": after.get("ts"),
+            "event_type": "time_added",
+            "minutes": new - old,
+            "extended_today_min": new,
+        }
+        for listener in list(self._event_listeners):
+            listener(doc)
+        self._fire(doc)
+
+    @callback
     def _fire(self, doc: dict[str, Any]) -> None:
         """The event on Home Assistant's bus, with the console's device (the
         logbook describes it)."""
@@ -490,7 +514,8 @@ class PlayGuardConsole:
         device = dr.async_get(self.hass).async_get_device_by_identifier((DOMAIN, self.console_id), self.entry.entry_id)
         app_id = doc.get("app_id")
         data = {
-            k: doc.get(k) for k in ("event_type", "entity", "payload", "reason", "rc", "minutes_left", "blocked_by")
+            k: doc.get(k)
+            for k in ("event_type", "entity", "payload", "reason", "rc", "minutes_left", "blocked_by", "minutes")
         }
         self.hass.bus.async_fire(
             EVENT_PLAYGUARD,

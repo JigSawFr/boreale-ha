@@ -564,6 +564,7 @@ them), with one of these event types:
 | `play_stopped` | The game stopped: closed, suspended, or another one started (`play_stopped` comes first). |
 | `time_warning` | 10 minutes or fewer left of today's limit while a game is played (`minutes_left`); once, and again after extra time takes it back above 10. |
 | `play_blocked` | Games are blocked: `blocked_by` is `limit` (the day's limit, or *No more play today*) or `bedtime`. |
+| `time_added` | Extra time was given for today (`minutes`, the minutes just added; `extended_today_min`, the day's total). Worked out here from the console's state, which publishes no event for it. |
 
 Attributes: `entity` (the order's entity), `payload` (its value), `reason`,
 `rc` (the console's result code, `0x…`, when it answered), `source` (`app`
@@ -589,6 +590,7 @@ area, or the entity itself).
 | `boreale.game_started` | A game starts. |
 | `boreale.game_stopped` | The game stops: closed, suspended, or another one started. |
 | `boreale.time_running_out` | 10 minutes or fewer are left of today's limit while a game is played. |
+| `boreale.time_added` | Extra time was given for today. |
 | `boreale.games_blocked` | Games are blocked; `blocked_by`: `limit` (the day's limit, or *No more play today*), `bedtime`, or both (the default). |
 | `boreale.order_refused` | The console refuses an order. |
 

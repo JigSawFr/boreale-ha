@@ -597,6 +597,7 @@ dans un PlayGuard qui les a), avec l'un de ces types d'événements :
 | `play_stopped` | Le jeu s'arrête : fermé, suspendu, ou un autre lancé (`play_stopped` vient d'abord). |
 | `time_warning` | 10 minutes ou moins restantes sur la limite du jour pendant une partie (`minutes_left`) ; une fois, puis de nouveau quand du temps en plus la fait repasser au-dessus de 10. |
 | `play_blocked` | Les jeux sont bloqués : `blocked_by` vaut `limit` (la limite du jour, ou *Fin du jeu pour aujourd'hui*) ou `bedtime` (le coucher). |
+| `time_added` | Du temps en plus a été accordé pour aujourd'hui (`minutes`, les minutes qui viennent d'être ajoutées ; `extended_today_min`, le total du jour). Déduit ici de l'état de la console, qui ne publie pas d'événement pour cela. |
 
 Attributs : `entity` (l'entité de l'ordre), `payload` (sa valeur), `reason`,
 `rc` (le code de résultat de la console, `0x…`, quand elle a répondu), `source`
@@ -624,6 +625,7 @@ l'appareil de la console (ou sa pièce, ou l'entité elle-même).
 | `boreale.game_started` | Un jeu démarre. |
 | `boreale.game_stopped` | Le jeu s'arrête : fermé, suspendu, ou un autre lancé. |
 | `boreale.time_running_out` | Il reste 10 minutes ou moins de la limite du jour pendant qu'un jeu est lancé. |
+| `boreale.time_added` | Du temps en plus a été accordé pour aujourd'hui. |
 | `boreale.games_blocked` | Les jeux sont bloqués ; `blocked_by` : `limit` (la limite du jour, ou *Fin du jeu pour aujourd'hui*), `bedtime`, ou les deux (par défaut). |
 | `boreale.order_refused` | La console refuse un ordre. |
 

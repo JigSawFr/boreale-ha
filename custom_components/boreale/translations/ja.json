@@ -198,7 +198,8 @@
               "play_started": "ソフトを開始",
               "play_stopped": "ソフトを終了",
               "time_warning": "プレイ時間がまもなく終了",
-              "play_blocked": "プレイ不可"
+              "play_blocked": "プレイ不可",
+              "time_added": "時間を追加"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "プレイ時間は残り{minutes}分です"
     },
+    "logbook_time_added": {
+      "message": "に{minutes}分の追加プレイ時間が与えられました"
+    },
     "logbook_play_blocked_limit": {
       "message": "ソフトをブロックしました：1日の上限に達しました"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "残り時間わずか",
       "description": "ソフトのプレイ中に、今日の上限の残りが10分以下になったときにトリガーします。"
+    },
+    "time_added": {
+      "name": "時間の追加",
+      "description": "今日の追加時間が与えられたときに実行されます。"
     },
     "games_blocked": {
       "name": "ソフトがブロックされた",

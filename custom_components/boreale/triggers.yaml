@@ -10,6 +10,7 @@
 game_started: *events
 game_stopped: *events
 time_running_out: *events
+time_added: *events
 order_refused: *events
 games_blocked:
   target:

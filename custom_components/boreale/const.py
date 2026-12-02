@@ -94,6 +94,8 @@ EVENT_TYPES: Final = (
     "play_stopped",
     "time_warning",
     "play_blocked",
+    # Derived here, from the state: the day's extended time went up.
+    "time_added",
 )
 
 # How long an order's action waits for the console's answer while it is on

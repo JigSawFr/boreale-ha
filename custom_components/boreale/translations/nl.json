@@ -198,7 +198,8 @@
               "play_started": "Game gestart",
               "play_stopped": "Game gestopt",
               "time_warning": "Speeltijd bijna om",
-              "play_blocked": "Spelen geblokkeerd"
+              "play_blocked": "Spelen geblokkeerd",
+              "time_added": "Tijd toegevoegd"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "heeft nog {minutes} minuten speeltijd"
     },
+    "logbook_time_added": {
+      "message": "kreeg {minutes} minuten speeltijd extra"
+    },
     "logbook_play_blocked_limit": {
       "message": "heeft de games geblokkeerd: de daglimiet is bereikt"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "Tijd bijna om",
       "description": "Activeert wanneer er nog 10 minuten of minder over zijn van de limiet van vandaag terwijl er een game wordt gespeeld."
+    },
+    "time_added": {
+      "name": "Tijd toegevoegd",
+      "description": "Gaat af wanneer er extra tijd voor vandaag wordt gegeven."
     },
     "games_blocked": {
       "name": "Games geblokkeerd",
