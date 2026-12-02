@@ -10,10 +10,11 @@ handled).
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from datetime import datetime
 import json
 import logging
+import time
 from typing import Any
 
 from homeassistant.components import mqtt, persistent_notification
@@ -150,12 +151,18 @@ class PlayGuardConsole:
 
     async def async_start(self) -> None:
         """Subscribes to the console's topics. On tree 1, to tree 2's too: the
-        console moves there with its update to a PlayGuard on Boréale's tree."""
-        await self._async_subscribe(self.tree, self.prefix)
-        if self.tree == 1:
-            await self._async_subscribe(2, tree_prefix(self.prefix))
-        await self._async_texts()  # loaded for the logbook, which reads them from the cache
-        await self.async_publish_version()
+        console moves there with its update to a PlayGuard on Boréale's tree.
+        Everything at once: each subscription and the version published wait
+        for the broker, and one after the other that is the longest part of the
+        set-up on a small machine."""
+        started = time.monotonic()
+        async with asyncio.TaskGroup() as group:
+            group.create_task(self._async_subscribe(self.tree, self.prefix))
+            if self.tree == 1:
+                group.create_task(self._async_subscribe(2, tree_prefix(self.prefix)))
+            group.create_task(self._async_texts())  # loaded for the logbook, which reads them from the cache
+            group.create_task(self.async_publish_version())
+        _LOGGER.debug("%s: subscribed and ready in %.2f s", self.base, time.monotonic() - started)
 
     async def _async_subscribe(self, tree: int, prefix: str) -> None:
         topics: dict[str, Callable[[ReceiveMessage], None]] = {
@@ -174,15 +181,15 @@ class PlayGuardConsole:
             topics["capabilities"] = self._on_capabilities
             topics["notices"] = self._on_notices
             topics[f"{PLAYSHELF}/state"] = self._on_playshelf
-        for sub, handler in topics.items():
-            self._unsubscribe.append(
-                await mqtt.async_subscribe(
-                    self.hass, tree_topic(prefix, self.console_id, tree, sub), self._via(tree, handler), qos=1
-                )
+        subscriptions = [
+            mqtt.async_subscribe(
+                self.hass, tree_topic(prefix, self.console_id, tree, sub), self._via(tree, handler), qos=1
             )
+            for sub, handler in topics.items()
+        ]
         # The games' icons: raw JPEG, not text.
-        self._unsubscribe.append(
-            await mqtt.async_subscribe(
+        subscriptions.append(
+            mqtt.async_subscribe(
                 self.hass,
                 tree_topic(prefix, self.console_id, tree, "icon/+"),
                 self._via(tree, self._on_icon),
@@ -190,6 +197,13 @@ class PlayGuardConsole:
                 encoding=None,
             )
         )
+        # Each one is kept as it comes, so that a failure of one undoes the others at the stop.
+        async with asyncio.TaskGroup() as group:
+            for subscription in subscriptions:
+                group.create_task(self._async_keep(subscription))
+
+    async def _async_keep(self, subscription: Coroutine[Any, Any, CALLBACK_TYPE]) -> None:
+        self._unsubscribe.append(await subscription)
 
     def _via(self, tree: int, handler: Callable[[ReceiveMessage], None]) -> Callable[[ReceiveMessage], None]:
         """`handler` for the messages of `tree`. The first one of a newer tree
