@@ -273,10 +273,18 @@
         "name": "오늘 플레이 시간"
       },
       "screen_time_remaining": {
-        "name": "남은 사용 시간"
+        "name": "남은 사용 시간",
+        "state": {
+          "not_applicable": "해당 없음",
+          "not_activated": "사용 안 함"
+        }
       },
       "extended_screen_time": {
-        "name": "연장된 사용 시간"
+        "name": "연장된 사용 시간",
+        "state": {
+          "not_applicable": "해당 없음",
+          "not_activated": "사용 안 함"
+        }
       },
       "now_playing": {
         "name": "플레이 중"
@@ -480,13 +488,25 @@
         "name": "사용자 시계 오차"
       },
       "next_break": {
-        "name": "다음 휴식"
+        "name": "다음 휴식",
+        "state": {
+          "not_applicable": "해당 없음",
+          "not_activated": "사용 안 함"
+        }
       },
       "week_played": {
-        "name": "이번 주 플레이한 시간"
+        "name": "이번 주 플레이한 시간",
+        "state": {
+          "not_applicable": "해당 없음",
+          "not_activated": "사용 안 함"
+        }
       },
       "week_left": {
-        "name": "이번 주 남은 시간"
+        "name": "이번 주 남은 시간",
+        "state": {
+          "not_applicable": "해당 없음",
+          "not_activated": "사용 안 함"
+        }
       }
     },
     "switch": {

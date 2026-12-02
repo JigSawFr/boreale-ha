@@ -273,10 +273,18 @@
         "name": "今天的游戏时间"
       },
       "screen_time_remaining": {
-        "name": "剩余屏幕时间"
+        "name": "剩余屏幕时间",
+        "state": {
+          "not_applicable": "不适用",
+          "not_activated": "未启用"
+        }
       },
       "extended_screen_time": {
-        "name": "延长的屏幕时间"
+        "name": "延长的屏幕时间",
+        "state": {
+          "not_applicable": "不适用",
+          "not_activated": "未启用"
+        }
       },
       "now_playing": {
         "name": "正在游玩"
@@ -480,13 +488,25 @@
         "name": "用户时钟偏差"
       },
       "next_break": {
-        "name": "下次休息"
+        "name": "下次休息",
+        "state": {
+          "not_applicable": "不适用",
+          "not_activated": "未启用"
+        }
       },
       "week_played": {
-        "name": "本周已玩时间"
+        "name": "本周已玩时间",
+        "state": {
+          "not_applicable": "不适用",
+          "not_activated": "未启用"
+        }
       },
       "week_left": {
-        "name": "本周剩余时间"
+        "name": "本周剩余时间",
+        "state": {
+          "not_applicable": "不适用",
+          "not_activated": "未启用"
+        }
       }
     },
     "switch": {

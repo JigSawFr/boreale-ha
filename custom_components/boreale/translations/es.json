@@ -273,10 +273,18 @@
         "name": "Tiempo de juego hoy"
       },
       "screen_time_remaining": {
-        "name": "Tiempo de pantalla restante"
+        "name": "Tiempo de pantalla restante",
+        "state": {
+          "not_applicable": "No aplica",
+          "not_activated": "No activado"
+        }
       },
       "extended_screen_time": {
-        "name": "Tiempo de pantalla ampliado"
+        "name": "Tiempo de pantalla ampliado",
+        "state": {
+          "not_applicable": "No aplica",
+          "not_activated": "No activado"
+        }
       },
       "now_playing": {
         "name": "Jugando ahora"
@@ -480,13 +488,25 @@
         "name": "Desfase del reloj del usuario"
       },
       "next_break": {
-        "name": "Próximo descanso"
+        "name": "Próximo descanso",
+        "state": {
+          "not_applicable": "No aplica",
+          "not_activated": "No activado"
+        }
       },
       "week_played": {
-        "name": "Jugado esta semana"
+        "name": "Jugado esta semana",
+        "state": {
+          "not_applicable": "No aplica",
+          "not_activated": "No activado"
+        }
       },
       "week_left": {
-        "name": "Queda esta semana"
+        "name": "Queda esta semana",
+        "state": {
+          "not_applicable": "No aplica",
+          "not_activated": "No activado"
+        }
       }
     },
     "switch": {
