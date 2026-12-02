@@ -198,7 +198,8 @@
               "play_started": "Juego iniciado",
               "play_stopped": "Juego detenido",
               "time_warning": "Tiempo de juego casi agotado",
-              "play_blocked": "Juego bloqueado"
+              "play_blocked": "Juego bloqueado",
+              "time_added": "Tiempo agregado"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "tiene {minutes} minutos de juego restantes"
     },
+    "logbook_time_added": {
+      "message": "recibió {minutes} minutos más de juego"
+    },
     "logbook_play_blocked_limit": {
       "message": "bloqueó los juegos: se alcanzó el límite del día"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "Tiempo a punto de agotarse",
       "description": "Se activa cuando quedan 10 minutos o menos del límite de hoy mientras se juega."
+    },
+    "time_added": {
+      "name": "Tiempo agregado",
+      "description": "Se activa cuando se concede tiempo extra para hoy."
     },
     "games_blocked": {
       "name": "Juegos bloqueados",

@@ -198,7 +198,8 @@
               "play_started": "Spiel gestartet",
               "play_stopped": "Spiel beendet",
               "time_warning": "Spielzeit fast vorbei",
-              "play_blocked": "Spielen gesperrt"
+              "play_blocked": "Spielen gesperrt",
+              "time_added": "Zeit hinzugefügt"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "hat noch {minutes} Minuten Spielzeit"
     },
+    "logbook_time_added": {
+      "message": "hat {minutes} Minuten Spielzeit zusätzlich bekommen"
+    },
     "logbook_play_blocked_limit": {
       "message": "hat die Spiele gesperrt: Das Tageslimit ist erreicht"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "Zeit läuft ab",
       "description": "Wird ausgelöst, wenn während eines Spiels noch 10 Minuten oder weniger vom heutigen Limit übrig sind."
+    },
+    "time_added": {
+      "name": "Zeit hinzugefügt",
+      "description": "Löst aus, wenn für heute zusätzliche Zeit gewährt wird."
     },
     "games_blocked": {
       "name": "Spiele gesperrt",

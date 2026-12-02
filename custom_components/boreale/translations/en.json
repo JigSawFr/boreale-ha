@@ -198,7 +198,8 @@
               "play_started": "Game started",
               "play_stopped": "Game stopped",
               "time_warning": "Play time almost over",
-              "play_blocked": "Playing blocked"
+              "play_blocked": "Playing blocked",
+              "time_added": "Time added"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "has {minutes} minutes of play left"
     },
+    "logbook_time_added": {
+      "message": "was given {minutes} more minutes of play"
+    },
     "logbook_play_blocked_limit": {
       "message": "blocked the games: the day's limit is reached"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "Time running out",
       "description": "Triggers when 10 minutes or fewer are left of today's limit while a game is played."
+    },
+    "time_added": {
+      "name": "Time added",
+      "description": "Triggers when extra time is given for today."
     },
     "games_blocked": {
       "name": "Games blocked",

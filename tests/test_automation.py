@@ -100,3 +100,26 @@ async def test_descriptions(hass: HomeAssistant, setup) -> None:
     assert triggers[f"{DOMAIN}.games_blocked"]["fields"]["blocked_by"]["default"] == ["limit", "bedtime"]
     for key in ("is_playing", "limit_reached", "parental_controls_on"):
         assert conditions[f"{DOMAIN}.{key}"]["fields"]["behavior"], key
+
+
+async def test_time_added(hass: HomeAssistant, setup, state) -> None:
+    """Extra time given: the day's extended minutes go up in the state, the
+    Events entity and the trigger say by how much; nothing on another day."""
+    calls = await _automation(hass, {"trigger": "boreale.time_added", "target": {"device_id": _device_id(hass)}})
+    timer = state["timer"]
+    publish(hass, "state", {**state, "ts": state["ts"] + 1, "timer": {**timer, "extended_today_min": 45}})
+    await hass.async_block_till_done()
+    event = hass.states.get(_id(hass, "event", "events"))
+    assert event.attributes["event_type"] == "time_added"
+    assert event.attributes["minutes"] == 15 and event.attributes["extended_today_min"] == 45
+    assert len(calls) == 1
+    # Same total again, a lower one, a new day: no event.
+    publish(hass, "state", {**state, "ts": state["ts"] + 2, "timer": {**timer, "extended_today_min": 45}})
+    publish(hass, "state", {**state, "ts": state["ts"] + 3, "timer": {**timer, "extended_today_min": 10}})
+    publish(
+        hass,
+        "state",
+        {**state, "ts": state["ts"] + 4, "local_date": "2026-10-06", "timer": {**timer, "extended_today_min": 60}},
+    )
+    await hass.async_block_till_done()
+    assert len(calls) == 1

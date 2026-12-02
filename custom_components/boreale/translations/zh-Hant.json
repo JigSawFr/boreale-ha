@@ -198,7 +198,8 @@
               "play_started": "遊戲開始",
               "play_stopped": "遊戲結束",
               "time_warning": "遊玩時間即將結束",
-              "play_blocked": "禁止遊玩"
+              "play_blocked": "禁止遊玩",
+              "time_added": "已增加時間"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "遊玩時間還剩 {minutes} 分鐘"
     },
+    "logbook_time_added": {
+      "message": "獲得了額外 {minutes} 分鐘遊戲時間"
+    },
     "logbook_play_blocked_limit": {
       "message": "封鎖了遊戲：已達當天的上限"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "時間快用完",
       "description": "遊玩期間，今天的上限剩餘 10 分鐘或更少時觸發。"
+    },
+    "time_added": {
+      "name": "已增加時間",
+      "description": "當今天獲得額外時間時觸發。"
     },
     "games_blocked": {
       "name": "遊戲遭封鎖",

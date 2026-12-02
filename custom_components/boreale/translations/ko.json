@@ -198,7 +198,8 @@
               "play_started": "게임 시작",
               "play_stopped": "게임 종료",
               "time_warning": "플레이 시간 곧 종료",
-              "play_blocked": "플레이 차단됨"
+              "play_blocked": "플레이 차단됨",
+              "time_added": "시간 추가됨"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "플레이 시간이 {minutes}분 남음"
     },
+    "logbook_time_added": {
+      "message": "에 {minutes}분의 추가 플레이 시간이 주어졌습니다"
+    },
     "logbook_play_blocked_limit": {
       "message": "게임 차단: 하루 제한에 도달함"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "시간이 얼마 남지 않음",
       "description": "게임 플레이 중 오늘 제한까지 10분 이하가 남으면 트리거됩니다."
+    },
+    "time_added": {
+      "name": "시간 추가됨",
+      "description": "오늘의 추가 시간이 주어지면 실행됩니다."
     },
     "games_blocked": {
       "name": "게임 차단됨",

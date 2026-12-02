@@ -198,7 +198,8 @@
               "play_started": "游戏开始",
               "play_stopped": "游戏结束",
               "time_warning": "游戏时间即将结束",
-              "play_blocked": "禁止游玩"
+              "play_blocked": "禁止游玩",
+              "time_added": "已增加时间"
             }
           }
         }
@@ -693,6 +694,9 @@
     "logbook_time_warning": {
       "message": "游戏时间还剩 {minutes} 分钟"
     },
+    "logbook_time_added": {
+      "message": "获得了额外 {minutes} 分钟游戏时间"
+    },
     "logbook_play_blocked_limit": {
       "message": "阻止了游戏：已达到当天的限制"
     },
@@ -978,6 +982,10 @@
     "time_running_out": {
       "name": "时间快用完",
       "description": "游玩期间，今天的限制剩余 10 分钟或更少时触发。"
+    },
+    "time_added": {
+      "name": "已增加时间",
+      "description": "当今天获得额外时间时触发。"
     },
     "games_blocked": {
       "name": "游戏被阻止",
