@@ -362,6 +362,8 @@ the play timer*); lock it to turn them back on, always allowed.
 
 A sensor that is empty for a reason the console states shows that reason (*Not applicable*, *Not activated*) in place of *unknown*, then its number again. While it does, it is an enum sensor: no unit, no statistics.
 
+The five sensors of a function the console has off (the play timer, the week's limit, the eye-care breaks) have nothing to show, so the integration disables them, once. When the function is back on, a repair offers to enable them or to leave them disabled. What you disabled yourself, or enabled again, stays as you chose.
+
 **Numbers** (config, minutes, 0 to 1440; 1440 means no limit): *Limit every
 day* (unknown when the days differ), *Max screentime today* (today only; the
 usual limit comes back tomorrow), *Limit Sunday* … *Limit Saturday*
@@ -1017,6 +1019,16 @@ it comes back, update PlayGuard, or turn off *Create the device in Home
 Assistant (MQTT discovery)* in PlayGuard › *Console › Remote access*. To
 keep the console's own device instead, turn off the option *Replace the
 console's own Home Assistant device*.
+</details>
+
+<details>
+<summary>Repair: "… a function is back on"</summary>
+
+The console had a function off (the play timer, the week's limit or the
+eye-care breaks), so the integration disabled the sensors that showed nothing.
+The function is on again: pick *Enable them* or *Leave them disabled*. Either
+way you are not asked again for these sensors, and the integration never
+disables one you enabled yourself.
 </details>
 
 <details>

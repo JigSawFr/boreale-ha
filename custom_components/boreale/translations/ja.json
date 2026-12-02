@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: 機能が再び有効になりました",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: 機能が再び有効になりました",
+            "description": "{name} では機能がオフだったため、何も表示されない次のエンティティを無効にしていました: {entities}。\n\n機能が再び有効になりました。エンティティを有効にしますか、それとも無効のままにしますか？",
+            "menu_options": {
+              "enable": "有効にする",
+              "ignore": "無効のままにする"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} の PlayGuard エージェントが古いままです",
       "description": "{name} には PlayGuard {app} がインストールされていますが、PlayGuard を閉じている間に動くエージェントはまだ {agent} です。更新が後回しにされました。PlayGuard › 本体 › 追加モジュール › 接続エージェント で更新してください（PlayGuard の起動時にも案内されます）。"

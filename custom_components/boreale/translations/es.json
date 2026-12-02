@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: una función vuelve a estar activa",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: una función vuelve a estar activa",
+            "description": "{name} tenía una función desactivada, así que se desactivaron estas entidades, que no mostraban nada: {entities}.\n\nLa función vuelve a estar activa. ¿Activarlas o dejarlas desactivadas?",
+            "menu_options": {
+              "enable": "Activarlas",
+              "ignore": "Dejarlas desactivadas"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} ejecuta un agente de PlayGuard más antiguo",
       "description": "PlayGuard {app} está instalado en {name}, pero su agente, que funciona mientras PlayGuard está cerrado, sigue en la versión {agent}: su actualización se ha aplazado. Actualízalo en PlayGuard › Consola › Módulos opcionales › Agente del enlace (PlayGuard también lo ofrece al iniciarse)."

@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: 기능이 다시 켜졌습니다",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: 기능이 다시 켜졌습니다",
+            "description": "{name}의 기능이 꺼져 있어 아무것도 표시하지 않던 다음 엔티티를 비활성화했습니다: {entities}.\n\n기능이 다시 켜졌습니다. 엔티티를 활성화할까요, 비활성화한 채로 둘까요?",
+            "menu_options": {
+              "enable": "활성화",
+              "ignore": "비활성화 유지"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name}에서 이전 PlayGuard 에이전트가 실행 중입니다",
       "description": "{name}에 PlayGuard {app}이(가) 설치되어 있지만, PlayGuard가 닫혀 있을 때 동작하는 에이전트는 아직 {agent}입니다. 업데이트가 미뤄졌습니다. PlayGuard › 본체 › 추가 모듈 › 연결 에이전트에서 업데이트하세요(PlayGuard가 시작할 때도 안내합니다)."

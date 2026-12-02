@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name} : une fonction est de nouveau active",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name} : une fonction est de nouveau active",
+            "description": "{name} avait une fonction désactivée : ces entités, qui n'affichaient rien, ont été désactivées : {entities}.\n\nLa fonction est de nouveau active. Les activer, ou les laisser désactivées ?",
+            "menu_options": {
+              "enable": "Les activer",
+              "ignore": "Les laisser désactivées"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} fait tourner un ancien agent PlayGuard",
       "description": "PlayGuard {app} est installé sur {name}, mais son agent, qui travaille quand PlayGuard est fermé, est encore en {agent} : sa mise à jour a été remise à plus tard. Mettez-le à jour dans PlayGuard › Console › Modules facultatifs › Agent du lien (PlayGuard le propose aussi à son démarrage)."

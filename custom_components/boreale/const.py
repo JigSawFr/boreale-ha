@@ -60,6 +60,12 @@ CONF_NOTIFY_REFUSED: Final = "notify_refused"
 # What PlayGuard last said it does not publish (in the entry's data, kept
 # across restarts): those entities are not created.
 CONF_UNPUBLISHED: Final = "unpublished"
+# The sensors of a function the console has off (reasons.py) that the
+# integration disabled by itself and waits to hear about when the function is
+# back (a repair offers to enable them), and those it is done with: answered,
+# or enabled or disabled by the user (never disabled, nor asked about, again).
+CONF_AUTO_DISABLED: Final = "auto_disabled"
+CONF_AUTO_HANDLED: Final = "auto_handled"
 # Kept in that set (and so in the entry) while the console does not announce
 # PlayGuard in `capabilities` (an agent that runs without it): the entities
 # that need its documents are not created, the console's own ones are.

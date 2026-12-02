@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: een functie staat weer aan",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: een functie staat weer aan",
+            "description": "Bij {name} stond een functie uit, daarom zijn deze entiteiten, die niets toonden, uitgeschakeld: {entities}.\n\nDe functie staat weer aan. Inschakelen of uitgeschakeld laten?",
+            "menu_options": {
+              "enable": "Inschakelen",
+              "ignore": "Uitgeschakeld laten"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} draait een oudere PlayGuard-agent",
       "description": "PlayGuard {app} is geïnstalleerd op {name}, maar de agent, die werkt terwijl PlayGuard gesloten is, is nog {agent}: de update ervan is uitgesteld. Werk hem bij in PlayGuard › Console › Optionele modules › Verbindingsagent (PlayGuard biedt dat ook aan bij het opstarten)."

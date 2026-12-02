@@ -30,6 +30,8 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_AUTO_DISABLED,
+    CONF_AUTO_HANDLED,
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
     CONF_NOTIFY_REFUSED,
@@ -61,6 +63,7 @@ from .const import (
     tree_topic,
 )
 from .entities import ENTITIES, dig, is_published
+from .reasons import inactive_keys
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -136,6 +139,7 @@ class PlayGuardConsole:
         self._newer: dict[str, int] = {}  # topic -> the newer schema its last document came in
         self._issue_native = f"native_discovery_{self.console_id}"
         self._issue_agent = f"agent_version_{self.console_id}"
+        self._issue_functions = f"functions_back_{self.console_id}"
         self._notification = f"{DOMAIN}_{self.console_id}_refused"
 
     # ---- topics ----
@@ -248,7 +252,7 @@ class PlayGuardConsole:
         if self._statistics_timer:
             self._statistics_timer()
             self._statistics_timer = None
-        for issue_id in (self._issue_schema, self._issue_native, self._issue_agent):
+        for issue_id in (self._issue_schema, self._issue_native, self._issue_agent, self._issue_functions):
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         for reason in SETTINGS_REFUSING:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_refused(reason))
@@ -290,6 +294,7 @@ class PlayGuardConsole:
         self._update_device()
         self._take_over()
         self._follow_publishes()
+        self._follow_functions()
         self._changed()
 
     @callback
@@ -603,6 +608,92 @@ class PlayGuardConsole:
             for registered in er.async_entries_for_config_entry(registry, self.entry.entry_id):
                 if registered.unique_id.startswith(prefix):
                     registry.async_remove(registered.entity_id)
+
+    # ---- functions the console has off ----
+
+    @callback
+    def _follow_functions(self) -> None:
+        """The sensors of a function the console says is off (the play timer
+        without a limit, no week budget, no breaks) have nothing to show: they
+        are disabled, once, as the integration's own doing. A function back
+        on while they are still so raises a repair issue that offers to enable
+        them or to leave them. What the user disabled, or enabled again,
+        stays as they chose: it is never touched nor asked about again."""
+        inactive, active = inactive_keys(self.state)
+        if not inactive and not active:
+            return
+        registry = er.async_get(self.hass)
+        waiting = set(self.entry.data.get(CONF_AUTO_DISABLED, ()))
+        handled = set(self.entry.data.get(CONF_AUTO_HANDLED, ()))
+        for definition in ENTITIES:
+            key = definition.key
+            if key in handled or key not in inactive | active:
+                continue
+            entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{key}")
+            reg = registry.async_get(entity_id) if entity_id else None
+            if reg is None:
+                continue
+            ours = reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+            if key in waiting and not ours:  # the user enabled it again, or disabled it themselves
+                waiting.discard(key)
+                handled.add(key)
+            elif key in inactive and key not in waiting:
+                if reg.disabled_by is None:
+                    registry.async_update_entity(entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
+                    waiting.add(key)
+                else:  # the user's own choice
+                    handled.add(key)
+        self._save_functions(waiting, handled)
+        self._functions_issue(registry, waiting & active)
+
+    def _save_functions(self, waiting: set[str], handled: set[str]) -> None:
+        mine = {CONF_AUTO_DISABLED: sorted(waiting), CONF_AUTO_HANDLED: sorted(handled)}
+        if any(sorted(self.entry.data.get(k, ())) != v for k, v in mine.items()):
+            self.hass.config_entries.async_update_entry(self.entry, data={**self.entry.data, **mine})
+
+    @callback
+    def _functions_issue(self, registry: er.EntityRegistry, back: set[str]) -> None:
+        """The repair issue for what the integration disabled and the console
+        has on again."""
+        names = []
+        for definition in ENTITIES:
+            entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{definition.key}")
+            reg = registry.async_get(entity_id) if entity_id else None
+            if definition.key in back and reg is not None:
+                names.append(reg.original_name or reg.name or definition.key)
+        if not names:
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_functions)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._issue_functions,
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="functions_back",
+            translation_placeholders={"name": self.name, "entities": ", ".join(names)},
+            data={"entry_id": self.entry.entry_id},
+        )
+
+    @callback
+    def async_answer_functions(self, enable: bool) -> None:
+        """The repair's answer: enables what the integration disabled and the
+        console has on again, or leaves it disabled; not asked about again."""
+        registry = er.async_get(self.hass)
+        inactive, active = inactive_keys(self.state)
+        waiting = set(self.entry.data.get(CONF_AUTO_DISABLED, ()))
+        handled = set(self.entry.data.get(CONF_AUTO_HANDLED, ()))
+        for definition in ENTITIES:
+            if definition.key not in waiting or definition.key not in active:
+                continue
+            entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, f"{self.console_id}_{definition.key}")
+            reg = registry.async_get(entity_id) if entity_id else None
+            if enable and reg is not None and reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION:
+                registry.async_update_entity(entity_id, disabled_by=None)
+            waiting.discard(definition.key)
+            handled.add(definition.key)
+        self._save_functions(waiting, handled)
+        ir.async_delete_issue(self.hass, DOMAIN, self._issue_functions)
 
     @callback
     def _readable(self, topic: str, doc: dict[str, Any] | None) -> bool:

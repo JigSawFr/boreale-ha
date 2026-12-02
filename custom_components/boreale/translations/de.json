@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}: eine Funktion ist wieder aktiv",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: eine Funktion ist wieder aktiv",
+            "description": "Bei {name} war eine Funktion ausgeschaltet, deshalb wurden diese Entitäten, die nichts anzeigten, deaktiviert: {entities}.\n\nDie Funktion ist wieder aktiv. Aktivieren oder deaktiviert lassen?",
+            "menu_options": {
+              "enable": "Aktivieren",
+              "ignore": "Deaktiviert lassen"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "Auf {name} läuft ein älterer PlayGuard-Agent",
       "description": "PlayGuard {app} ist auf {name} installiert, aber sein Agent, der arbeitet, während PlayGuard geschlossen ist, ist noch {agent}: Sein Update wurde verschoben. Aktualisieren Sie ihn unter PlayGuard › Konsole › Optionale Module › Verbindungsagent (PlayGuard bietet es auch beim Start an)."

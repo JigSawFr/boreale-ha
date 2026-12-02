@@ -383,6 +383,8 @@ en heures)
 
 Un capteur vide pour une raison que la console indique la montre (*Sans objet*, *Non activé*) à la place de *inconnu*, puis reprend son nombre. Il est alors un capteur à énumération : ni unité ni statistiques.
 
+Les cinq capteurs d'une fonction que la console a désactivée (minuteur de jeu, limite de la semaine, pauses yeux) n'ont rien à afficher : l'intégration les désactive, une fois. Quand la fonction est de nouveau active, une réparation propose de les activer ou de les laisser désactivés. Ce que vous avez désactivé vous-même, ou réactivé, reste comme vous l'avez choisi.
+
 **Nombres** (configuration, minutes, 0 à 1440 ; 1440 signifie pas de limite) :
 *Limite tous les jours* (inconnue quand les jours diffèrent), *Temps d'écran
 max aujourd'hui* (aujourd'hui seulement ; la limite habituelle revient demain),
@@ -1073,6 +1075,17 @@ désactivez *Créer l'appareil dans Home Assistant (découverte MQTT)* dans
 PlayGuard › *Console › Accès à distance*. Pour garder plutôt l'appareil
 d'origine de la console, désactivez l'option *Remplacer l'appareil Home
 Assistant d'origine de la console*.
+</details>
+
+<details>
+<summary>Réparation : « … une fonction est de nouveau active »</summary>
+
+La console avait une fonction désactivée (le minuteur de jeu, la limite de la
+semaine ou les pauses yeux) : l'intégration a donc désactivé les capteurs qui
+n'affichaient rien. La fonction est de nouveau active : choisissez *Les
+activer* ou *Les laisser désactivées*. Dans les deux cas, on ne vous le
+redemande pas pour ces capteurs, et l'intégration ne désactive jamais un
+capteur que vous avez activé vous-même.
 </details>
 
 <details>

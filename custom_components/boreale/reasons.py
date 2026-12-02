@@ -6,8 +6,9 @@ that does not apply. For those sensors the state tells the reason, and the
 sensor shows it as a state of its own (an enum sensor, translated) for as
 long as it lasts, then goes back to its number.
 
-The reason is read from the state alone: the same rules tell, later on,
-which functions the console has off.
+The reason is read from the state alone: the same rules tell which functions
+the console has off (`inactive_keys`), and so which sensors the integration
+disables by default (coordinator.py).
 """
 
 from __future__ import annotations
@@ -55,6 +56,40 @@ REASONS: dict[str, Reason] = {
     "week_left": _week,
     "next_break": _breaks,
 }
+
+
+def inactive_keys(state: dict[str, Any] | None) -> tuple[set[str], set[str]]:
+    """The sensors of a function the console has off, and those of one it has
+    on: (inactive, active). A function the state does not speak of is in
+    neither. Only "not activated" counts (a timer with no limit today is on)."""
+    inactive: set[str] = set()
+    active: set[str] = set()
+    if not isinstance(state, dict):
+        return inactive, active
+    for key, rule in REASONS.items():
+        reason = rule(state)
+        if reason == NOT_ACTIVATED:
+            inactive.add(key)
+        elif _known(key, state):
+            active.add(key)
+    return inactive, active
+
+
+# Where a sensor's function says whether it is on: (document, field).
+_FIELDS = {
+    "screen_time_remaining": ("timer", "enabled"),
+    "extended_screen_time": ("timer", "enabled"),
+    "week_played": ("week", "budget_min"),
+    "week_left": ("week", "budget_min"),
+    "next_break": ("breaks", "interval_min"),
+}
+
+
+def _known(key: str, state: dict[str, Any]) -> bool:
+    """Whether the state says, for `key`'s function, if it is on or off."""
+    section, field = _FIELDS[key]
+    doc = state.get(section)
+    return isinstance(doc, dict) and field in doc
 
 
 def empty_reason(key: str, state: dict[str, Any] | None) -> str | None:

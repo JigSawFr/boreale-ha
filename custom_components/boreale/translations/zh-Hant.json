@@ -716,6 +716,21 @@
         }
       }
     },
+    "functions_back": {
+      "title": "{name}：某項功能已重新開啟",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}：某項功能已重新開啟",
+            "description": "{name} 的某項功能曾處於關閉狀態，因此這些不顯示任何內容的實體已被停用：{entities}。\n\n該功能已重新開啟。要啟用這些實體，還是維持停用？",
+            "menu_options": {
+              "enable": "啟用",
+              "ignore": "維持停用"
+            }
+          }
+        }
+      }
+    },
     "agent_version": {
       "title": "{name} 執行的是舊版 PlayGuard 代理程式",
       "description": "{name} 上安裝了 PlayGuard {app}，但在 PlayGuard 關閉時運作的代理程式仍是 {agent}：它的更新被延後了。請在 PlayGuard › 主機 › 選用模組 › 連線代理程式 中更新（PlayGuard 啟動時也會提示）。"

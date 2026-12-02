@@ -7,10 +7,16 @@ from copy import deepcopy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.boreale.const import DOMAIN
-from custom_components.boreale.reasons import empty_reason
+from custom_components.boreale.const import CONF_AUTO_HANDLED, DOMAIN
+from custom_components.boreale.reasons import REASONS, empty_reason
 
 from .conftest import CONSOLE_ID, _async_setup, fixture, publish
+
+
+def _keep_enabled(hass: HomeAssistant, entry) -> None:
+    """As if the user had these entities on: the integration does not disable them (tests/test_functions.py)."""
+    handled = [*REASONS]
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_AUTO_HANDLED: handled})
 
 
 def _state(hass: HomeAssistant, key: str):
@@ -23,6 +29,7 @@ def _state(hass: HomeAssistant, key: str):
 
 async def test_reason_then_number_again(hass: HomeAssistant, setup) -> None:
     state = fixture("state.json")
+    _keep_enabled(hass, setup)
     remaining = _state(hass, "screen_time_remaining")
     assert remaining.state == "45" and remaining.attributes["unit_of_measurement"] == "min"
 
@@ -81,6 +88,8 @@ async def test_first_seen_with_a_reason(hass: HomeAssistant, mqtt_mock, entry) -
     off["timer"].update(enabled=False, remaining_min=None)
     registry = er.async_get(hass)
     registry.async_get_or_create("sensor", DOMAIN, f"{CONSOLE_ID}_screen_time_remaining", disabled_by=None)
+    entry.add_to_hass(hass)
+    _keep_enabled(hass, entry)
     await _async_setup(hass, entry, off)
     assert _state(hass, "screen_time_remaining").state == "not_activated"
     publish(hass, "state", fixture("state.json"))
@@ -96,3 +105,23 @@ def test_rules_without_the_documents() -> None:
     assert empty_reason("next_break", {}) is None
     assert empty_reason("next_break", {"breaks": {"interval_min": 0}}) == "not_activated"
     assert empty_reason("next_break", {"breaks": {"interval_min": 30}}) is None
+
+
+def test_inactive_keys() -> None:
+    from custom_components.boreale.reasons import inactive_keys
+
+    state = fixture("state.json")
+    inactive, active = inactive_keys(state)
+    assert not inactive and "week_left" in active
+    off = deepcopy(state)
+    off["timer"]["enabled"] = False
+    off["week"]["budget_min"] = 0
+    inactive, active = inactive_keys(off)
+    assert inactive == {"screen_time_remaining", "extended_screen_time", "week_played", "week_left"}
+    assert active == {"next_break"}
+    # A timer with no limit today is on; what the state does not speak of is neither.
+    no_limit = deepcopy(state)
+    no_limit["timer"]["limit_today_min"] = None
+    assert "screen_time_remaining" in inactive_keys(no_limit)[1]
+    assert inactive_keys({"timer": {}}) == (set(), set())
+    assert inactive_keys(None) == (set(), set())
