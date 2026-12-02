@@ -740,7 +740,13 @@ class PlayGuardConsole:
         app, agent = versions.get("app"), versions.get("agent")
         # `app` is the app's full build (`1.4.0+abc1234`), `agent` its release: compare the releases.
         app_release, agent_release = release_of(app), release_of(agent)
-        if app_release and agent_release and app_release != agent_release:
+        if (
+            isinstance(app, str)
+            and isinstance(agent, str)
+            and app_release
+            and agent_release
+            and app_release != agent_release
+        ):
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
