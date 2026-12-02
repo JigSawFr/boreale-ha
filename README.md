@@ -436,7 +436,7 @@ while PlayGuard is closed):
 | Last started | When the console started (not when it last woke up). | diagnostic, disabled by default |
 | Agent memory used | What the agent holds of its fixed heap (bytes, shown in KiB), from the `agent` block of its system document; the budget to watch when a module is added. | diagnostic, disabled by default |
 | Agent uptime | How long the agent has been running (seconds, shown in hours). | diagnostic, disabled by default |
-| Network clock offset, User clock offset | How far the console's clocks are ahead of a time server's, in seconds (negative: behind): the network clock (what the play timer counts on) and the one the user set. From the `clock` block of the system document. | diagnostic; the user clock's disabled by default; only with *Check the clocks* on in the agent (off by default) |
+| Network clock offset, User clock offset | How far the console's clocks are ahead of a time server's, in seconds (negative: behind): the network clock (what the play timer counts on) and the one the user set. From the `clock` block of the system document. | diagnostic; the user clock's disabled by default; only with *Check the clocks* on in the agent (off by default). A clock the agent could not read shows *Failed*, with the agent's error code in the `error_code` attribute (the other clock still shows its offset); with the check off, *Not activated* |
 | Serial number | The console's real serial number (from Atmosphère's backup when PRODINFO is blanked). | diagnostic, disabled by default; only with *Publish the serial number* on the console |
 | Wi-Fi network | The network's name. | diagnostic, disabled by default |
 

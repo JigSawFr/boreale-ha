@@ -15,11 +15,11 @@ from homeassistant.util import dt as dt_util
 
 from . import PlayGuardConfigEntry, bridge, is_bridge, play, playshelf
 from .bridge import BridgeConfigEntry
-from .const import ACTIVITY_OPTIONS, APPLET_NAME, EMPTY_OPTIONS, NO_PLAYGUARD, PUBLISH_ACTIVITY
+from .const import ACTIVITY_OPTIONS, APPLET_NAME, CLOCK_OPTIONS, EMPTY_OPTIONS, NO_PLAYGUARD, PUBLISH_ACTIVITY
 from .coordinator import PlayGuardConsole
 from .entities import ACCOUNT_ENTITIES, EntityDef, for_platform
 from .entity import PlayGuardEntity
-from .reasons import empty_reason
+from .reasons import clock_error, clock_reason, empty_reason
 
 PARALLEL_UPDATES = 0
 
@@ -41,6 +41,8 @@ async def async_setup_entry(
         "play_ends": PlayEndsSensor,
         "console_activity": ActivitySensor,
         "homebrew_notices": NoticesSensor,
+        "clock_network_drift": ClockDriftSensor,
+        "clock_user_drift": ClockDriftSensor,
     }
     async_add_entities(
         classes.get(d.key, PlayGuardSensor)(console, d) for d in for_platform(Platform.SENSOR, console.unpublished)
@@ -134,6 +136,25 @@ class PlayGuardSensor(PlayGuardEntity, SensorEntity):
     @property
     def native_unit_of_measurement(self) -> str | None:
         return None if self._reason else super().native_unit_of_measurement
+
+
+class ClockDriftSensor(PlayGuardSensor):
+    """A clock's offset from a time server (the system document's `clock`
+    block). With the check off or the clock unreadable it shows why, as a
+    state, the agent's error code in an attribute (reasons.py)."""
+
+    @property
+    def _reason(self) -> str | None:
+        return clock_reason(self.definition.key, self.console.system) if self._value() is None else None
+
+    @property
+    def options(self) -> list[str] | None:
+        return list(CLOCK_OPTIONS) if self._reason else super().options
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        code = clock_error(self.definition.key, self.console.system)
+        return {"error_code": code} if code else {}
 
 
 def current_app(state: dict[str, Any] | None, game_name: Callable[[Any], str | None]) -> dict[str, Any] | None:

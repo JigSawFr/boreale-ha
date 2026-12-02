@@ -486,10 +486,18 @@
         "name": "代理程式運行時間"
       },
       "clock_network_drift": {
-        "name": "網路時鐘偏差"
+        "name": "網路時鐘偏差",
+        "state": {
+          "not_activated": "未啟用",
+          "failed": "失敗"
+        }
       },
       "clock_user_drift": {
-        "name": "使用者時鐘偏差"
+        "name": "使用者時鐘偏差",
+        "state": {
+          "not_activated": "未啟用",
+          "failed": "失敗"
+        }
       },
       "next_break": {
         "name": "下次休息",

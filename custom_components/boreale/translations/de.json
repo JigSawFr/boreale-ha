@@ -486,10 +486,18 @@
         "name": "Laufzeit des Agenten"
       },
       "clock_network_drift": {
-        "name": "Abweichung der Netzwerkuhr"
+        "name": "Abweichung der Netzwerkuhr",
+        "state": {
+          "not_activated": "Nicht aktiviert",
+          "failed": "Fehlgeschlagen"
+        }
       },
       "clock_user_drift": {
-        "name": "Abweichung der Benutzeruhr"
+        "name": "Abweichung der Benutzeruhr",
+        "state": {
+          "not_activated": "Nicht aktiviert",
+          "failed": "Fehlgeschlagen"
+        }
       },
       "next_break": {
         "name": "Nächste Pause",

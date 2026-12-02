@@ -486,10 +486,18 @@
         "name": "エージェントの稼働時間"
       },
       "clock_network_drift": {
-        "name": "ネットワーク時計のずれ"
+        "name": "ネットワーク時計のずれ",
+        "state": {
+          "not_activated": "未設定",
+          "failed": "失敗"
+        }
       },
       "clock_user_drift": {
-        "name": "ユーザー時計のずれ"
+        "name": "ユーザー時計のずれ",
+        "state": {
+          "not_activated": "未設定",
+          "failed": "失敗"
+        }
       },
       "next_break": {
         "name": "次の休憩",

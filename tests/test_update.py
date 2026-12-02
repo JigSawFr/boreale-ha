@@ -132,6 +132,49 @@ async def test_clock_drift(hass: HomeAssistant, setup) -> None:
     assert hass.states.get(_system_id(hass, "sensor", "clock_network_drift")).state == STATE_UNKNOWN
 
 
+async def test_clock_failed_or_off(hass: HomeAssistant, setup) -> None:
+    """A clock that could not be read says so, with the agent's code; no `clock` block is the check off."""
+    system = fixture("system.json")
+    system["clock"] = {
+        "checked": 1790990000,
+        "network_drift_s": None,
+        "user_drift_s": 125,
+        "network_error": "0x1f2e",
+        "user_error": None,
+        "server": "pool.ntp.org",
+    }
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    network = hass.states.get(_system_id(hass, "sensor", "clock_network_drift"))
+    assert network.state == "failed" and network.attributes["device_class"] == "enum"
+    assert network.attributes["error_code"] == "0x1f2e"
+    assert "unit_of_measurement" not in network.attributes and "state_class" not in network.attributes
+    # The other clock still tells.
+    assert hass.states.get(_system_id(hass, "sensor", "clock_user_drift")).state == "125"
+
+    # Read again: the number, no code.
+    system["clock"].update(network_drift_s=-3, network_error=None)
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    network = hass.states.get(_system_id(hass, "sensor", "clock_network_drift"))
+    assert network.state == "-3" and network.attributes["unit_of_measurement"] == "s"
+    assert "error_code" not in network.attributes
+
+    # An agent that does not publish the code yet: unknown, as before.
+    system["clock"].update(network_drift_s=None)
+    del system["clock"]["network_error"]
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert hass.states.get(_system_id(hass, "sensor", "clock_network_drift")).state == STATE_UNKNOWN
+
+    # The check off: no `clock` block.
+    del system["clock"]
+    publish(hass, "system", system)
+    await hass.async_block_till_done()
+    off = hass.states.get(_system_id(hass, "sensor", "clock_network_drift"))
+    assert off.state == "not_activated" and "error_code" not in off.attributes
+
+
 async def test_full_build(hass: HomeAssistant, setup, state, latest_release) -> None:
     """The app's full build (`versions.app`): a release build is its release, a development one is not."""
     await hass.async_block_till_done()

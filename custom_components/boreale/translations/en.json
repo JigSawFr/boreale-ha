@@ -486,10 +486,18 @@
         "name": "Agent uptime"
       },
       "clock_network_drift": {
-        "name": "Network clock offset"
+        "name": "Network clock offset",
+        "state": {
+          "not_activated": "Not activated",
+          "failed": "Failed"
+        }
       },
       "clock_user_drift": {
-        "name": "User clock offset"
+        "name": "User clock offset",
+        "state": {
+          "not_activated": "Not activated",
+          "failed": "Failed"
+        }
       },
       "next_break": {
         "name": "Next break",
