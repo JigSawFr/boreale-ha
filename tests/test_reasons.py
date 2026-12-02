@@ -88,3 +88,11 @@ async def test_first_seen_with_a_reason(hass: HomeAssistant, mqtt_mock, entry) -
     back = _state(hass, "screen_time_remaining")
     assert back.state == "45" and back.attributes["unit_of_measurement"] == "min"
     assert back.attributes["state_class"] == "measurement"
+
+
+def test_rules_without_the_documents() -> None:
+    assert empty_reason("screen_time_remaining", {}) is None
+    assert empty_reason("week_left", {}) is None
+    assert empty_reason("next_break", {}) is None
+    assert empty_reason("next_break", {"breaks": {"interval_min": 0}}) == "not_activated"
+    assert empty_reason("next_break", {"breaks": {"interval_min": 30}}) is None
