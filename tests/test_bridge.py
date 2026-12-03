@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import json
+import logging
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -23,7 +24,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.boreale.bridge import GONE_AFTER, bridge_of, newer_schema, parse_state
+from custom_components.boreale.bridge import GONE_AFTER, bridge_of, newer_schema, parse_state, state_problem
 from custom_components.boreale.const import (
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
@@ -225,6 +226,38 @@ async def test_a_state_this_version_does_not_read_is_skipped(hass: HomeAssistant
         _publish(hass, "state", bad)
     await hass.async_block_till_done()
     assert _state(hass, "sensor", "status").state == "ok"
+
+
+def test_why_a_state_is_not_read() -> None:
+    assert state_problem("") == "empty"
+    assert state_problem("nope") == "not JSON"
+    assert state_problem("[]") == "not a JSON object"
+    assert state_problem(json.dumps({"schema": "1"})) == "no integer schema"
+    assert state_problem(json.dumps({"schema": 2})) == "schema 2, this version reads 1 to 1"
+
+
+async def test_states_not_read_are_logged_by_their_reason(hass: HomeAssistant, mqtt_mock, caplog) -> None:
+    caplog.set_level(logging.DEBUG, logger="custom_components.boreale.bridge")
+    await _set_up(hass, mqtt_mock)
+    _publish(hass, "state", "nope")
+    await hass.async_block_till_done()
+    assert "a state was skipped (not JSON)" in caplog.text
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    for _ in range(2):
+        _publish(hass, "state", "[]")
+    await hass.async_block_till_done()
+    assert [r.levelno for r in caplog.records if "in a row" in r.getMessage()] == [logging.WARNING]
+    # A newer schema warns once per run, then the log goes back to Debug until a state is read.
+    for _ in range(2):
+        _publish(hass, "state", {**STATE, "schema": 2})
+    await hass.async_block_till_done()
+    assert caplog.text.count("a state of a newer schema was skipped") == 1
+    _publish(hass, "state", STATE)
+    await hass.async_block_till_done()
+    assert "states are read again after" in caplog.text
+    _publish(hass, "state", {**STATE, "schema": 2})
+    await hass.async_block_till_done()
+    assert caplog.text.count("a state of a newer schema was skipped") == 2
 
 
 async def test_nothing_is_known_before_its_state_and_all_goes_when_it_does(hass: HomeAssistant, mqtt_mock) -> None:
