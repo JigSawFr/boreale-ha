@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "저널"
+      },
+      "shelf_events": {
+        "name": "PlayShelf 이벤트",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "다운로드 완료",
+              "download_failed": "다운로드 실패",
+              "queue_empty": "대기열 비어 있음"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "자녀 보호"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "콘솔"
       }
     },
     "number": {

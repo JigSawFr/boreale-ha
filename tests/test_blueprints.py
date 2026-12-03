@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timedelta
+import json
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -21,10 +22,14 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from homeassistant.util.yaml import load_yaml_dict
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_mqtt_message,
+    async_fire_time_changed,
+)
 import yaml
 
-from custom_components.boreale.const import DOMAIN
+from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, CONF_TREE, DOMAIN
 
 from .conftest import BASE, CONSOLE_ID, fixture, publish
 from .test_bridge import (
@@ -33,6 +38,12 @@ from .test_bridge import (
     UID as BRIDGE_UID,
     _publish as bridge_publish,
     _set_up as set_up_bridge,
+)
+from .test_playshelf import (
+    STATE as SHELF_STATE,
+    TREE as SHELF_TREE,
+    _capabilities as shelf_capabilities,
+    _id as shelf_id,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -221,6 +232,82 @@ async def test_time_is_up(hass: HomeAssistant, setup, mqtt_mock, state, phone, n
     hass.bus.async_fire("mobile_app_notification_action", {"action": button["action"]})
     await hass.async_block_till_done()
     assert _orders(mqtt_mock, "add_bonus_time") == ["15"]
+
+
+@pytest.fixture
+def shelf_entry() -> MockConfigEntry:
+    """A console on Boréale's tree, where PlayShelf publishes."""
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title="Salon",
+        unique_id=CONSOLE_ID,
+        data={CONF_CONSOLE_ID: CONSOLE_ID, CONF_PREFIX: "boreale", CONF_TREE: 2},
+        options={CONF_TAKE_OVER: True},
+        minor_version=3,
+    )
+
+
+async def _shelf_events(hass: HomeAssistant, shelf_entry: MockConfigEntry, state: dict) -> str:
+    """A console with PlayShelf announced: its events entity."""
+    shelf_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(shelf_entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/availability", "online", retain=True)
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/playguard/state", json.dumps(state), retain=True)
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/playshelf/state", json.dumps(SHELF_STATE))
+    async_fire_mqtt_message(
+        hass, f"{SHELF_TREE}/capabilities", shelf_capabilities("playguard", "playshelf"), retain=True
+    )
+    await hass.async_block_till_done()
+    return shelf_id(hass, "event", "shelf_events")
+
+
+def _shelf_say(hass: HomeAssistant, doc: dict[str, Any]) -> None:
+    async_fire_mqtt_message(hass, f"{SHELF_TREE}/playshelf/event", json.dumps(doc))
+
+
+async def test_shelf_download_done(hass: HomeAssistant, mqtt_mock, shelf_entry, state: dict, phone, notified) -> None:
+    events = await _shelf_events(hass, shelf_entry, state)
+    await _automation(hass, "shelf_download_done.yaml", {"events": events, "phone": phone})
+
+    _shelf_say(hass, {"event_type": "download_finished", "title": "Pixel Cats", "pending": 1})
+    await _soon(lambda: len(notified) == 1)
+    assert notified[0]["title"] == "Salon"
+    assert notified[0]["message"].strip() == "Pixel Cats finished downloading."
+    assert notified[0]["data"]["tag"].startswith("playshelf_download_finished_") and notified[0]["data"][
+        "tag"
+    ].endswith("_pixel_cats")
+
+    _shelf_say(hass, {"event_type": "download_failed", "title": "Pixel Cats", "reason": "no space left"})
+    await _soon(lambda: len(notified) == 2)
+    assert notified[1]["message"].strip() == "Pixel Cats did not download: no space left."
+
+    _shelf_say(hass, {"event_type": "queue_empty"})
+    await _soon(lambda: len(notified) == 3)
+    assert notified[2]["message"].strip() == "The download queue is empty."
+
+    # Without a title or a reason, the message still reads.
+    _shelf_say(hass, {"event_type": "download_failed"})
+    await _soon(lambda: len(notified) == 4)
+    assert notified[3]["message"].strip() == "A download did not download."
+
+
+async def test_shelf_download_done_only_what_is_asked(
+    hass: HomeAssistant, mqtt_mock, shelf_entry, state: dict, phone, notified
+) -> None:
+    events = await _shelf_events(hass, shelf_entry, state)
+    await _automation(
+        hass,
+        "shelf_download_done.yaml",
+        {"events": events, "phone": phone, "tell_me": ["download_failed"]},
+    )
+    _shelf_say(hass, {"event_type": "download_finished", "title": "Pixel Cats"})
+    _shelf_say(hass, {"event_type": "queue_empty"})
+    await hass.async_block_till_done()
+    assert notified == []
+    _shelf_say(hass, {"event_type": "download_failed", "title": "Pixel Cats"})
+    await _soon(lambda: notified)
+    assert len(notified) == 1
 
 
 async def test_time_warning(hass: HomeAssistant, setup, mqtt_mock, phone, notified) -> None:

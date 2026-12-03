@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "ジャーナル"
+      },
+      "shelf_events": {
+        "name": "PlayShelfのイベント",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "ダウンロード完了",
+              "download_failed": "ダウンロード失敗",
+              "queue_empty": "キューが空"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "みまもり設定"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "コンソール"
       }
     },
     "number": {

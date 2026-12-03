@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "Journal"
+      },
+      "shelf_events": {
+        "name": "Événements PlayShelf",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Téléchargement terminé",
+              "download_failed": "Téléchargement en échec",
+              "queue_empty": "File vide"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "Contrôle parental"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "Console"
       }
     },
     "number": {

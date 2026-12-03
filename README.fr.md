@@ -55,7 +55,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   **Temps de jeu cette semaine**, **Fin de partie prévue**, **Activité**,
   **Homebrews**, **Forwarders** et **Notifications des homebrews**, le
   calendrier **Parties**, l'**Icône de l'app
-  en cours** et une entité de mise à jour **PlayGuard** (la version de la
+  en cours**, le lecteur multimédia **Console** et une entité de mise à jour **PlayGuard** (la version de la
   console face à la dernière release de PlayGuard).
 - **Les noms des jeux** sur *Jeu en cours*, et le temps de chaque jeu
   aujourd'hui et cette semaine en attributs ; tous les jeux sur *Jeux
@@ -424,6 +424,8 @@ l'enregistreur ou avec *Jeu en cours* désactivé. Propre à cette intégration.
 
 **Calendrier** : *Limites et coucher*, ce que la console autorise, jour par jour : un événement sur la journée avec la limite de chaque jour (aucun un jour sans limite) et l'heure du coucher qui commence chaque soir, jusqu'au matin. Lu dans l'état de la console (les limites de la semaine et les heures du coucher), il regarde donc aussi loin qu'on le lui demande ; le coucher en cours, sinon le prochain, met le calendrier à *activé*. Propre à cette intégration.
 
+**Lecteur multimédia** : *Console*, en lecture seule : *en lecture* tant qu'un jeu tourne (son nom en titre, son icône en image, son identifiant en contenu), *inactif* quand une autre app est au premier plan ou aucune, *éteint* quand la console n'est plus sur le broker. Pour la carte média, la vue d'ensemble et l'exposition vocale ou HomeKit. Rien ne se commande : la console ne s'arrête pas depuis Home Assistant. *Jeu en cours*, *App en cours* et l'image de l'icône restent.
+
 **Image** : *Icône de l'app en cours*, l'icône de l'app au premier plan, de
 tout type (un homebrew aussi), depuis un PlayGuard qui publie les icônes des
 jeux (*Accès à distance › Publier les icônes des jeux* : celles de tous les
@@ -533,6 +535,14 @@ de sa file), *Espace libre de la carte SD (PlayShelf)*, *PlayShelf télécharge*
 qu'un a échoué), et le bouton *Mettre en pause les téléchargements PlayShelf*, qui
 met la file en pause tant que PlayShelf est ouvert (pressé quand il est fermé,
 il ne fait rien ; reprenez depuis la console).
+
+*Événements PlayShelf* dit ce que PlayShelf fait au moment où il le fait :
+*Téléchargement terminé*, *Téléchargement en échec* et *File vide*, avec le titre du
+jeu (`title`), la raison d'un échec (`reason`) et les téléchargements restants
+(`pending`) en attributs. Un événement dit pendant que Home Assistant était éteint
+n'est pas redit ensuite. Il demande un PlayShelf qui les publie ; avec un plus
+ancien, l'entité reste sans valeur. Le blueprint *PlayShelf : un téléchargement
+terminé* s'en sert.
 
 La 0.5 remplace *Déverrouillé*, *Réactiver le contrôle parental* et
 *Déverrouillé temporairement* par le verrou : la mise à jour les supprime,
@@ -965,6 +975,7 @@ téléphone (l'application Home Assistant).
 | **Weekly summary** | Une fois par semaine, le temps de jeu des sept derniers jours et les jeux les plus joués. | [![Importer le blueprint de résumé de la semaine](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fweekly_summary.yaml) |
 | **Pont Lantern : une source ne répond plus** | Quand une source d'un pont Lantern ne répond pas depuis un moment (5 minutes, ou ce que vous réglez), une notification sur le téléphone avec un bouton qui demande au pont de relire ses sources. | [![Importer le blueprint de source du pont hors service](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_source_down.yaml) |
 | **Pont Lantern : relire quand une machine revient** | Quand la machine qui contient vos jeux s'allume ou revient sur le réseau, le pont relit ses sources au bout d'une minute (ou ce que vous réglez). | [![Importer le blueprint de relecture au retour d'une machine](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_rescan_when_back.yaml) |
+| **PlayShelf : un téléchargement terminé, en échec, ou la file vide** | Une notification sur le téléphone quand PlayShelf termine un téléchargement (avec le titre du jeu), qu'un échoue (avec la raison) ou que sa file est vide ; vous choisissez lesquels. | [![Importer le blueprint des téléchargements PlayShelf](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fshelf_download_done.yaml) |
 
 Ceux qui donnent du temps en plus demandent *Les ordres peuvent changer le
 temps de jeu* activé sur la console. Leurs notifications sont en anglais :

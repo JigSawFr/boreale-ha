@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "Registro"
+      },
+      "shelf_events": {
+        "name": "Eventi PlayShelf",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Download completato",
+              "download_failed": "Download non riuscito",
+              "queue_empty": "Coda vuota"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "Filtro famiglia"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "Console"
       }
     },
     "number": {

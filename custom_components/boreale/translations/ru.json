@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "Журнал"
+      },
+      "shelf_events": {
+        "name": "События PlayShelf",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Загрузка завершена",
+              "download_failed": "Ошибка загрузки",
+              "queue_empty": "Очередь пуста"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "Родительский контроль"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "Консоль"
       }
     },
     "number": {

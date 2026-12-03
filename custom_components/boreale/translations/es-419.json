@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "Diario"
+      },
+      "shelf_events": {
+        "name": "Eventos de PlayShelf",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Descarga terminada",
+              "download_failed": "Descarga fallida",
+              "queue_empty": "Cola vacía"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "Control parental"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "Consola"
       }
     },
     "number": {

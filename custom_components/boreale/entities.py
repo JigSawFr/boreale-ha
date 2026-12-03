@@ -583,6 +583,8 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     # The icon of the app in front (PlayGuard's icon/<APP_ID>; Boréale's own in its applet).
     EntityDef(key="now_playing_icon", platform=Platform.IMAGE, publish=PUBLISH_ICONS, extra=True),
+    # The game being played, as a read-only media player (media_player.py).
+    EntityDef(key="console", platform=Platform.MEDIA_PLAYER, publish=PUBLISH_ACTIVITY, extra=True),
     # PlayGuard's version against its latest release (update.py).
     EntityDef(key="playguard_update", platform=Platform.UPDATE, category="config", extra=True),
     # When the console last said something (any of its documents): it

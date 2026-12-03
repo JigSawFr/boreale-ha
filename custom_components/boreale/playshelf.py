@@ -17,6 +17,7 @@ from typing import Any
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 from homeassistant.components.button import ButtonEntity
+from homeassistant.components.event import EventEntity
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE, Platform, UnitOfInformation
 from homeassistant.core import callback
@@ -25,6 +26,7 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import PlayGuardConfigEntry
+from .const import SHELF_EVENT_TYPES
 from .coordinator import PlayGuardConsole
 from .entities import dig
 
@@ -71,6 +73,7 @@ SHELF_ENTITIES: tuple[ShelfDef, ...] = (
     ShelfDef(key="shelf_downloading", platform=Platform.BINARY_SENSOR, path=("downloads", "running")),
     ShelfDef(key="shelf_failed", platform=Platform.BINARY_SENSOR, path=("downloads", "failed")),
     ShelfDef(key="shelf_pause", platform=Platform.BUTTON),
+    ShelfDef(key="shelf_events", platform=Platform.EVENT),
 )
 
 
@@ -157,6 +160,31 @@ class ShelfPauseButton(ShelfEntity, ButtonEntity):
         await self.console.async_playshelf_order(PAUSE_ORDER, "PRESS")
 
 
+class ShelfEventEntity(ShelfEntity, EventEntity):
+    """What PlayShelf says on its `event` topic: a download finished or failed,
+    the queue emptied. The game's title travels with the event, as an attribute."""
+
+    _attr_event_types = list(SHELF_EVENT_TYPES)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.console.async_add_shelf_event_listener(self._handle_event))
+
+    @callback
+    def _handle_event(self, doc: dict[str, Any]) -> None:
+        event_type = doc.get("event_type")
+        if event_type not in SHELF_EVENT_TYPES:
+            return
+        attributes: dict[str, Any] = {"ts": doc.get("ts")}
+        for key in ("title", "reason"):
+            value = doc.get(key)
+            attributes[key] = value if isinstance(value, str) and value else None
+        pending = doc.get("pending")
+        attributes["pending"] = pending if isinstance(pending, int) and not isinstance(pending, bool) else None
+        self._trigger_event(event_type, attributes)
+        self.async_write_ha_state()
+
+
 @callback
 def async_add(
     entry: PlayGuardConfigEntry, platform: Platform, async_add_entities: AddConfigEntryEntitiesCallback
@@ -174,6 +202,8 @@ def async_add(
                 return ShelfSensor(console, definition)
             case Platform.BINARY_SENSOR:
                 return ShelfBinarySensor(console, definition)
+            case Platform.EVENT:
+                return ShelfEventEntity(console, definition)
             case _:
                 return ShelfPauseButton(console, definition)
 

@@ -40,6 +40,7 @@ type BridgeConfigEntry = ConfigEntry[BridgeHub]
 SCHEMA = 1
 STATUSES = ["ok", "warn", "fail"]
 GONE_AFTER = 600  # seconds without the bridge before a repair says so (a restart is not worth one)
+REPEATED_AFTER = 3  # invalid states in a row before the log says so at Warning (one is noise)
 RESCAN = "rescan"  # the kind of the repair that asks the bridge to read its sources again
 
 
@@ -79,6 +80,20 @@ def newer_schema(payload: str | bytes | bytearray) -> int | None:
     return schema if isinstance(schema, int) and not isinstance(schema, bool) and schema > SCHEMA else None
 
 
+def state_problem(payload: str | bytes | bytearray) -> str:
+    """Why a state document is not read, in a few words (for the log; never the payload itself)."""
+    try:
+        doc = json.loads(payload) if payload else None
+    except ValueError:
+        return "not JSON"
+    if not isinstance(doc, dict):
+        return "empty" if not payload else "not a JSON object"
+    schema = doc.get("schema")
+    if not isinstance(schema, int) or isinstance(schema, bool):
+        return "no integer schema"
+    return f"schema {schema}, this version reads 1 to {SCHEMA}"
+
+
 class BridgeHub:
     """One bridge on the broker: its last state and whether it is there."""
 
@@ -98,6 +113,8 @@ class BridgeHub:
         self._gone: CALLBACK_TYPE | None = None
         self._issue_gone = f"bridge_gone_{self.bridge_id}"
         self._issue_schema = f"bridge_schema_{self.bridge_id}"
+        self._invalid = 0  # states in a row that were not read
+        self._warned_newer = False
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -164,8 +181,20 @@ class BridgeHub:
     @callback
     def _on_state(self, message: ReceiveMessage) -> None:
         if (doc := parse_state(message.payload)) is None:
-            _LOGGER.debug("%s: a state this version does not read was skipped", self.base)
-            if (newer := newer_schema(message.payload)) is not None:
+            self._invalid += 1
+            problem = state_problem(message.payload)
+            newer = newer_schema(message.payload)
+            if newer is not None:
+                if not self._warned_newer:  # once per run of newer states, not per message
+                    self._warned_newer = True
+                    _LOGGER.warning("%s: a state of a newer schema was skipped (%s)", self.base, problem)
+                else:
+                    _LOGGER.debug("%s: a state was skipped (%s)", self.base, problem)
+            elif self._invalid == REPEATED_AFTER:
+                _LOGGER.warning("%s: %d states in a row were skipped, the last: %s", self.base, self._invalid, problem)
+            else:
+                _LOGGER.debug("%s: a state was skipped (%s)", self.base, problem)
+            if newer is not None:
                 ir.async_create_issue(
                     self.hass,
                     DOMAIN,
@@ -176,6 +205,10 @@ class BridgeHub:
                     translation_placeholders={"name": self.name, "schema": str(newer), "known": str(SCHEMA)},
                 )
             return
+        if self._invalid:
+            _LOGGER.debug("%s: states are read again after %d skipped", self.base, self._invalid)
+        self._invalid = 0
+        self._warned_newer = False
         ir.async_delete_issue(self.hass, DOMAIN, self._issue_schema)
         self.state = doc
         self._repair()

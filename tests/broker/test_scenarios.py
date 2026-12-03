@@ -278,6 +278,28 @@ async def test_playguard_closed_for_a_day_then_opened(hass, mqtt_up, agent, stat
     assert value(hass, "sensor", "app_last_launch") == dt_util.utc_from_timestamp(now).isoformat()
 
 
+async def test_the_player_follows_the_game_and_the_agent(hass, mqtt_up, agent, state) -> None:
+    """The console's media player: the game with its icon, idle between games, off with the agent."""
+    played = "0100000000010000"
+    agent_publishes_everything(agent, state)
+    icon = f"{TREE}/icon/{played.lower()}"
+    agent.client.publish(icon, b"\xff\xd8 an icon", qos=1, retain=True).wait_for_publish(5)
+    await set_up(hass, console_entry())
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await until(hass, lambda: value(hass, "media_player", "console") == "playing", "the game is shown")
+    entity_id = er.async_get(hass).async_get_entity_id("media_player", DOMAIN, uid("media_player", "console"))
+    assert hass.states.get(entity_id).attributes["media_content_id"] == played
+    await until(hass, lambda: "entity_picture" in hass.states.get(entity_id).attributes, "its icon")
+    state["activity_today"]["now_playing"] = None
+    agent.publish("playguard/state", state)
+    await until(hass, lambda: value(hass, "media_player", "console") == "idle", "the game is closed")
+    agent.crash()
+    await until(hass, lambda: console.online is False, "the will")
+    assert value(hass, "media_player", "console") == "off"
+    agent_publishes_everything(agent, state)
+    await until(hass, lambda: value(hass, "media_player", "console") == "idle", "back online")
+
+
 # ---- 3. the broker itself restarts ----
 
 
@@ -401,6 +423,32 @@ async def test_the_pause_order_of_playshelf_is_not_retained(hass, mqtt_up, agent
     agent.connect()
     await asyncio.sleep(0.5)
     assert not any(t.endswith("pause_downloads/set") for t, _ in agent.orders)
+
+
+async def test_playshelf_events_come_through_and_are_not_told_twice(hass, mqtt_up, agent, state) -> None:
+    """The agent relays PlayShelf's event (not retained) and the entity says it; one a
+    broker kept (a publisher that retained it by mistake) is not told again after a restart."""
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    assert value(hass, "event", "shelf_events") == "unknown"
+    agent.publish(
+        f"{SHELF}/event", {"schema": 1, "event_type": "download_finished", "title": "Pixel Cats"}, retain=False
+    )
+    await until(hass, lambda: value(hass, "event", "shelf_events") not in ("unknown", None), "the event")
+    entity_id = er.async_get(hass).async_get_entity_id("event", DOMAIN, f"{CONSOLE_ID}_shelf_events")
+    attributes = hass.states.get(entity_id).attributes
+    assert (attributes["event_type"], attributes["title"]) == ("download_finished", "Pixel Cats")
+
+    # One kept by the broker (a publisher that retained it) comes live without the flag, so it is
+    # told; handed over at the next subscription it is old news, and is not told again.
+    agent.publish(f"{SHELF}/event", {"schema": 1, "event_type": "queue_empty"}, retain=True)
+    await until(hass, lambda: hass.states.get(entity_id).attributes["event_type"] == "queue_empty", "queue empty")
+    told = hass.states.get(entity_id).state  # the event's time
+    assert await hass.config_entries.async_reload(hass.config_entries.async_entries(DOMAIN)[0].entry_id)
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "back")
+    await asyncio.sleep(0.5)
+    assert hass.states.get(entity_id).state == told  # the entity's own last state, not a new event
 
 
 # ---- 5. data that is not what it should be ----

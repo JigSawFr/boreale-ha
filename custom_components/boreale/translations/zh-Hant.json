@@ -211,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "日誌"
+      },
+      "shelf_events": {
+        "name": "PlayShelf 事件",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "下載完成",
+              "download_failed": "下載失敗",
+              "queue_empty": "佇列已空"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "家長監護"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "主機"
       }
     },
     "number": {
