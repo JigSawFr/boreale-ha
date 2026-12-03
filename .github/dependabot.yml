@@ -15,11 +15,9 @@ updates:
       prefix: ci
       include: scope
     groups:
-      # `init` and `analyze` are two steps of one action and must run the same release:
-      # ungrouped, Dependabot opens two PRs that each fail CodeQL on their own.
-      codeql:
-        patterns:
-          - github/codeql-action*
+      # All the actions move in one pull request a week, not one each.
+      actions:
+        patterns: [ "*" ]
 
   # What Boréale's sites share (library/boreale-site, the site's look, menus
   # and rules): its PR runs the site's build and checks against the new one.
