@@ -11,6 +11,7 @@ import json
 from typing import Any
 from unittest.mock import patch
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -34,7 +35,7 @@ from custom_components.boreale.const import (
 )
 from custom_components.boreale.entities import ENTITIES
 
-from ..conftest import CONSOLE_ID, fixture
+from ..conftest import CONSOLE_ID, fixture, stamped
 from .conftest import Agent, Broker
 
 TREE = f"boreale/{CONSOLE_ID}"
@@ -371,6 +372,48 @@ async def test_an_order_reaches_the_agent_and_a_refusal_comes_back(hass, mqtt_up
         )
         with pytest.raises(HomeAssistantError):
             await call
+
+
+async def test_a_one_shot_order_says_when_it_was_sent_and_an_expired_one_comes_back(
+    hass, mqtt_up, agent, state
+) -> None:
+    """The envelope reaches a real broker as JSON, the agent's refusal `expired`
+    (an order too old for its delay) comes back as a notification, translated;
+    a setting stays plain text."""
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    registry = er.async_get(hass)
+    stop = registry.async_get_entity_id("button", DOMAIN, f"{CONSOLE_ID}_stop_today")
+    limit = registry.async_get_entity_id("number", DOMAIN, f"{CONSOLE_ID}_limit_mon")
+    await hass.services.async_call("button", "press", {"entity_id": stop}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": limit, "value": 90}, blocking=True)
+    await until(hass, lambda: any("limit_mon/set" in t for t, _ in agent.orders), "the orders", settle=False)
+    sent = dict(agent.orders)
+    topic = next(t for t in sent if t.endswith("stop_today/set"))
+    envelope = json.loads(sent[topic])
+    assert envelope == json.loads(stamped("PRESS"))
+    assert next(p for t, p in sent.items() if t.endswith("limit_mon/set")) == "90"
+    agent.publish(
+        "playguard/event",
+        {
+            "schema": 1,
+            "source": "agent",
+            "ts": 1,
+            "event_type": "command_rejected",
+            "entity": "stop_today",
+            "payload": "PRESS",
+            "reason": "expired",
+            "rc": None,
+        },  # fmt: skip
+        retain=False,
+    )
+    notifications = persistent_notification._async_get_or_create_notifications
+    await until(
+        hass,
+        lambda: any("waited too long" in n["message"] for n in notifications(hass).values()),
+        "the expired order told",
+    )
 
 
 async def test_an_order_waits_for_an_agent_that_is_gone(hass, mqtt_up, agent, state) -> None:

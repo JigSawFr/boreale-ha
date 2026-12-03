@@ -23,7 +23,7 @@ from custom_components.boreale.entities import BY_KEY
 from custom_components.boreale.event import PlayGuardEvent
 from custom_components.boreale.sensor import PlayGuardSensor
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish
+from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
 def _state(hass: HomeAssistant, platform: str, key: str) -> str:
@@ -111,7 +111,9 @@ async def test_orders_before_any_state(hass: HomeAssistant, mqtt_mock, entry) ->
     await hass.async_block_till_done()
     mqtt_mock.async_publish.reset_mock()
     await hass.services.async_call(DOMAIN, "stop_today", {"device_id": _device(hass, entry).id}, blocking=True)
-    assert [c.args for c in mqtt_mock.async_publish.call_args_list] == [(f"{BASE}/stop_today/set", "PRESS", 1, True)]
+    assert [c.args for c in mqtt_mock.async_publish.call_args_list] == [
+        (f"{BASE}/stop_today/set", stamped("PRESS"), 1, True)
+    ]
 
 
 async def test_orders_refused_here(hass: HomeAssistant, setup, state) -> None:

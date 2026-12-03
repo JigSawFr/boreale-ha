@@ -68,6 +68,12 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
 - **Orders while the console sleeps**: its entities keep their last values
   (*Online* says it is gone), and a change made to a control or an action
   waits on the broker and is carried out when the console wakes up.
+  An order that adds or presses (extra time, no more play today, lock now,
+  sync now, export a report) says when it was sent: if it waited longer than
+  the agent's delay (30 minutes by default, `order_ttl_min` in its
+  `sync.conf`), the agent drops it and the integration says so (*the order
+  waited too long and was dropped*). Settings (limits, bedtime, switches,
+  profile) and unlocking stay retained as long as they stand.
 - **Actions**: `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`, `stop_today`,
   `lock_now`, `sync_now`, `request_report`, `get_play_time`.
 - An **event entity** for every order handled (applied, refused with the

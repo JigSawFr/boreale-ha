@@ -675,6 +675,9 @@
     "reason_busy": {
       "message": "PlayGuard не смог сделать это сейчас, попробуйте ещё раз"
     },
+    "reason_expired": {
+      "message": "команда слишком долго ждала и была отброшена, отправьте её снова"
+    },
     "reason_other": {
       "message": "{reason}"
     },

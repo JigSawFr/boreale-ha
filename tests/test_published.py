@@ -18,7 +18,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.boreale.const import CONF_UNPUBLISHED, DOMAIN
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish
+from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
 def _id(hass: HomeAssistant, platform: str, key: str) -> str | None:
@@ -58,7 +58,7 @@ async def test_the_lock(hass: HomeAssistant, setup: MockConfigEntry, mqtt_mock: 
     await hass.services.async_call("lock", "lock", {"entity_id": lock}, blocking=True)
     assert _published(mqtt_mock) == [
         (f"{BASE}/parental_controls/set", "UNLOCK", 1, True),
-        (f"{BASE}/parental_controls/set", "LOCK", 1, True),
+        (f"{BASE}/parental_controls/set", stamped("LOCK"), 1, True),
     ]
 
 

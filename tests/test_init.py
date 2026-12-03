@@ -29,7 +29,7 @@ from pytest_homeassistant_custom_component.components.diagnostics import get_dia
 from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish
+from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
 def _published(mqtt_mock) -> list[tuple]:
@@ -136,7 +136,7 @@ async def test_last_values_while_offline(
         "number", "set_value", {"entity_id": _id("number", "limit_mon", hass), "value": 90}, blocking=True
     )
     published = _published(mqtt_mock)
-    assert published[0] == (f"{BASE}/add_bonus_time/set", "15", 1, True)
+    assert published[0] == (f"{BASE}/add_bonus_time/set", stamped("15"), 1, True)
     assert len(published) == 2 and published[1][1:] == ("90", 1, True)  # retained: it waits for the console
 
     publish(hass, "availability", "online")
@@ -236,7 +236,7 @@ async def test_orders(hass: HomeAssistant, setup, mqtt_mock) -> None:
         (f"{BASE}/bedtime_alarm/set", "21:00", 1, True),
         (f"{BASE}/console_lock/set", "OFF", 1, True),
         (f"{BASE}/restriction_level/set", "teen", 1, True),
-        (f"{BASE}/add_bonus_time_30/set", "PRESS", 1, True),
+        (f"{BASE}/add_bonus_time_30/set", stamped("PRESS"), 1, True),
     ]
 
 
@@ -275,7 +275,7 @@ async def test_orders_the_console_would_refuse(hass: HomeAssistant, setup, mqtt_
         "switch", "turn_on", {"entity_id": _id("switch", "vr_restricted", hass)}, blocking=True
     )
     assert _published(mqtt_mock) == [
-        (f"{BASE}/parental_controls/set", "LOCK", 1, True),
+        (f"{BASE}/parental_controls/set", stamped("LOCK"), 1, True),
         (f"{BASE}/vr_restricted/set", "ON", 1, True),
     ]
 
@@ -450,9 +450,9 @@ async def test_services(hass: HomeAssistant, setup, mqtt_mock) -> None:
         (f"{BASE}/limit_uniform/set", "60", 1, True),
         (f"{BASE}/max_screentime_today/set", "45", 1, True),
         (f"{BASE}/limits_week/set", "60,60,60,60,60,120,120", 1, True),
-        (f"{BASE}/add_bonus_time/set", "20", 1, True),
+        (f"{BASE}/add_bonus_time/set", stamped("20"), 1, True),
         (f"{BASE}/profile/set", "Holidays", 1, True),
-        (f"{BASE}/export_report/set", "PRESS", 1, True),
+        (f"{BASE}/export_report/set", stamped("PRESS"), 1, True),
     ]
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(

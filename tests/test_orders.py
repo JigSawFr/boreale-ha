@@ -16,7 +16,7 @@ import pytest
 
 from custom_components.boreale.const import CONF_NOTIFY_REFUSED, CONF_TAKE_OVER, DOMAIN
 
-from .conftest import CONSOLE_ID, publish
+from .conftest import CONSOLE_ID, publish, stamped
 
 NOTIFICATION = f"{DOMAIN}_{CONSOLE_ID}_refused"
 
@@ -156,3 +156,52 @@ async def test_no_notification(hass: HomeAssistant, setup) -> None:
     publish(hass, "event", _event("command_rejected", "sync_now", "PRESS", "busy"))
     await hass.async_block_till_done()
     assert _notification(hass) is None
+
+
+async def test_expired_order_is_a_notification(hass: HomeAssistant, setup, wait) -> None:
+    """A one-shot order that waited too long on the broker is dropped by the
+    agent, which says why: the reason is shown, translated."""
+    call = hass.services.async_call("button", "press", {"entity_id": _id(hass, "button", "stop_today")}, blocking=True)
+    await _answered(hass, call, _event("command_waiting", "stop_today", "PRESS", "waiting_for_confirmation"))
+    publish(hass, "event", _event("command_rejected", "stop_today", "PRESS", "expired"))
+    await hass.async_block_till_done()
+    notification = _notification(hass)
+    assert notification is not None
+    assert notification["message"].endswith(": the order waited too long and was dropped, send it again.")
+
+
+async def test_expired_order_fails_the_waiting_action(hass: HomeAssistant, setup, wait) -> None:
+    call = hass.services.async_call(
+        DOMAIN, "add_bonus_time", {"device_id": _device_id(hass), "minutes": 15}, blocking=True
+    )
+    with pytest.raises(HomeAssistantError) as err:
+        await _answered(hass, call, _event("command_rejected", "add_bonus_time", "15", "expired"))
+    assert err.value.translation_placeholders["reason"].startswith("the order waited too long")
+
+
+@pytest.mark.parametrize(
+    ("key", "payload", "stamped_on_wire"),
+    [
+        ("add_bonus_time", "20", True),
+        ("add_bonus_time_30", "PRESS", True),
+        ("stop_today", "PRESS", True),
+        ("sync_now", "PRESS", True),
+        ("export_report", "PRESS", True),
+        ("parental_controls", "LOCK", True),
+        ("parental_controls", "UNLOCK", False),
+        ("limit_mon", "90", False),
+        ("limits_week", "60,60,60,60,60,120,120", False),
+        ("bedtime_enabled", "ON", False),
+        ("console_lock", "ON", False),
+        ("profile", "teen", False),
+        ("remove_limit", "PRESS", False),
+        ("discovery", "OFF", False),
+    ],
+)
+def test_wire_payload(key: str, payload: str, stamped_on_wire: bool) -> None:
+    """Only the one-shot orders carry the time they were sent; settings, the
+    unlock and the integration's own orders stay plain text."""
+    from custom_components.boreale.coordinator import PlayGuardConsole
+
+    wire = PlayGuardConsole.wire_payload(key, payload, 1764797000.9)
+    assert wire == (stamped(payload) if stamped_on_wire else payload)

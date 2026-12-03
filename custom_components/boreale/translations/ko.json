@@ -675,6 +675,9 @@
     "reason_busy": {
       "message": "PlayGuard가 지금은 처리할 수 없었음, 다시 시도하세요"
     },
+    "reason_expired": {
+      "message": "명령이 너무 오래 대기하여 취소되었습니다. 다시 보내세요"
+    },
     "reason_other": {
       "message": "{reason}"
     },

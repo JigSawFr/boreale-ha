@@ -675,6 +675,9 @@
     "reason_busy": {
       "message": "PlayGuard 现在无法执行，请重试"
     },
+    "reason_expired": {
+      "message": "命令等待时间过长已被丢弃，请重新发送"
+    },
     "reason_other": {
       "message": "{reason}"
     },

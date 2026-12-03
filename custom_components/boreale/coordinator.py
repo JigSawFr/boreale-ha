@@ -49,6 +49,8 @@ from .const import (
     MODEL_NAMES,
     MODULE,
     NATIVE_STATES_MAX,
+    ONE_SHOT_ORDERS,
+    ORDER_SCHEMA,
     ORDER_TIMEOUT,
     PLAYSHELF,
     PUBLISH_HARDWARE,
@@ -91,6 +93,11 @@ def _json(payload: str | bytes | bytearray) -> dict[str, Any] | None:
         _LOGGER.debug("Not JSON, ignored: %.120s", payload)
         return None
     return doc if isinstance(doc, dict) else None
+
+
+def order_time() -> float:
+    """Now, in POSIX seconds: the stamp of a one-shot order."""
+    return dt_util.utcnow().timestamp()
 
 
 class PlayGuardConsole:
@@ -923,10 +930,21 @@ class PlayGuardConsole:
                 self._refusal_issue(reason)
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key=reason)
 
+    @staticmethod
+    def wire_payload(key: str, payload: str, now: float) -> str:
+        """What goes on the broker for an order: a one-shot order says when it
+        was sent (so the agent can drop it once it is too old), the others
+        stay plain text."""
+        if key in ONE_SHOT_ORDERS or (key == "parental_controls" and payload == "LOCK"):
+            return json.dumps({"schema": ORDER_SCHEMA, "ts": int(now), "value": payload}, separators=(",", ":"))
+        return payload
+
     async def async_send(self, key: str, payload: str) -> None:
         """Publishes an order, retained: it waits on the broker if the console sleeps."""
-        _LOGGER.debug("%s: order %s sent, retained", self.base, key)
-        await mqtt.async_publish(self.hass, self.topic(f"{key}/set"), payload, qos=1, retain=True)
+        wire = self.wire_payload(key, payload, order_time())
+        _LOGGER.debug("%s: order %s sent, retained%s", self.base, key, ", stamped" if wire != payload else "")
+        _LOGGER.debug("%s: order %s payload %s", self.base, key, wire)
+        await mqtt.async_publish(self.hass, self.topic(f"{key}/set"), wire, qos=1, retain=True)
 
     async def async_order(self, key: str, write: str, payload: str) -> None:
         """Checks, then sends an order. While the console is on the broker, waits
