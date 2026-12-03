@@ -143,7 +143,7 @@ async def test_game_sensors_go(hass: HomeAssistant, mqtt_mock, entry) -> None:
     other = registry.async_get_or_create("sensor", DOMAIN, "0badc0de_game_0100000000010000")
     assert await hass.config_entries.async_setup(old.entry_id)
     await hass.async_block_till_done()
-    assert old.minor_version == 3 and "game_sensors" not in old.options
+    assert old.minor_version == 4 and "game_sensors" not in old.options
     assert old.options[CONF_TAKE_OVER] is True
     assert registry.async_get(odyssey.entity_id) is None
     assert registry.async_get(installed.entity_id) is not None

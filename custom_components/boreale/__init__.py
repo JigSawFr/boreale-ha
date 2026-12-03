@@ -29,7 +29,16 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
 from . import bridge
-from .const import CONF_CONSOLE_ID, CONF_IMPORTED, CONF_KIND, DOMAIN, KIND_BRIDGE, LEGACY_DOMAIN, RETIRED
+from .const import (
+    CONF_CONSOLE_ID,
+    CONF_IMPORTED,
+    CONF_KIND,
+    CONF_UNPUBLISHED,
+    DOMAIN,
+    KIND_BRIDGE,
+    LEGACY_DOMAIN,
+    RETIRED,
+)
 from .coordinator import PlayGuardConsole
 from .services import async_setup_services
 
@@ -62,6 +71,7 @@ BRIDGE_PLATFORMS: list[Platform] = [
 ]
 
 TAKEN_OVER_ISSUE = "taken_over"
+_CLOSED_MARKER = "no_playguard"  # what entries below 1.4 kept in `unpublished` while PlayGuard was closed
 
 type PlayGuardConfigEntry = ConfigEntry[PlayGuardConsole]
 
@@ -82,10 +92,21 @@ async def async_migrate_entry(hass: HomeAssistant, entry: PlayGuardConfigEntry) 
     1.2 to 1.3: the lock Parental controls replaces the switch Unlocked, the
     button Turn parental controls back on and the binary sensor Temporarily
     unlocked. (An entry from a newer integration, Home Assistant refuses
-    before asking.)"""
+    before asking.)
+    1.3 to 1.4: PlayGuard closed no longer takes its entities out of the
+    registry (they stay, unavailable): the marker the entry kept for it is
+    dropped. Remove this step, and the constant, once no entry below 1.4 is
+    expected (after the release that brings it has been out for a few months)."""
     if not is_bridge(entry):
         _retire(hass, entry, entry.minor_version)
-    hass.config_entries.async_update_entry(entry, minor_version=3)
+        if entry.minor_version < 4:
+            unpublished = [k for k in entry.data.get(CONF_UNPUBLISHED, ()) if k != _CLOSED_MARKER]
+            data = {k: v for k, v in entry.data.items() if k != CONF_UNPUBLISHED}
+            if unpublished:
+                data[CONF_UNPUBLISHED] = unpublished
+            hass.config_entries.async_update_entry(entry, data=data, minor_version=4)
+            return True
+    hass.config_entries.async_update_entry(entry, minor_version=4)
     return True
 
 
