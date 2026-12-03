@@ -53,7 +53,15 @@ class PlayGuardEntity(Entity):
         not), or while the entry keeps the last values. A control keeps its
         last value then too: what it sends waits on the broker, retained, and
         is carried out when the console wakes up."""
-        return self.console.reachable or self.console.keep_values
+        return (self.console.reachable or self.console.keep_values) and not self.playguard_closed
+
+    @property
+    def playguard_closed(self) -> bool:
+        """PlayGuard's app is closed while the agent stays on the broker
+        (`capabilities` lists no PlayGuard module): what needs its documents
+        is unavailable, not removed, so that dashboards and automations keep
+        their entities."""
+        return self.definition.playguard and self.console.playguard_absent
 
     def read(self) -> Any:
         """This entity's value in its document (not `value`: NumberEntity has one)."""

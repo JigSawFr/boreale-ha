@@ -514,10 +514,11 @@ toujours publié.
 pas installé ou son lien distant pas autorisé : la console le dit dans
 `capabilities` et ne publie que ses propres documents. Elle est trouvée par son
 document système, sous son surnom ; le contrôle parental, le temps de jeu, les
-jeux et la mise à jour de PlayGuard ne sont pas créés (et partent quand
-PlayGuard s'en va), ceux de la console restent (matériel, alimentation, réseau,
-stockage, notifications, *Dernière activité*, *En ligne*). PlayGuard de retour,
-l'entrée se recharge et ils reviennent.
+jeux et la mise à jour de PlayGuard ne sont pas créés. Quand PlayGuard est
+fermé et que l'agent reste, ces entités restent en place, *indisponibles* (vos
+tableaux de bord et automatisations les gardent), et retrouvent leurs valeurs à
+l'ouverture de PlayGuard ; celles de la console fonctionnent toujours (matériel,
+alimentation, réseau, stockage, notifications, *Dernière activité*, *En ligne*).
 
 **PlayShelf** (demande l'agent PlayGuard et un PlayShelf qui s'annonce) : tant
 que PlayShelf est ouvert, l'agent publie son état et la console l'annonce comme
@@ -731,8 +732,9 @@ HTTP.)
 - Les **ordres** sont retenus jusqu'à ce que la console les traite ; elle les
   efface alors, publie un événement et son nouvel état.
 - **La version de l'intégration** : à chaque configuration de l'entrée d'une
-  console (donc à chaque démarrage de Home Assistant), l'intégration publie
-  sa version et celle de Home Assistant, retenues, sur
+  console (donc à chaque démarrage de Home Assistant) et chaque fois que
+  l'agent revient (ou qu'un broker qui a perdu ses messages retenus l'entend se
+  dire en ligne), l'intégration publie sa version et celle de Home Assistant, retenues, sur
   `playguard/<id>/integration`. PlayGuard l'affiche dans *Accès à distance ›
   Home Assistant* et, quand il cherche les mises à jour, signale dans ses
   notifications qu'une nouvelle version de l'intégration est sortie, avec ce
