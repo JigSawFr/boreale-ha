@@ -31,10 +31,6 @@ class Broker:
 
     def __init__(self, tmp: Path) -> None:
         self.port = _free_port()
-        self.conf = tmp / "mosquitto.conf"
-        self.conf.write_text(
-            f"listener {self.port} 127.0.0.1\nallow_anonymous true\npersistence false\nlog_dest stderr\n"
-        )
         self.log = tmp / "mosquitto.log"
         self.proc: subprocess.Popen | None = None
         self.restarts = 0
@@ -42,7 +38,8 @@ class Broker:
 
     def start(self) -> None:
         with self.log.open("ab") as log:
-            self.proc = subprocess.Popen(["mosquitto", "-c", str(self.conf)], stdout=subprocess.DEVNULL, stderr=log)
+            # No config file: the distribution's AppArmor profile cannot read /tmp.
+            self.proc = subprocess.Popen(["mosquitto", "-p", str(self.port)], stdout=subprocess.DEVNULL, stderr=log)
         for _ in range(100):
             try:
                 socket.create_connection(("127.0.0.1", self.port), 0.1).close()
