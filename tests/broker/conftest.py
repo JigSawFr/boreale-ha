@@ -32,7 +32,10 @@ class Broker:
     def __init__(self, tmp: Path) -> None:
         self.port = _free_port()
         self.conf = tmp / "mosquitto.conf"
-        self.conf.write_text(f"listener {self.port} 127.0.0.1\nallow_anonymous true\n")
+        self.conf.write_text(
+            f"listener {self.port} 127.0.0.1\nallow_anonymous true\npersistence false\nlog_dest stderr\n"
+        )
+        self.log = tmp / "mosquitto.log"
         self.proc: subprocess.Popen | None = None
         self.restarts = 0
         self.clients: list[paho.Client] = []  # every agent's client, stopped with the broker
@@ -47,7 +50,8 @@ class Broker:
                 return
             except OSError:
                 time.sleep(0.05)
-        raise RuntimeError("mosquitto did not start")
+        self.proc.terminate()
+        raise RuntimeError(f"mosquitto did not start: {self.log.read_text(errors='replace')[-500:]}")
 
     def stop(self) -> None:
         self.restarts += 1
