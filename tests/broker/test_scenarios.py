@@ -256,6 +256,28 @@ async def test_playguard_closed_survives_a_broker_restart(hass, broker, mqtt_up,
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "back", 15)
 
 
+async def test_the_player_follows_the_game_and_the_agent(hass, mqtt_up, agent, state) -> None:
+    """The console's media player: the game with its icon, idle between games, off with the agent."""
+    played = "0100000000010000"
+    agent_publishes_everything(agent, state)
+    icon = f"{TREE}/icon/{played.lower()}"
+    agent.client.publish(icon, b"\xff\xd8 an icon", qos=1, retain=True).wait_for_publish(5)
+    await set_up(hass, console_entry())
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await until(hass, lambda: value(hass, "media_player", "console") == "playing", "the game is shown")
+    entity_id = er.async_get(hass).async_get_entity_id("media_player", DOMAIN, uid("media_player", "console"))
+    assert hass.states.get(entity_id).attributes["media_content_id"] == played
+    await until(hass, lambda: "entity_picture" in hass.states.get(entity_id).attributes, "its icon")
+    state["activity_today"]["now_playing"] = None
+    agent.publish("playguard/state", state)
+    await until(hass, lambda: value(hass, "media_player", "console") == "idle", "the game is closed")
+    agent.crash()
+    await until(hass, lambda: console.online is False, "the will")
+    assert value(hass, "media_player", "console") == "off"
+    agent_publishes_everything(agent, state)
+    await until(hass, lambda: value(hass, "media_player", "console") == "idle", "back online")
+
+
 # ---- 3. the broker itself restarts ----
 
 

@@ -216,6 +216,11 @@
         "name": "Altersbeschränkungen"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "Konsole"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "Limit Sonntag"

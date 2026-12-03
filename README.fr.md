@@ -55,7 +55,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   **Temps de jeu cette semaine**, **Fin de partie prévue**, **Activité**,
   **Homebrews**, **Forwarders** et **Notifications des homebrews**, le
   calendrier **Parties**, l'**Icône de l'app
-  en cours** et une entité de mise à jour **PlayGuard** (la version de la
+  en cours**, le lecteur multimédia **Console** et une entité de mise à jour **PlayGuard** (la version de la
   console face à la dernière release de PlayGuard).
 - **Les noms des jeux** sur *Jeu en cours*, et le temps de chaque jeu
   aujourd'hui et cette semaine en attributs ; tous les jeux sur *Jeux
@@ -422,6 +422,8 @@ donc aussi loin que l'enregistreur les garde (10 jours par défaut) ; vide sans
 l'enregistreur ou avec *Jeu en cours* désactivé. Propre à cette intégration.
 
 **Calendrier** : *Limites et coucher*, ce que la console autorise, jour par jour : un événement sur la journée avec la limite de chaque jour (aucun un jour sans limite) et l'heure du coucher qui commence chaque soir, jusqu'au matin. Lu dans l'état de la console (les limites de la semaine et les heures du coucher), il regarde donc aussi loin qu'on le lui demande ; le coucher en cours, sinon le prochain, met le calendrier à *activé*. Propre à cette intégration.
+
+**Lecteur multimédia** : *Console*, en lecture seule : *en lecture* tant qu'un jeu tourne (son nom en titre, son icône en image, son identifiant en contenu), *inactif* quand une autre app est au premier plan ou aucune, *éteint* quand la console n'est plus sur le broker. Pour la carte média, la vue d'ensemble et l'exposition vocale ou HomeKit. Rien ne se commande : la console ne s'arrête pas depuis Home Assistant. *Jeu en cours*, *App en cours* et l'image de l'icône restent.
 
 **Image** : *Icône de l'app en cours*, l'icône de l'app au premier plan, de
 tout type (un homebrew aussi), depuis un PlayGuard qui publie les icônes des
