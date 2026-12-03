@@ -15,7 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.boreale.config_flow import _where
 from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, CONF_TREE, DOMAIN
 
-from .conftest import BASE, CONSOLE_ID, fixture, start_console_flow
+from .conftest import BASE, CONSOLE_ID, fixture, stamped, start_console_flow
 from .test_config_flow import _answered, _choices, _scanned, _state_of
 
 TREE = f"boreale/{CONSOLE_ID}"  # the device's topics
@@ -104,7 +104,7 @@ async def test_the_console_moves(hass: HomeAssistant, mqtt_mock, setup, state: d
     assert console.platform == "switch"
     mqtt_mock.async_publish.reset_mock()
     await console.async_send("stop_today", "PRESS")
-    assert _published(mqtt_mock) == [(f"{MODULE}/stop_today/set", "PRESS", 1, True)]
+    assert _published(mqtt_mock) == [(f"{MODULE}/stop_today/set", stamped("PRESS"), 1, True)]
 
 
 @pytest.fixture

@@ -31,7 +31,7 @@ import yaml
 
 from custom_components.boreale.const import CONF_CONSOLE_ID, CONF_PREFIX, CONF_TAKE_OVER, CONF_TREE, DOMAIN
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish
+from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 from .test_bridge import (
     BASE as BRIDGE_BASE,
     STATE as BRIDGE_STATE,
@@ -231,7 +231,7 @@ async def test_time_is_up(hass: HomeAssistant, setup, mqtt_mock, state, phone, n
     assert _orders(mqtt_mock, "add_bonus_time") == []
     hass.bus.async_fire("mobile_app_notification_action", {"action": button["action"]})
     await hass.async_block_till_done()
-    assert _orders(mqtt_mock, "add_bonus_time") == ["15"]
+    assert _orders(mqtt_mock, "add_bonus_time") == [stamped("15")]
 
 
 @pytest.fixture
@@ -328,7 +328,7 @@ async def test_time_warning(hass: HomeAssistant, setup, mqtt_mock, phone, notifi
     assert button["title"] == "+15 min" and button["action"].startswith("PLAYGUARD_MORE_")
     hass.bus.async_fire("mobile_app_notification_action", {"action": button["action"]})
     await hass.async_block_till_done()
-    assert _orders(mqtt_mock, "add_bonus_time") == ["15"]
+    assert _orders(mqtt_mock, "add_bonus_time") == [stamped("15")]
 
 
 async def test_time_left(
@@ -355,7 +355,7 @@ async def test_time_left(
     assert button["title"] == "+15 min" and button["action"].startswith("PLAYGUARD_MORE_")
     hass.bus.async_fire("mobile_app_notification_action", {"action": button["action"]})
     await hass.async_block_till_done()
-    assert _orders(mqtt_mock, "add_bonus_time") == ["15"]
+    assert _orders(mqtt_mock, "add_bonus_time") == [stamped("15")]
 
 
 async def test_time_left_bedtime(
@@ -457,12 +457,12 @@ async def test_extra_time(hass: HomeAssistant, setup, mqtt_mock) -> None:
 
     await hass.services.async_call("input_boolean", "turn_on", {"entity_id": "input_boolean.chores"}, blocking=True)
     await hass.async_block_till_done()
-    assert _orders(mqtt_mock, "add_bonus_time") == ["30"]
+    assert _orders(mqtt_mock, "add_bonus_time") == [stamped("30")]
     assert hass.states.get("input_boolean.chores").state == STATE_OFF  # then: turned off again
 
     await hass.services.async_call("input_boolean", "turn_on", {"entity_id": "input_boolean.homework"}, blocking=True)
     await hass.async_block_till_done()
-    assert _orders(mqtt_mock, "add_bonus_time") == ["30", "15"]
+    assert _orders(mqtt_mock, "add_bonus_time") == [stamped("30"), stamped("15")]
     assert hass.states.get("input_boolean.homework").state == STATE_ON  # nothing after
 
 

@@ -675,6 +675,9 @@
     "reason_busy": {
       "message": "o PlayGuard não conseguiu fazer isso agora, tente de novo"
     },
+    "reason_expired": {
+      "message": "a ordem esperou tempo demais e foi descartada, envie-a novamente"
+    },
     "reason_other": {
       "message": "{reason}"
     },

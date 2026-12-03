@@ -74,6 +74,13 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   leurs dernières valeurs (*En ligne* dit qu'elle est partie), et un
   changement fait sur un contrôle ou par une action attend sur le broker et
   est exécuté quand la console sort de veille.
+  Un ordre qui ajoute ou appuie (temps en plus, plus de jeu aujourd'hui,
+  verrouiller, synchroniser, exporter un rapport) dit quand il a été envoyé :
+  s'il a attendu plus longtemps que le délai de l'agent (30 minutes par
+  défaut, `order_ttl_min` de son `sync.conf`), l'agent l'abandonne et
+  l'intégration le dit (*l'ordre a attendu trop longtemps et a été
+  abandonné*). Les réglages (limites, coucher, interrupteurs, profil) et le
+  déverrouillage restent retenus tant qu'ils valent.
 - **Des actions** : `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`,
   `stop_today`, `lock_now`, `sync_now`, `request_report`, `get_play_time`.
 - Une **entité d'événement** pour chaque ordre traité (exécuté, refusé avec la

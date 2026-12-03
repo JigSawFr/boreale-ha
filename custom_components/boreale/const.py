@@ -102,6 +102,24 @@ SHELF_EVENT_TYPES: Final = ("download_finished", "download_failed", "queue_empty
 # the broker: refused, the action fails, saying why; no answer by then (or
 # waiting for PlayGuard), the order stays on the broker and the action returns.
 ORDER_TIMEOUT: Final = 10.0
+# The orders that carry the time they were sent at (an envelope, `schema` 1):
+# a one-shot order retained on the broker while the console was away must not
+# be carried out days later, so the agent drops one older than its delay
+# (`order_ttl_min`, 30 min by default) as "expired". The settings (limits,
+# bedtime, switches), the profile and unlocking stay plain: they are
+# retained for as long as they stand. A lock is one-shot, but only LOCK.
+ONE_SHOT_ORDERS: Final = frozenset(
+    {
+        "add_bonus_time",
+        "add_bonus_time_15",
+        "add_bonus_time_30",
+        "add_bonus_time_60",
+        "stop_today",
+        "sync_now",
+        "export_report",
+    }
+)
+ORDER_SCHEMA: Final = 1
 # Why the console refuses an order (sync_apply.c's sync_reason_name()), each
 # with its translation (exceptions.reason_<reason>); any other is shown as is.
 REFUSAL_REASONS: Final = (
@@ -122,6 +140,7 @@ REFUSAL_REASONS: Final = (
     "bedtime_off",
     "pctl_error",
     "busy",
+    "expired",
 )
 
 # Each of the console's events, also on Home Assistant's event bus (with the
