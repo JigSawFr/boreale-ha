@@ -6,8 +6,10 @@ the icon image stay for the rest."""
 from __future__ import annotations
 
 import hashlib
+from typing import Any
 
-from homeassistant.components.media_player import MediaPlayerEntity, MediaPlayerState, MediaType
+from homeassistant.components.media_player import MediaPlayerEntity
+from homeassistant.components.media_player.const import MediaPlayerState, MediaType
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -39,7 +41,7 @@ class ConsolePlayer(PlayGuardEntity, MediaPlayerEntity):
     def __init__(self, console: PlayGuardConsole, definition: EntityDef) -> None:
         PlayGuardEntity.__init__(self, console, definition)
 
-    def _game(self) -> dict | None:
+    def _game(self) -> dict[str, Any] | None:
         app = current_app(self.console.state, self.console.game_name)
         return app if app and app["type"] == "game" else None
 
