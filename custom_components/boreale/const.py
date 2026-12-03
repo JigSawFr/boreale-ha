@@ -94,6 +94,10 @@ EVENT_TYPES: Final = (
     "time_added",
 )
 
+# What PlayShelf says on `playshelf/event` (not retained), through the agent:
+# the ones this integration reads. Any other type (a newer PlayShelf) is skipped.
+SHELF_EVENT_TYPES: Final = ("download_finished", "download_failed", "queue_empty")
+
 # How long an order's action waits for the console's answer while it is on
 # the broker: refused, the action fails, saying why; no answer by then (or
 # waiting for PlayGuard), the order stays on the broker and the action returns.

@@ -261,6 +261,9 @@
     "event": {
       "bridge_journal": {
         "default": "mdi:format-list-bulleted"
+      },
+      "shelf_events": {
+        "default": "mdi:download-circle-outline"
       }
     },
     "number": {

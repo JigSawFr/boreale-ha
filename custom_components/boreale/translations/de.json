@@ -209,6 +209,18 @@
       },
       "bridge_journal": {
         "name": "Journal"
+      },
+      "shelf_events": {
+        "name": "PlayShelf-Ereignisse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Download abgeschlossen",
+              "download_failed": "Download fehlgeschlagen",
+              "queue_empty": "Warteschlange leer"
+            }
+          }
+        }
       }
     },
     "lock": {

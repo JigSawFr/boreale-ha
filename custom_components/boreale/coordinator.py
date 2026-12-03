@@ -131,6 +131,7 @@ class PlayGuardConsole:
 
         self._listeners: list[Callable[[], None]] = []
         self._event_listeners: list[Callable[[dict[str, Any]], None]] = []
+        self._shelf_event_listeners: list[Callable[[dict[str, Any]], None]] = []
         # The orders whose action waits for the console's answer: (order, payload, answer).
         self._waiters: list[tuple[str, str, asyncio.Future[dict[str, Any] | None]]] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
@@ -182,6 +183,7 @@ class PlayGuardConsole:
             topics["capabilities"] = self._on_capabilities
             topics["notices"] = self._on_notices
             topics[f"{PLAYSHELF}/state"] = self._on_playshelf
+            topics[f"{PLAYSHELF}/event"] = self._on_playshelf_event
         subscriptions = [
             mqtt.async_subscribe(
                 self.hass, tree_topic(prefix, self.console_id, tree, sub), self._via(tree, handler), qos=1
@@ -287,6 +289,11 @@ class PlayGuardConsole:
         self._event_listeners.append(listener)
         return lambda: self._event_listeners.remove(listener)
 
+    def async_add_shelf_event_listener(self, listener: Callable[[dict[str, Any]], None]) -> CALLBACK_TYPE:
+        """Called with every event PlayShelf publishes (`playshelf/event`)."""
+        self._shelf_event_listeners.append(listener)
+        return lambda: self._shelf_event_listeners.remove(listener)
+
     @callback
     def _changed(self) -> None:
         for listener in list(self._listeners):
@@ -379,6 +386,24 @@ class PlayGuardConsole:
             _LOGGER.debug("%s: PlayShelf's state keys: %s", self.base, sorted(doc))
         self.playshelf = doc
         self._changed()
+
+    @callback
+    def _on_playshelf_event(self, msg: ReceiveMessage) -> None:
+        """Something PlayShelf did (a download finished or failed, the queue
+        emptied). Not retained: one kept by the broker is an old one (a restart
+        of Home Assistant must not tell it again), so it is not told."""
+        if msg.retain:
+            _LOGGER.debug("%s/%s/event: a retained event, not told", self.base, PLAYSHELF)
+            return
+        doc = _json(msg.payload)
+        if doc is None:
+            return
+        self._seen(msg)
+        if not self._readable(f"{PLAYSHELF}/event", doc):
+            return
+        _LOGGER.debug("%s/%s/event: %s", self.base, PLAYSHELF, doc.get("event_type"))
+        for listener in list(self._shelf_event_listeners):
+            listener(doc)
 
     @property
     def playguard_absent(self) -> bool:

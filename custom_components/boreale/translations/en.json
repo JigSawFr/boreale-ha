@@ -209,6 +209,18 @@
       },
       "bridge_journal": {
         "name": "Journal"
+      },
+      "shelf_events": {
+        "name": "PlayShelf events",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Download finished",
+              "download_failed": "Download failed",
+              "queue_empty": "Queue empty"
+            }
+          }
+        }
       }
     },
     "lock": {

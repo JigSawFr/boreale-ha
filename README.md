@@ -504,6 +504,13 @@ or one failed), and the button *Pause PlayShelf downloads*, which pauses the
 queue while PlayShelf is open (pressed while it is closed, it does nothing; resume
 from the console).
 
+*PlayShelf events* says what PlayShelf does as it does it: *Download finished*,
+*Download failed* and *Queue empty*, with the game's title (`title`), the reason of a
+failure (`reason`) and the downloads left (`pending`) as attributes. One that was
+said while Home Assistant was off is not told again afterwards. It needs a PlayShelf
+that publishes them; with an older one, the entity stays without a value. The
+blueprint *PlayShelf: a download finished* uses them.
+
 0.5 replaces *Unlocked*, *Turn parental controls back on* and *Temporarily
 unlocked* with the lock: updating removes them, so check the automations that
 used them.
@@ -920,6 +927,7 @@ the console's entities and the phone (the Home Assistant app).
 | **Weekly summary** | Once a week, the last seven days' play time and the games played the most. | [![Import the weekly summary blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fweekly_summary.yaml) |
 | **Lantern bridge: a source stopped answering** | When a source of a Lantern bridge has not answered for a while (5 minutes, or what you set), a notification on the phone with a button that asks the bridge to read its sources again. | [![Import the bridge source down blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_source_down.yaml) |
 | **Lantern bridge: read again when a machine is back** | When the machine that holds your games turns on or is back on the network, the bridge reads its sources again after a minute (or what you set). | [![Import the bridge rescan when back blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_rescan_when_back.yaml) |
+| **PlayShelf: a download finished, failed, or the queue is empty** | A notification on the phone when PlayShelf finishes a download (with the game's title), when one fails (with the reason), or when its queue is empty; you choose which. | [![Import the PlayShelf downloads blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fshelf_download_done.yaml) |
 
 The ones that give extra time need *Orders may change the play timer* on the
 console. Their notifications are in English: change the text in the
