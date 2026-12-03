@@ -223,7 +223,8 @@ class PlayGuardConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     # 2: no sensor per game, nor its option (the migration in __init__.py).
-    MINOR_VERSION = 3
+    # 4: PlayGuard closed keeps its entities (the migration drops the marker it left).
+    MINOR_VERSION = 4
 
     def __init__(self) -> None:
         self._console_id = ""

@@ -11,6 +11,7 @@ import json
 from typing import Any
 from unittest.mock import patch
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -223,16 +224,36 @@ async def test_playguard_closed_but_the_agent_stays(hass, mqtt_up, agent, state)
     assert value(hass, "binary_sensor", "parental_controls_enabled") == "on"
     agent.publish("capabilities", capabilities("playshelf"))
     await until(hass, lambda: console.playguard_absent, "PlayGuard absent")
-    # What needs PlayGuard's documents leaves the registry (its history stays in the recorder)...
-    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") is None, "its entities go")
-    # ... PlayShelf's stay.
+    # What needs PlayGuard's documents stays in the registry, unavailable (dashboards and
+    # automations keep their entities)...
+    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "unavailable", "unavailable")
+    # ... PlayShelf's work.
     assert value(hass, "sensor", "shelf_pending") == "3"
     agent.publish("capabilities", capabilities("playguard", "playshelf"))
     await until(hass, lambda: not console.playguard_absent, "PlayGuard back")
-    # They come back with a reload of the entry, from the retained state.
-    await until(
-        hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "its entities come back", 15
-    )
+    # They have their values again at once, without reloading the entry.
+    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "its values are back")
+    assert hass.config_entries.async_entries(DOMAIN)[0].state is ConfigEntryState.LOADED
+
+
+async def test_playguard_closed_survives_a_broker_restart(hass, broker, mqtt_up, agent, state) -> None:
+    """PlayGuard closed, then the broker forgets everything and the agent says it again:
+    the entities are still there and unavailable, then back with PlayGuard."""
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    agent.publish("capabilities", capabilities("playshelf"))
+    await until(hass, lambda: console.playguard_absent, "PlayGuard absent")
+    broker.stop()
+    broker.start()
+    await asyncio.sleep(1)
+    agent_publishes_everything(agent, state, with_shelf=True)  # (a new client: the old one is gone)
+    agent.publish("capabilities", capabilities("playshelf"))
+    await until(hass, lambda: console.playguard_absent, "still absent", 15)
+    assert value(hass, "binary_sensor", "parental_controls_enabled") == "unavailable"
+    agent.publish("capabilities", capabilities("playguard", "playshelf"))
+    await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "back", 15)
 
 
 # ---- 3. the broker itself restarts ----
@@ -258,18 +279,43 @@ async def test_broker_restart_clients_come_back(hass, broker, mqtt_up, agent, st
 
 
 async def test_the_version_is_told_again_after_a_broker_restart(hass, broker, mqtt_up, agent, state) -> None:
-    """After a restart without persistence the retained `integration` document is lost
-    and the integration does not publish it again (until its entry reloads)."""
+    """After a restart without persistence the retained `integration` document is lost:
+    the integration publishes it again when the agent says it is online."""
+    agent_publishes_everything(agent, state)
     await set_up(hass, console_entry())
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await until(hass, lambda: console.online is True, "online")
     broker.stop()
     broker.start()
     await asyncio.sleep(1)
     agent.connect()
+    got: list[dict] = []
+    agent.client.on_message = lambda _c, _u, m: (
+        got.append(json.loads(m.payload)) if m.topic.endswith("/integration") else None
+    )
+    agent.client.subscribe(f"{TREE}/integration", qos=1)
+    agent.online()
+    await until(hass, lambda: bool(got), "the integration's version, told again", 15)
+    assert got[0]["version"] and got[0]["schema"] == 1
+
+
+async def test_the_version_is_told_again_when_the_agent_comes_back(hass, mqtt_up, agent, state) -> None:
+    """The agent crashed (its will) and returns: the version is on the broker for it."""
+    agent_publishes_everything(agent, state)
+    agent.client.subscribe(f"{TREE}/integration", qos=1)
+    seen: list[str] = []
+    agent.client.on_message = lambda _c, _u, m: seen.append(m.topic)
+    await set_up(hass, console_entry())
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await until(hass, lambda: len(seen) >= 1, "told at start")
+    agent.crash()
+    await until(hass, lambda: console.online is False, "the will")
+    agent.connect()
+    agent.client.subscribe(f"{TREE}/integration", qos=1)
     got: list[str] = []
     agent.client.on_message = lambda _c, _u, m: got.append(m.topic)
-    agent.client.subscribe(f"{TREE}/integration", qos=1)
-    await asyncio.sleep(1)
-    assert got == [], "the integration's version is republished: update this test and the study"
+    agent.online()
+    await until(hass, lambda: console.online is True and bool(got), "told again", 10)
 
 
 # ---- 4. orders ----

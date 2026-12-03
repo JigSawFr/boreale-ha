@@ -6,11 +6,13 @@ from __future__ import annotations
 import json
 
 from homeassistant.components.button import SERVICE_PRESS
+from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message
+from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
@@ -305,3 +307,19 @@ async def test_an_old_tree_has_no_module(hass: HomeAssistant, mqtt_mock, setup) 
     mqtt_mock.async_publish.reset_mock()
     await console.async_playshelf_order("pause_downloads/set", "PRESS")
     assert mqtt_mock.async_publish.call_count == 0
+
+
+async def test_diagnostics_carry_playshelf_without_the_game_name(
+    hass: HomeAssistant, hass_client, mqtt_mock, tree_entry, state: dict
+) -> None:
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    await hass.async_block_till_done()
+    diag = await get_diagnostics_for_config_entry(hass, hass_client, tree_entry)
+    assert diag["playshelf"]["announced"] is True
+    assert diag["playshelf"]["state"]["downloads"]["pending"] == 3
+    assert diag["playshelf"]["state"]["last_installed"] == REDACTED
+    assert "Pixel Cats" not in json.dumps(diag)
+    assert diag["orders_waiting"] == 0
+    assert diag["integration"]["published_version"]

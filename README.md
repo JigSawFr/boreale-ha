@@ -88,7 +88,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   Russian, Chinese (Simplified and Traditional), with the console's own labels.
 - **Repairs** when you need to act (a setting on the console that refuses
   the orders included), **diagnostics** with the console's last state and its
-  last diagnostic report, names left out (on the entry and on the device), and
+  last diagnostic report, PlayShelf's state when it is announced, names left out (on the entry and on the device), and
   the console's events in the **logbook**.
 - **Blueprints**, ready-made automations: time is up or almost up with extra
   time from the notification, extra time when a helper turns on, a bedtime
@@ -485,9 +485,11 @@ published.
 not installed or its remote link not allowed: the console then says so in
 `capabilities` and publishes only its own documents. It is found by its system
 document, under its nickname; the parental controls, play time, games and
-PlayGuard's update entities are not created (and go when PlayGuard leaves), the
-console's own ones stay (hardware, power, network, storage, the notices, *Last
-seen*, *Online*). With PlayGuard back, the entry reloads and they come back.
+PlayGuard's update entities are not created. When PlayGuard is closed while the
+agent stays, those entities stay in place, *unavailable* (your dashboards and
+automations keep them), and have their values again when PlayGuard opens; the
+console's own ones always work (hardware, power, network, storage, the notices,
+*Last seen*, *Online*).
 
 **PlayShelf** (needs the PlayGuard agent and a PlayShelf that announces itself):
 while PlayShelf is open, the agent publishes its state and the console lists it
@@ -696,8 +698,9 @@ listens. (A Lantern bridge pushes its state the same way, every 30 seconds.)
 - **Orders** are retained until the console handles them; it then clears
   them, publishes an event and its new state.
 - **The integration's version**: at each set-up of a console's entry (so at
-  each start of Home Assistant), the integration publishes its version and
-  Home Assistant's, retained, on `playguard/<id>/integration`. PlayGuard
+  each start of Home Assistant), and each time the agent comes back (or the
+  broker, having lost its retained messages, hears it say it is online), the
+  integration publishes its version and Home Assistant's, retained, on `playguard/<id>/integration`. PlayGuard
   shows it in *Remote access › Home Assistant* and, when it checks for
   updates, says in its notifications that a newer release of the integration
   is out, with what changed and the QR code that opens it in the Marketplace.
