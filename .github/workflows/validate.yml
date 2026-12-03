@@ -42,8 +42,40 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install ruff==0.17.0
-      - run: ruff check custom_components tests scripts
-      - run: ruff format --check custom_components tests scripts
+      - run: ruff check custom_components tests scripts tools
+      - run: ruff format --check custom_components tests scripts tools
+
+  # The console's real agent (boreale-link's agent/host, built for Linux with the kit
+  # it names), and the scenarios of tests/broker/test_real_agent.py played with it.
+  real-agent:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: boreale-ha
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JigSawFr/boreale-link
+          path: boreale-link
+      # The kit commit boreale-link names, fetched by hand: a ref taken from a checked-out
+      # file is not handed to actions/checkout.
+      - name: The kit the agent is built with
+        run: |
+          git init -q boreale-kit
+          git -C boreale-kit fetch -q --depth 1 https://github.com/JigSawFr/boreale-kit "$(tr -d '[:space:]' < boreale-link/agent/KIT_REF)"
+          git -C boreale-kit checkout -q FETCH_HEAD
+      - run: make -C boreale-link/agent/host
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: pip install -r boreale-ha/requirements_test.txt
+      - run: sudo apt-get install -y --no-install-recommends mosquitto
+      - name: Scenarios with the real agent
+        working-directory: boreale-ha
+        env:
+          BOREALE_AGENT_BIN: ${{ github.workspace }}/boreale-link/agent/host/out/boreale-link-host
+        run: python -m pytest tests/broker/test_real_agent.py -q -rs
 
   tests:
     runs-on: ubuntu-26.04

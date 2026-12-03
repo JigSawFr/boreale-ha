@@ -19,8 +19,35 @@ pip install ruff==0.17.0
 
 To try it in a real Home Assistant, copy (or link) `custom_components/boreale` into the
 `custom_components` folder of a test configuration, with an MQTT broker and a console
-running PlayGuard with *Remote access* on, or retained documents from
-[`tests/fixtures/`](tests/fixtures/) published on the broker by hand.
+running PlayGuard with *Remote access* on, or the made-up agent below.
+
+### Try it without a console
+
+`tools/fake_agent.py` is an agent that speaks MQTT like the console's (PlayGuard,
+PlayShelf) or like a Lantern bridge, with the examples of
+[`tests/fixtures/`](tests/fixtures/) (made-up games and names), a last will and
+retained documents. Add the integration to a Home Assistant with an MQTT broker, then:
+
+```sh
+pip install paho-mqtt        # already there with the test requirements
+python3 tools/fake_agent.py --host <broker> [--username … --password …] --scenario both
+```
+
+`--scenario` is `playguard`, `playshelf`, `both` (a console with the two, the default) or
+`bridge`. Add the integration in Home Assistant (*Console*, its id is `a1b2c3d4`; *Bridge*
+for the bridge) and its entities appear. While it runs, type `bump` (the figures move),
+`crash` then `return` (the last will, then the agent back), `leave` (a clean goodbye),
+`online` (publishes everything again), `reject` (the next order is refused) or `quit`;
+Home Assistant's orders are logged as they arrive. The broker scenarios of `tests/broker/`
+publish the same documents, so what you see is what they check.
+
+`tests/broker/test_real_agent.py` plays the PlayGuard and PlayShelf scenarios with the
+console's **real** agent instead, and checks that the examples above are what it publishes
+(the Lantern bridge stays made-up). The agent is boreale-link's `agent/host` (the console's
+code built for Linux, with boreale-kit beside it at the commit of `agent/KIT_REF`): build it
+with `make -C agent/host` there and run
+`BOREALE_AGENT_BIN=…/agent/host/out/boreale-link-host python -m pytest tests/broker/test_real_agent.py`.
+CI does it in the `real-agent` job; without the variable the tests are skipped.
 
 ## Tests and CI
 
@@ -93,6 +120,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `brand/` | The integration's icon (from Boréale's brand kit) and logos (rendered from `branding/` by `scripts/render_branding.mjs`), for Home Assistant 2026.3+ |
 | `blueprints/automation/boreale/` | The blueprints the README offers to import (`tests/test_blueprints.py` sets each one up) |
 | `tests/` | One test module per part, PlayGuard's fixtures, the parity, translation and quality-scale checks |
+| `tools/` | The site's build and check (`build_site.py`, `check_site.py`), and `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`) |
 | `scripts/` | The per-module coverage gate, the release zip, the pre-release's version (`prerelease.py`), the Home Assistant logos (`render_branding.mjs`) |
 | `branding/` | The icon (a house around the aurora's night and a console) and the mark, from Boréale's brand kit (`branding/ha/` in JigSawFr/boreale, with the README's banner and icon, the social preview and the site's icons, copied by its `tools/sync_branding.py`: change them there); the logos, this repository's own, which `node scripts/render_branding.mjs` (Node and Playwright) renders to `brand/` |
 | `.github/readme/` | The README's images: the banner, the social preview (uploaded by hand in *Settings › General*), the screenshots (a demo console in a real Home Assistant) |
