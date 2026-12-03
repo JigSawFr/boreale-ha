@@ -58,15 +58,13 @@ jobs:
         with:
           repository: JigSawFr/boreale-link
           path: boreale-link
+      # The kit commit boreale-link names, fetched by hand: a ref taken from a checked-out
+      # file is not handed to actions/checkout.
       - name: The kit the agent is built with
-        id: kit
-        run: echo "ref=$(tr -d '[:space:]' < boreale-link/agent/KIT_REF)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: JigSawFr/boreale-kit
-          ref: ${{ steps.kit.outputs.ref }}
-          path: boreale-kit
-          submodules: false
+        run: |
+          git init -q boreale-kit
+          git -C boreale-kit fetch -q --depth 1 https://github.com/JigSawFr/boreale-kit "$(tr -d '[:space:]' < boreale-link/agent/KIT_REF)"
+          git -C boreale-kit checkout -q FETCH_HEAD
       - run: make -C boreale-link/agent/host
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
