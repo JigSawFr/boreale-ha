@@ -88,7 +88,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   Russian, Chinese (Simplified and Traditional), with the console's own labels.
 - **Repairs** when you need to act (a setting on the console that refuses
   the orders included), **diagnostics** with the console's last state and its
-  last diagnostic report, names left out (on the entry and on the device), and
+  last diagnostic report, PlayShelf's state when it is announced, names left out (on the entry and on the device), and
   the console's events in the **logbook**.
 - **Blueprints**, ready-made automations: time is up or almost up with extra
   time from the notification, extra time when a helper turns on, a bedtime

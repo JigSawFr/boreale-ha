@@ -13,8 +13,9 @@ from .bridge import BridgeHub
 
 # What may name someone: the console's name and nickname (often a child's),
 # the saved profiles' names, the accounts' ids; the serial number, the
-# Wi-Fi network's name and the console's address. Game names go too (the ids stay).
-TO_REDACT = {"name", "nickname", "profiles", "uid", "serial", "ssid", "ip"}
+# Wi-Fi network's name and the console's address. Game names go too (the ids
+# stay), PlayShelf's last installed game with them.
+TO_REDACT = {"name", "nickname", "profiles", "uid", "serial", "ssid", "ip", "last_installed"}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGuardConfigEntry) -> dict[str, Any]:
@@ -36,6 +37,12 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlayGua
             "state": console.state,
             "system": console.system,
             "capabilities": console.capabilities,
+            # PlayShelf's state as the agent relays it (its games are named by
+            # `last_installed` only, redacted), and what the integration told the
+            # console and still waits for.
+            "playshelf": {"announced": console.has_playshelf, "state": console.playshelf},
+            "integration": {"published_version": console.published_version},
+            "orders_waiting": console.orders_waiting,
             "games": {
                 "installed": (console.games or {}).get("installed"),
                 "listed": len((console.games or {}).get("games") or {}),
