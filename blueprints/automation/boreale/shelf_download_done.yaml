@@ -1,0 +1,85 @@
+blueprint:
+  name: PlayShelf — a download finished, failed, or the queue is empty
+  description: >-
+    A notification on a phone when PlayShelf, open on the console, finishes a
+    download, when one fails, or when its queue is empty (you choose which).
+    Uses the console's *PlayShelf events* entity. Needs the Home Assistant app
+    on the phone, the PlayGuard agent, and a PlayShelf that announces itself.
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/shelf_download_done.yaml
+  input:
+    events:
+      name: PlayShelf events
+      description: The console's *PlayShelf events* entity.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: event
+    phone:
+      name: Phone
+      description: The phone told (the Home Assistant app).
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    tell_me:
+      name: Tell me when
+      description: Which of PlayShelf's events send a notification.
+      default:
+        - download_finished
+        - download_failed
+        - queue_empty
+      selector:
+        select:
+          multiple: true
+          options:
+            - value: download_finished
+              label: A download finished
+            - value: download_failed
+              label: A download failed
+            - value: queue_empty
+              label: The queue is empty
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input events
+    not_to:
+      - unavailable
+      - unknown
+
+variables:
+  events: !input events
+  tell_me: !input tell_me
+  console: "{{ device_id(events) }}"
+  kind: "{{ trigger.to_state.attributes.event_type }}"
+  title: "{{ trigger.to_state.attributes.title }}"
+  reason: "{{ trigger.to_state.attributes.reason }}"
+
+conditions:
+  - condition: template
+    # One of PlayShelf's three, asked for (any other entity's event does nothing).
+    value_template: "{{ kind in ['download_finished', 'download_failed', 'queue_empty'] and kind in tell_me }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "{{ device_attr(console, 'name_by_user') or device_attr(console, 'name') }}"
+    message: >-
+      {% if kind == 'download_finished' %}
+        {{ title if title else 'A download' }} finished downloading.
+      {% elif kind == 'download_failed' %}
+        {{ title if title else 'A download' }} did not download{{ (': ' ~ reason) if reason else '' }}.
+      {% else %}
+        The download queue is empty.
+      {% endif %}
+    data:
+      tag: "{{ 'playshelf_' ~ kind ~ '_' ~ console ~ '_' ~ (title | slugify if title else '') }}"

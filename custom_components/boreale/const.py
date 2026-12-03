@@ -57,6 +57,10 @@ CONF_KEEP_VALUES: Final = "keep_values_asleep"
 # A refusal that comes after the order's action returned (the console was
 # asleep, or the order waited for PlayGuard) raises a notification.
 CONF_NOTIFY_REFUSED: Final = "notify_refused"
+# Hours PlayGuard may stay closed on a console that is on before a repair says
+# so (0: never). The agent publishes `console.app_closed` and `app_launched`.
+CONF_APP_CLOSED_HOURS: Final = "app_closed_hours"
+DEFAULT_APP_CLOSED_HOURS: Final = 24
 # What PlayGuard last said it does not publish (in the entry's data, kept
 # across restarts): those entities are not created.
 CONF_UNPUBLISHED: Final = "unpublished"
@@ -94,10 +98,32 @@ EVENT_TYPES: Final = (
     "time_added",
 )
 
+# What PlayShelf says on `playshelf/event` (not retained), through the agent:
+# the ones this integration reads. Any other type (a newer PlayShelf) is skipped.
+SHELF_EVENT_TYPES: Final = ("download_finished", "download_failed", "queue_empty")
+
 # How long an order's action waits for the console's answer while it is on
 # the broker: refused, the action fails, saying why; no answer by then (or
 # waiting for PlayGuard), the order stays on the broker and the action returns.
 ORDER_TIMEOUT: Final = 10.0
+# The orders that carry the time they were sent at (an envelope, `schema` 1):
+# a one-shot order retained on the broker while the console was away must not
+# be carried out days later, so the agent drops one older than its delay
+# (`order_ttl_min`, 30 min by default) as "expired". The settings (limits,
+# bedtime, switches), the profile and unlocking stay plain: they are
+# retained for as long as they stand. A lock is one-shot, but only LOCK.
+ONE_SHOT_ORDERS: Final = frozenset(
+    {
+        "add_bonus_time",
+        "add_bonus_time_15",
+        "add_bonus_time_30",
+        "add_bonus_time_60",
+        "stop_today",
+        "sync_now",
+        "export_report",
+    }
+)
+ORDER_SCHEMA: Final = 1
 # Why the console refuses an order (sync_apply.c's sync_reason_name()), each
 # with its translation (exceptions.reason_<reason>); any other is shown as is.
 REFUSAL_REASONS: Final = (
@@ -118,6 +144,7 @@ REFUSAL_REASONS: Final = (
     "bedtime_off",
     "pctl_error",
     "busy",
+    "expired",
 )
 
 # Each of the console's events, also on Home Assistant's event bus (with the

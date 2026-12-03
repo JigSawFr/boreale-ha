@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "Replace the console's own Home Assistant device",
           "keep_values_asleep": "Keep the last values while the console sleeps",
-          "notify_refused": "Notify an order refused later"
+          "notify_refused": "Notify an order refused later",
+          "app_closed_hours": "Alert when PlayGuard stays closed (hours)"
         },
         "data_description": {
           "take_over_discovery": "Turns the console's MQTT discovery off, so its entities are not there twice. Off: the console publishes its own device again.",
           "keep_values_asleep": "While the console is off the broker (asleep, off, out of reach), its entities keep showing what it last said, and a change made to a control waits for it on the broker. Off: every entity but Online is unavailable then.",
-          "notify_refused": "An order sent while the console sleeps, or one waiting for PlayGuard's confirmation, gets its answer after its action returned: a refusal then raises a notification, which the next order applied takes away. A refusal while the action waits for the answer (up to 10 seconds) makes the action fail, saying why, whatever this option."
+          "notify_refused": "An order sent while the console sleeps, or one waiting for PlayGuard's confirmation, gets its answer after its action returned: a refusal then raises a notification, which the next order applied takes away. A refusal while the action waits for the answer (up to 10 seconds) makes the action fail, saying why, whatever this option.",
+          "app_closed_hours": "Raises a repair once PlayGuard has been closed this long on a console that is on, as the agent notes it. 0: never."
         }
       }
     }
@@ -209,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "Journal"
+      },
+      "shelf_events": {
+        "name": "PlayShelf events",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Download finished",
+              "download_failed": "Download failed",
+              "queue_empty": "Queue empty"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "Parental controls"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "Console"
       }
     },
     "number": {
@@ -523,6 +542,12 @@
           "not_applicable": "Not applicable",
           "not_activated": "Not activated"
         }
+      },
+      "app_last_launch": {
+        "name": "PlayGuard last opened"
+      },
+      "app_last_close": {
+        "name": "PlayGuard last closed"
       }
     },
     "switch": {
@@ -657,6 +682,9 @@
     },
     "reason_busy": {
       "message": "PlayGuard could not do it now, try again"
+    },
+    "reason_expired": {
+      "message": "the order waited too long and was dropped, send it again"
     },
     "reason_other": {
       "message": "{reason}"
@@ -802,6 +830,10 @@
     "bridge_newer_schema": {
       "title": "{name} speaks a newer protocol",
       "description": "{name} publishes schema {schema}; this integration knows schema {known}. Update the Boréale integration: its values are not shown until then."
+    },
+    "app_closed": {
+      "title": "PlayGuard has been closed on {name} for {hours} h",
+      "description": "PlayGuard has not been open on {name} for {hours} hours, although the console is on: only its agent works meanwhile. Open PlayGuard on the console so that it works in full again. This goes away once it is open; the delay is set in this integration's options."
     }
   },
   "selector": {

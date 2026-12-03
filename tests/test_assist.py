@@ -16,7 +16,7 @@ from custom_components.boreale import llm
 from custom_components.boreale.const import DOMAIN
 from custom_components.boreale.intent import INTENT_ADD_TIME, INTENT_PLAY_TIME, INTENT_STOP_TODAY
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish
+from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
 def _device_id(hass: HomeAssistant) -> str:
@@ -95,7 +95,7 @@ async def test_intent_orders(hass: HomeAssistant, setup, mqtt_mock) -> None:
     response = await _intent(hass, INTENT_STOP_TODAY)
     assert response.speech["plain"]["speech"] == "No more play today on Salon."
     published = [c.args[:2] for c in mqtt_mock.async_publish.call_args_list]
-    assert published == [(f"{BASE}/add_bonus_time/set", "20"), (f"{BASE}/stop_today/set", "PRESS")]
+    assert published == [(f"{BASE}/add_bonus_time/set", stamped("20")), (f"{BASE}/stop_today/set", stamped("PRESS"))]
 
     with (
         patch(

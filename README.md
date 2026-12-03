@@ -52,7 +52,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   options), replacing it (no duplicates; turn it back on in the options),
   plus **Online**, **Agent running**, **Last seen**, **Play time this week**,
   **Play ends**, **Activity**, **Homebrews**, **Forwarders** and **Homebrew
-  notifications**, the **Play sessions** calendar, the **Current app icon** and a **PlayGuard** update
+  notifications**, the **Play sessions** calendar, the **Current app icon**, the **Console** media player and a **PlayGuard** update
   entity (the console's version against PlayGuard's latest release).
 - **Game names** on *Now playing*, and each game's time today and this week as
   attributes; every game on *Games installed* (`games`), with its play time:
@@ -68,6 +68,12 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
 - **Orders while the console sleeps**: its entities keep their last values
   (*Online* says it is gone), and a change made to a control or an action
   waits on the broker and is carried out when the console wakes up.
+  An order that adds or presses (extra time, no more play today, lock now,
+  sync now, export a report) says when it was sent: if it waited longer than
+  the agent's delay (30 minutes by default, `order_ttl_min` in its
+  `sync.conf`), the agent drops it and the integration says so (*the order
+  waited too long and was dropped*). Settings (limits, bedtime, switches,
+  profile) and unlocking stay retained as long as they stand.
 - **Actions**: `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`, `stop_today`,
   `lock_now`, `sync_now`, `request_report`, `get_play_time`.
 - An **event entity** for every order handled (applied, refused with the
@@ -88,7 +94,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   Russian, Chinese (Simplified and Traditional), with the console's own labels.
 - **Repairs** when you need to act (a setting on the console that refuses
   the orders included), **diagnostics** with the console's last state and its
-  last diagnostic report, names left out (on the entry and on the device), and
+  last diagnostic report, PlayShelf's state when it is announced, names left out (on the entry and on the device), and
   the console's events in the **logbook**.
 - **Blueprints**, ready-made automations: time is up or almost up with extra
   time from the notification, extra time when a helper turns on, a bedtime
@@ -287,6 +293,7 @@ one), and the bridge speaks a newer protocol than this integration reads.
 |---|---|---|
 | **Replace the console's own Home Assistant device** | on | Turns the console's MQTT discovery off, so its entities are not there twice. Off: the console publishes its own device again (next to this one). The entry reloads when it changes. |
 | **Keep the last values while the console sleeps** | on | While the console is offline (asleep, off, out of reach), its entities keep showing what it last said, controls included: a change made to one waits on the broker and is carried out when the console wakes up. Off: every entity but *Online* is unavailable then. |
+| **Alert when PlayGuard stays closed (hours)** | 24 | Raises a repair once PlayGuard has been closed this long on a console that is on, as the agent notes it. 0: never. |
 | **Notify an order refused later** | on | An order whose answer comes after its action returned (sent while the console slept, or waiting for PlayGuard's confirmation) and that the console refuses raises a notification, with the reason; the next order applied takes it away. A refusal that comes while the action still waits makes the action fail, whatever this option. |
 
 *⋮ › Reconfigure* changes the **Topic prefix**, when `topic_prefix` in the
@@ -400,6 +407,8 @@ playing* off. This integration's.
 
 **Calendar**: *Limits and bedtime*, what the console allows, day by day: a whole-day event with each day's limit (none on a day without one) and the bedtime that starts each evening, up to the morning. Read from the console's state (the week's limits and the bedtime hours), so it looks ahead as far as the calendar is asked; the bedtime going on, else the next one, makes it *on*. This integration's.
 
+**Media player**: *Console*, read-only: *playing* while a game runs (its name as the title, its icon as the picture, its id as the content id), *idle* while something else is in front or nothing is, *off* while the console is off the broker. For the media card, the overview and voice or HomeKit exposure. Nothing can be controlled from it: the console is not stopped from Home Assistant. *Now playing*, *Current app* and the icon image stay.
+
 **Image**: *Current app icon*, the icon of the app in front, of any type (a
 homebrew's too), from a PlayGuard that publishes the games' icons (*Remote
 access › Publish the games' icons*: every installed or played game's, and the
@@ -436,6 +445,7 @@ while PlayGuard is closed):
 | PRODINFO blanked | Atmosphère hides the console's identity. | diagnostic, disabled by default |
 | Temperature, Connection, IP address, Wi-Fi signal | The internal sensor, Wi-Fi or ethernet, the console's address, 0–3 bars. | diagnostic, disabled by default |
 | Last started | When the console started (not when it last woke up). | diagnostic, disabled by default |
+| PlayGuard last opened, PlayGuard last closed | When the agent last saw PlayGuard open and close, from the `console` block of the state document (shown while PlayGuard is closed too; unknown until the agent has seen a session). | diagnostic |
 | Agent memory used | What the agent holds of its fixed heap (bytes, shown in KiB), from the `agent` block of its system document; the budget to watch when a module is added. | diagnostic, disabled by default |
 | Agent uptime | How long the agent has been running (seconds, shown in hours). | diagnostic, disabled by default |
 | Network clock offset, User clock offset | How far the console's clocks are ahead of a time server's, in seconds (negative: behind): the network clock (what the play timer counts on) and the one the user set. From the `clock` block of the system document. | diagnostic; the user clock's disabled by default; only with *Check the clocks* on in the agent (off by default). A clock the agent could not read shows *Failed*, with the agent's error code in the `error_code` attribute (the other clock still shows its offset); with the check off, *Not activated* |
@@ -501,6 +511,13 @@ installed* (the last game finished in its queue), *PlayShelf SD card free space*
 or one failed), and the button *Pause PlayShelf downloads*, which pauses the
 queue while PlayShelf is open (pressed while it is closed, it does nothing; resume
 from the console).
+
+*PlayShelf events* says what PlayShelf does as it does it: *Download finished*,
+*Download failed* and *Queue empty*, with the game's title (`title`), the reason of a
+failure (`reason`) and the downloads left (`pending`) as attributes. One that was
+said while Home Assistant was off is not told again afterwards. It needs a PlayShelf
+that publishes them; with an older one, the entity stays without a value. The
+blueprint *PlayShelf: a download finished* uses them.
 
 0.5 replaces *Unlocked*, *Turn parental controls back on* and *Temporarily
 unlocked* with the lock: updating removes them, so check the automations that
@@ -918,6 +935,7 @@ the console's entities and the phone (the Home Assistant app).
 | **Weekly summary** | Once a week, the last seven days' play time and the games played the most. | [![Import the weekly summary blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fweekly_summary.yaml) |
 | **Lantern bridge: a source stopped answering** | When a source of a Lantern bridge has not answered for a while (5 minutes, or what you set), a notification on the phone with a button that asks the bridge to read its sources again. | [![Import the bridge source down blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_source_down.yaml) |
 | **Lantern bridge: read again when a machine is back** | When the machine that holds your games turns on or is back on the network, the bridge reads its sources again after a minute (or what you set). | [![Import the bridge rescan when back blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_rescan_when_back.yaml) |
+| **PlayShelf: a download finished, failed, or the queue is empty** | A notification on the phone when PlayShelf finishes a download (with the game's title), when one fails (with the reason), or when its queue is empty; you choose which. | [![Import the PlayShelf downloads blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fshelf_download_done.yaml) |
 
 The ones that give extra time need *Orders may change the play timer* on the
 console. Their notifications are in English: change the text in the
@@ -1050,6 +1068,15 @@ disables one you enabled yourself.
 PlayGuard was updated on the console, but its agent was not: the offer to
 update it at start-up was put off. Update it in PlayGuard › *Console ›
 Optional modules › Link agent*. The repair goes once both versions match.
+</details>
+
+<details>
+<summary>Repair: "PlayGuard has been closed on … for N h"</summary>
+
+The console is on but PlayGuard has not been open for the delay set in the
+options (*Alert when PlayGuard stays closed*, 24 hours by default): only its
+agent works meanwhile. Open PlayGuard on the console. The repair goes once it
+is open, or when the delay is raised or set to 0.
 </details>
 
 <details>

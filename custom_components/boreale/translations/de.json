@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "Das eigene Home-Assistant-Gerät der Konsole ersetzen",
           "keep_values_asleep": "Letzte Werte im Standby-Modus der Konsole behalten",
-          "notify_refused": "Einen später abgelehnten Befehl melden"
+          "notify_refused": "Einen später abgelehnten Befehl melden",
+          "app_closed_hours": "Warnen, wenn PlayGuard geschlossen bleibt (Stunden)"
         },
         "data_description": {
           "take_over_discovery": "Schaltet die MQTT-Discovery der Konsole aus, damit ihre Entitäten nicht doppelt vorhanden sind. Aus: Die Konsole veröffentlicht wieder ihr eigenes Gerät.",
           "keep_values_asleep": "Solange die Konsole nicht mit dem Broker verbunden ist (Standby-Modus, ausgeschaltet, außer Reichweite), zeigen ihre Entitäten weiter ihre letzten Angaben, und eine Änderung an einem Steuerelement wartet auf dem Broker auf sie. Aus: Alle Entitäten außer Online sind dann nicht verfügbar.",
-          "notify_refused": "Ein Befehl, der im Standby-Modus der Konsole gesendet wird oder auf die Bestätigung von PlayGuard wartet, erhält seine Antwort erst nach dem Ende seiner Aktion: Eine Ablehnung erzeugt dann eine Benachrichtigung, die der nächste ausgeführte Befehl entfernt. Eine Ablehnung, während die Aktion auf die Antwort wartet (bis zu 10 Sekunden), lässt die Aktion mit Angabe des Grunds fehlschlagen, unabhängig von dieser Option."
+          "notify_refused": "Ein Befehl, der im Standby-Modus der Konsole gesendet wird oder auf die Bestätigung von PlayGuard wartet, erhält seine Antwort erst nach dem Ende seiner Aktion: Eine Ablehnung erzeugt dann eine Benachrichtigung, die der nächste ausgeführte Befehl entfernt. Eine Ablehnung, während die Aktion auf die Antwort wartet (bis zu 10 Sekunden), lässt die Aktion mit Angabe des Grunds fehlschlagen, unabhängig von dieser Option.",
+          "app_closed_hours": "Erstellt eine Reparatur, wenn PlayGuard auf einer eingeschalteten Konsole so lange geschlossen war, laut Agent. 0: nie."
         }
       }
     }
@@ -209,11 +211,28 @@
       },
       "bridge_journal": {
         "name": "Journal"
+      },
+      "shelf_events": {
+        "name": "PlayShelf-Ereignisse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Download abgeschlossen",
+              "download_failed": "Download fehlgeschlagen",
+              "queue_empty": "Warteschlange leer"
+            }
+          }
+        }
       }
     },
     "lock": {
       "parental_controls": {
         "name": "Altersbeschränkungen"
+      }
+    },
+    "media_player": {
+      "console": {
+        "name": "Konsole"
       }
     },
     "number": {
@@ -523,6 +542,12 @@
           "not_applicable": "Nicht zutreffend",
           "not_activated": "Nicht aktiviert"
         }
+      },
+      "app_last_launch": {
+        "name": "PlayGuard zuletzt geöffnet"
+      },
+      "app_last_close": {
+        "name": "PlayGuard zuletzt geschlossen"
       }
     },
     "switch": {
@@ -657,6 +682,9 @@
     },
     "reason_busy": {
       "message": "PlayGuard konnte es gerade nicht tun, versuchen Sie es erneut"
+    },
+    "reason_expired": {
+      "message": "der Befehl hat zu lange gewartet und wurde verworfen, bitte erneut senden"
     },
     "reason_other": {
       "message": "{reason}"
@@ -802,6 +830,10 @@
     "bridge_newer_schema": {
       "title": "{name} spricht ein neueres Protokoll",
       "description": "{name} veröffentlicht Schema {schema}; diese Integration kennt Schema {known}. Aktualisieren Sie die Boréale-Integration: Bis dahin werden ihre Werte nicht angezeigt."
+    },
+    "app_closed": {
+      "title": "PlayGuard ist auf {name} seit {hours} Std. geschlossen",
+      "description": "PlayGuard ist auf {name} seit {hours} Stunden nicht geöffnet, obwohl die Konsole an ist: nur sein Agent arbeitet in der Zwischenzeit. Öffnen Sie PlayGuard auf der Konsole, damit es wieder vollständig arbeitet. Die Meldung verschwindet, sobald es geöffnet ist; die Frist stellen Sie in den Optionen dieser Integration ein."
     }
   },
   "selector": {

@@ -5,7 +5,7 @@ name: pr-title
 # (feat(config-flow): …, fix(statistics): …), so the changelog groups each
 # part of the integration.
 on:
-  pull_request_target:
+  pull_request:
     types: [ opened, edited, synchronize, reopened ]
 
 permissions:

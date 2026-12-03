@@ -55,7 +55,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   **Temps de jeu cette semaine**, **Fin de partie prévue**, **Activité**,
   **Homebrews**, **Forwarders** et **Notifications des homebrews**, le
   calendrier **Parties**, l'**Icône de l'app
-  en cours** et une entité de mise à jour **PlayGuard** (la version de la
+  en cours**, le lecteur multimédia **Console** et une entité de mise à jour **PlayGuard** (la version de la
   console face à la dernière release de PlayGuard).
 - **Les noms des jeux** sur *Jeu en cours*, et le temps de chaque jeu
   aujourd'hui et cette semaine en attributs ; tous les jeux sur *Jeux
@@ -74,6 +74,13 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   leurs dernières valeurs (*En ligne* dit qu'elle est partie), et un
   changement fait sur un contrôle ou par une action attend sur le broker et
   est exécuté quand la console sort de veille.
+  Un ordre qui ajoute ou appuie (temps en plus, plus de jeu aujourd'hui,
+  verrouiller, synchroniser, exporter un rapport) dit quand il a été envoyé :
+  s'il a attendu plus longtemps que le délai de l'agent (30 minutes par
+  défaut, `order_ttl_min` de son `sync.conf`), l'agent l'abandonne et
+  l'intégration le dit (*l'ordre a attendu trop longtemps et a été
+  abandonné*). Les réglages (limites, coucher, interrupteurs, profil) et le
+  déverrouillage restent retenus tant qu'ils valent.
 - **Des actions** : `set_limits`, `update_daily_restrictions`, `add_bonus_time`, `apply_profile`,
   `stop_today`, `lock_now`, `sync_now`, `request_report`, `get_play_time`.
 - Une **entité d'événement** pour chaque ordre traité (exécuté, refusé avec la
@@ -95,7 +102,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   la console.
 - Des **réparations** quand vous devez agir (un réglage de la console qui
   refuse les ordres compris), des **diagnostics** avec le dernier état de la
-  console et son dernier rapport de diagnostic, sans les noms (sur l'entrée et
+  console et son dernier rapport de diagnostic, l'état de PlayShelf quand il est annoncé, sans les noms (sur l'entrée et
   sur l'appareil), et les événements de la console dans le **journal**.
 - Des **blueprints**, des automatisations toutes prêtes : temps écoulé ou
   bientôt écoulé avec du temps en plus depuis la notification, du temps en plus
@@ -304,6 +311,7 @@ que celui que lit cette intégration.
 |---|---|---|
 | **Remplacer l'appareil Home Assistant d'origine de la console** | activée | Désactive la découverte MQTT de la console, pour que ses entités n'apparaissent pas deux fois. Désactivée : la console publie de nouveau son propre appareil (à côté de celui-ci). L'entrée se recharge quand elle change. |
 | **Garder les dernières valeurs pendant la veille** | activée | Tant que la console est hors ligne (en veille, éteinte, hors de portée), ses entités gardent ce qu'elle a dit en dernier, contrôles compris : un changement fait sur l'un d'eux attend sur le broker et est exécuté quand la console sort de veille. Désactivée : toutes les entités sauf *En ligne* sont alors indisponibles. |
+| **Alerter quand PlayGuard reste fermé (heures)** | 24 | Ouvre une réparation quand PlayGuard est fermé depuis ce temps sur une console allumée, selon l'agent. 0 : jamais. |
 | **Notifier un ordre refusé plus tard** | activée | Un ordre dont la réponse arrive après la fin de son action (envoyé pendant la veille de la console, ou en attente de la confirmation de PlayGuard) et que la console refuse crée une notification, avec la raison ; le prochain ordre appliqué la retire. Un refus qui arrive pendant que l'action attend encore fait échouer l'action, quelle que soit cette option. |
 
 *⋮ › Reconfigurer* change le **Préfixe des topics**, quand `topic_prefix` dans
@@ -423,6 +431,8 @@ l'enregistreur ou avec *Jeu en cours* désactivé. Propre à cette intégration.
 
 **Calendrier** : *Limites et coucher*, ce que la console autorise, jour par jour : un événement sur la journée avec la limite de chaque jour (aucun un jour sans limite) et l'heure du coucher qui commence chaque soir, jusqu'au matin. Lu dans l'état de la console (les limites de la semaine et les heures du coucher), il regarde donc aussi loin qu'on le lui demande ; le coucher en cours, sinon le prochain, met le calendrier à *activé*. Propre à cette intégration.
 
+**Lecteur multimédia** : *Console*, en lecture seule : *en lecture* tant qu'un jeu tourne (son nom en titre, son icône en image, son identifiant en contenu), *inactif* quand une autre app est au premier plan ou aucune, *éteint* quand la console n'est plus sur le broker. Pour la carte média, la vue d'ensemble et l'exposition vocale ou HomeKit. Rien ne se commande : la console ne s'arrête pas depuis Home Assistant. *Jeu en cours*, *App en cours* et l'image de l'icône restent.
+
 **Image** : *Icône de l'app en cours*, l'icône de l'app au premier plan, de
 tout type (un homebrew aussi), depuis un PlayGuard qui publie les icônes des
 jeux (*Accès à distance › Publier les icônes des jeux* : celles de tous les
@@ -463,6 +473,7 @@ quand PlayGuard est fermé) :
 | Température, Connexion, Adresse IP, Signal Wi-Fi | Le capteur interne, Wi-Fi ou ethernet, l'adresse de la console, 0 à 3 barres. | diagnostic, désactivés par défaut |
 | Dernier démarrage | Quand la console a démarré (pas quand elle est sortie de veille). | diagnostic, désactivé par défaut |
 | Mémoire utilisée par l'agent | Ce que l'agent occupe de son tas fixe (octets, affichés en Kio), d'après le bloc `agent` de son document système ; le budget à surveiller quand on ajoute un module. | diagnostic, désactivé par défaut |
+| Dernier lancement de PlayGuard, Dernière fermeture de PlayGuard | Quand l'agent a vu PlayGuard s'ouvrir et se fermer pour la dernière fois, d'après le bloc `console` du document d'état (affichés aussi quand PlayGuard est fermé ; inconnus tant que l'agent n'a vu aucune session). | diagnostic |
 | Durée de fonctionnement de l'agent | Depuis combien de temps l'agent tourne (secondes, affichées en heures). | diagnostic, désactivé par défaut |
 | Écart de l'horloge réseau, Écart de l'horloge utilisateur | De combien les horloges de la console avancent sur celle d'un serveur de temps, en secondes (négatif : en retard) : l'horloge réseau (celle du minuteur de jeu) et celle réglée par l'utilisateur. Du bloc `clock` du document système. | diagnostic ; celle de l'utilisateur est désactivée par défaut ; seulement avec *Contrôler les horloges* dans l'agent (désactivé par défaut). Une horloge que l'agent n'a pas pu lire affiche *Échec*, avec le code d'erreur de l'agent dans l'attribut `error_code` (l'autre horloge garde son écart) ; la vérification désactivée, *Non activé* |
 | Numéro de série | Le vrai numéro de série de la console (tiré de la sauvegarde d'Atmosphère quand le PRODINFO est masqué). | diagnostic, désactivé par défaut ; seulement avec *Publier le numéro de série* sur la console |
@@ -531,6 +542,14 @@ de sa file), *Espace libre de la carte SD (PlayShelf)*, *PlayShelf télécharge*
 qu'un a échoué), et le bouton *Mettre en pause les téléchargements PlayShelf*, qui
 met la file en pause tant que PlayShelf est ouvert (pressé quand il est fermé,
 il ne fait rien ; reprenez depuis la console).
+
+*Événements PlayShelf* dit ce que PlayShelf fait au moment où il le fait :
+*Téléchargement terminé*, *Téléchargement en échec* et *File vide*, avec le titre du
+jeu (`title`), la raison d'un échec (`reason`) et les téléchargements restants
+(`pending`) en attributs. Un événement dit pendant que Home Assistant était éteint
+n'est pas redit ensuite. Il demande un PlayShelf qui les publie ; avec un plus
+ancien, l'entité reste sans valeur. Le blueprint *PlayShelf : un téléchargement
+terminé* s'en sert.
 
 La 0.5 remplace *Déverrouillé*, *Réactiver le contrôle parental* et
 *Déverrouillé temporairement* par le verrou : la mise à jour les supprime,
@@ -963,6 +982,7 @@ téléphone (l'application Home Assistant).
 | **Weekly summary** | Une fois par semaine, le temps de jeu des sept derniers jours et les jeux les plus joués. | [![Importer le blueprint de résumé de la semaine](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fweekly_summary.yaml) |
 | **Pont Lantern : une source ne répond plus** | Quand une source d'un pont Lantern ne répond pas depuis un moment (5 minutes, ou ce que vous réglez), une notification sur le téléphone avec un bouton qui demande au pont de relire ses sources. | [![Importer le blueprint de source du pont hors service](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_source_down.yaml) |
 | **Pont Lantern : relire quand une machine revient** | Quand la machine qui contient vos jeux s'allume ou revient sur le réseau, le pont relit ses sources au bout d'une minute (ou ce que vous réglez). | [![Importer le blueprint de relecture au retour d'une machine](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fbridge_rescan_when_back.yaml) |
+| **PlayShelf : un téléchargement terminé, en échec, ou la file vide** | Une notification sur le téléphone quand PlayShelf termine un téléchargement (avec le titre du jeu), qu'un échoue (avec la raison) ou que sa file est vide ; vous choisissez lesquels. | [![Importer le blueprint des téléchargements PlayShelf](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJigSawFr%2Fboreale-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboreale%2Fshelf_download_done.yaml) |
 
 Ceux qui donnent du temps en plus demandent *Les ordres peuvent changer le
 temps de jeu* activé sur la console. Leurs notifications sont en anglais :
@@ -1108,6 +1128,15 @@ PlayGuard a été mis à jour sur la console, mais pas son agent : sa mise à jo
 proposée au démarrage, a été remise à plus tard. Mettez-le à jour dans
 PlayGuard › *Console › Modules facultatifs › Agent du lien*. La réparation
 disparaît quand les deux versions sont les mêmes.
+</details>
+
+<details>
+<summary>Réparation : « PlayGuard est fermé sur … depuis N h »</summary>
+
+La console est allumée mais PlayGuard n'est pas ouvert depuis le délai réglé
+dans les options (*Alerter quand PlayGuard reste fermé*, 24 heures par défaut) :
+seul son agent travaille entre-temps. Ouvrez PlayGuard sur la console. La
+réparation disparaît dès qu'il est ouvert, ou si le délai est allongé ou mis à 0.
 </details>
 
 <details>

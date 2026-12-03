@@ -31,6 +31,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_APP_CLOSED_HOURS,
     CONF_AUTO_DISABLED,
     CONF_AUTO_HANDLED,
     CONF_CONSOLE_ID,
@@ -40,6 +41,7 @@ from .const import (
     CONF_TAKE_OVER,
     CONF_TREE,
     CONF_UNPUBLISHED,
+    DEFAULT_APP_CLOSED_HOURS,
     DEFAULT_PREFIX,
     DOMAIN,
     EVENT_PLAYGUARD,
@@ -49,6 +51,8 @@ from .const import (
     MODEL_NAMES,
     MODULE,
     NATIVE_STATES_MAX,
+    ONE_SHOT_ORDERS,
+    ORDER_SCHEMA,
     ORDER_TIMEOUT,
     PLAYSHELF,
     PUBLISH_HARDWARE,
@@ -93,6 +97,11 @@ def _json(payload: str | bytes | bytearray) -> dict[str, Any] | None:
     return doc if isinstance(doc, dict) else None
 
 
+def order_time() -> float:
+    """Now, in POSIX seconds: the stamp of a one-shot order."""
+    return dt_util.utcnow().timestamp()
+
+
 class PlayGuardConsole:
     """The console behind one config entry."""
 
@@ -113,6 +122,8 @@ class PlayGuardConsole:
         self.notices: dict[str, Any] | None = None
         # PlayShelf's state, while it publishes through the agent (tree 2 only).
         self.playshelf: dict[str, Any] | None = None
+        # The version of the integration last told to the console (retained), for the diagnostics.
+        self.published_version: str | None = None
         self.online: bool | None = None
         self.activity: dict[str, Any] | None = None
         self.names: dict[str, Any] = {}
@@ -129,6 +140,7 @@ class PlayGuardConsole:
 
         self._listeners: list[Callable[[], None]] = []
         self._event_listeners: list[Callable[[dict[str, Any]], None]] = []
+        self._shelf_event_listeners: list[Callable[[dict[str, Any]], None]] = []
         # The orders whose action waits for the console's answer: (order, payload, answer).
         self._waiters: list[tuple[str, str, asyncio.Future[dict[str, Any] | None]]] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
@@ -140,6 +152,7 @@ class PlayGuardConsole:
         self._issue_native = f"native_discovery_{self.console_id}"
         self._issue_agent = f"agent_version_{self.console_id}"
         self._issue_functions = f"functions_back_{self.console_id}"
+        self._issue_app_closed = f"app_closed_{self.console_id}"
         self._notification = f"{DOMAIN}_{self.console_id}_refused"
 
     # ---- topics ----
@@ -180,6 +193,7 @@ class PlayGuardConsole:
             topics["capabilities"] = self._on_capabilities
             topics["notices"] = self._on_notices
             topics[f"{PLAYSHELF}/state"] = self._on_playshelf
+            topics[f"{PLAYSHELF}/event"] = self._on_playshelf_event
         subscriptions = [
             mqtt.async_subscribe(
                 self.hass, tree_topic(prefix, self.console_id, tree, sub), self._via(tree, handler), qos=1
@@ -251,6 +265,9 @@ class PlayGuardConsole:
             )
         except HomeAssistantError as err:
             _LOGGER.warning("%s: could not tell the console the integration's version: %r", self.base, err)
+        else:
+            self.published_version = str(integration.version)
+            _LOGGER.debug("%s: the console is told version %s", self.base, integration.version)
 
     async def async_clear_version(self) -> None:
         """The integration is gone: the console no longer warns of its releases."""
@@ -265,7 +282,13 @@ class PlayGuardConsole:
         if self._statistics_timer:
             self._statistics_timer()
             self._statistics_timer = None
-        for issue_id in (self._issue_schema, self._issue_native, self._issue_agent, self._issue_functions):
+        for issue_id in (
+            self._issue_schema,
+            self._issue_native,
+            self._issue_agent,
+            self._issue_functions,
+            self._issue_app_closed,
+        ):
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         for reason in SETTINGS_REFUSING:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_refused(reason))
@@ -281,6 +304,11 @@ class PlayGuardConsole:
         """Called with every event the console publishes."""
         self._event_listeners.append(listener)
         return lambda: self._event_listeners.remove(listener)
+
+    def async_add_shelf_event_listener(self, listener: Callable[[dict[str, Any]], None]) -> CALLBACK_TYPE:
+        """Called with every event PlayShelf publishes (`playshelf/event`)."""
+        self._shelf_event_listeners.append(listener)
+        return lambda: self._shelf_event_listeners.remove(listener)
 
     @callback
     def _changed(self) -> None:
@@ -309,6 +337,7 @@ class PlayGuardConsole:
         self._take_over()
         self._follow_publishes()
         self._follow_functions()
+        self._check_app_closed()
         self._changed()
 
     @callback
@@ -337,7 +366,17 @@ class PlayGuardConsole:
         if not self._readable("capabilities", doc):
             return
         was_absent = self.playguard_absent
+        had_playshelf = self.has_playshelf
         self.capabilities = doc
+        if self.has_playshelf != had_playshelf:
+            if self.has_playshelf:
+                _LOGGER.info("%s: PlayShelf is announced, its entities come back", self.base)
+            else:
+                _LOGGER.info(
+                    "%s: PlayShelf is no longer announced (closed, or no agent): its entities are unavailable",
+                    self.base,
+                )
+        _LOGGER.debug("%s: capabilities, modules %s", self.base, sorted((doc or {}).get("modules") or {}))
         if self.playguard_absent != was_absent:
             _LOGGER.info(
                 "%s: PlayGuard %s: its entities %s",
@@ -352,8 +391,36 @@ class PlayGuardConsole:
         doc = _json(msg.payload)
         if not self._readable(f"{PLAYSHELF}/state", doc):
             return
+        if doc is None:
+            _LOGGER.debug("%s: PlayShelf's state is cleared", self.base)
+        else:
+            _LOGGER.debug(
+                "%s: PlayShelf's state, version %s, %s downloads pending",
+                self.base,
+                doc.get("version"),
+                (doc.get("downloads") or {}).get("pending") if isinstance(doc.get("downloads"), dict) else None,
+            )
+            _LOGGER.debug("%s: PlayShelf's state keys: %s", self.base, sorted(doc))
         self.playshelf = doc
         self._changed()
+
+    @callback
+    def _on_playshelf_event(self, msg: ReceiveMessage) -> None:
+        """Something PlayShelf did (a download finished or failed, the queue
+        emptied). Not retained: one kept by the broker is an old one (a restart
+        of Home Assistant must not tell it again), so it is not told."""
+        if msg.retain:
+            _LOGGER.debug("%s/%s/event: a retained event, not told", self.base, PLAYSHELF)
+            return
+        doc = _json(msg.payload)
+        if doc is None:
+            return
+        self._seen(msg)
+        if not self._readable(f"{PLAYSHELF}/event", doc):
+            return
+        _LOGGER.debug("%s/%s/event: %s", self.base, PLAYSHELF, doc.get("event_type"))
+        for listener in list(self._shelf_event_listeners):
+            listener(doc)
 
     @property
     def playguard_absent(self) -> bool:
@@ -374,8 +441,14 @@ class PlayGuardConsole:
         """An order for PlayShelf's module (`pause_downloads/set`), not retained: it
         is for the session open now. Boréale's tree only."""
         if self.tree < 2:
+            _LOGGER.debug("%s: PlayShelf order %s not sent: the console's topic tree has no module", self.base, sub)
             return
-        await mqtt.async_publish(self.hass, f"{self.base}/{PLAYSHELF}/{sub}", payload, qos=1, retain=False)
+        _LOGGER.debug("%s: PlayShelf order %s sent", self.base, sub)
+        try:
+            await mqtt.async_publish(self.hass, f"{self.base}/{PLAYSHELF}/{sub}", payload, qos=1, retain=False)
+        except HomeAssistantError as err:
+            _LOGGER.error("%s: PlayShelf order %s could not be sent: %r", self.base, sub, err)
+            raise
 
     @callback
     def _on_notices(self, msg: ReceiveMessage) -> None:
@@ -424,6 +497,7 @@ class PlayGuardConsole:
                     self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version again"
                 )
         self.online = online
+        self._check_app_closed()
         self._changed()
 
     @property
@@ -756,6 +830,14 @@ class PlayGuardConsole:
         schema = (doc or {}).get("schema", 1)
         newer = isinstance(schema, int) and not isinstance(schema, bool) and schema > SCHEMA
         if newer:
+            if topic not in self._newer:
+                _LOGGER.warning(
+                    "%s/%s: schema %s is newer than this integration reads (%s): not read",
+                    self.base,
+                    topic,
+                    schema,
+                    SCHEMA,
+                )
             self._newer[topic] = schema
             _LOGGER.debug("%s/%s: schema %s, newer than %s: not read", self.base, topic, schema, SCHEMA)
         else:
@@ -804,6 +886,39 @@ class PlayGuardConsole:
             )
         else:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_agent)
+
+    @callback
+    def _check_app_closed(self) -> None:
+        """PlayGuard closed for hours on a console that is on: the rules only run
+        while it is open, so a repair issue says so (the agent notes the sessions;
+        no figures, no issue). Off the broker the state is old: left as it is."""
+        if self.online is False:
+            return
+        console = (self.state or {}).get("console") or {}
+        launched, closed = console.get("app_launched"), console.get("app_closed")
+        hours = self.entry.options.get(CONF_APP_CLOSED_HOURS, DEFAULT_APP_CLOSED_HOURS)
+        if (
+            not isinstance(closed, int)
+            or isinstance(closed, bool)
+            or closed <= 0
+            or (isinstance(launched, int) and not isinstance(launched, bool) and launched >= closed)
+            or not hours
+        ):
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_app_closed)
+            return
+        away = int((dt_util.utcnow().timestamp() - closed) // 3600)
+        if away < int(hours):
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_app_closed)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._issue_app_closed,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="app_closed",
+            translation_placeholders={"name": self.name, "hours": str(away)},
+        )
 
     @callback
     def _take_over(self) -> None:
@@ -859,9 +974,21 @@ class PlayGuardConsole:
                 self._refusal_issue(reason)
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key=reason)
 
+    @staticmethod
+    def wire_payload(key: str, payload: str, now: float) -> str:
+        """What goes on the broker for an order: a one-shot order says when it
+        was sent (so the agent can drop it once it is too old), the others
+        stay plain text."""
+        if key in ONE_SHOT_ORDERS or (key == "parental_controls" and payload == "LOCK"):
+            return json.dumps({"schema": ORDER_SCHEMA, "ts": int(now), "value": payload}, separators=(",", ":"))
+        return payload
+
     async def async_send(self, key: str, payload: str) -> None:
         """Publishes an order, retained: it waits on the broker if the console sleeps."""
-        await mqtt.async_publish(self.hass, self.topic(f"{key}/set"), payload, qos=1, retain=True)
+        wire = self.wire_payload(key, payload, order_time())
+        _LOGGER.debug("%s: order %s sent, retained%s", self.base, key, ", stamped" if wire != payload else "")
+        _LOGGER.debug("%s: order %s payload %s", self.base, key, wire)
+        await mqtt.async_publish(self.hass, self.topic(f"{key}/set"), wire, qos=1, retain=True)
 
     async def async_order(self, key: str, write: str, payload: str) -> None:
         """Checks, then sends an order. While the console is on the broker, waits
@@ -884,11 +1011,17 @@ class PlayGuardConsole:
         finally:
             self._waiters.remove(waiter)
         if doc is not None and doc.get("event_type") == REFUSED:
+            _LOGGER.warning("%s: order %s refused by the console", self.base, key)
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="refused",
                 translation_placeholders={"name": self.name, "reason": await self._async_reason(doc)},
             )
+
+    @property
+    def orders_waiting(self) -> int:
+        """The actions waiting for the console's answer now."""
+        return len(self._waiters)
 
     @callback
     def _release_waiters(self) -> None:

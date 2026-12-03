@@ -11,6 +11,7 @@ import json
 from typing import Any
 from unittest.mock import patch
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -34,7 +35,7 @@ from custom_components.boreale.const import (
 )
 from custom_components.boreale.entities import ENTITIES
 
-from ..conftest import CONSOLE_ID, fixture
+from ..conftest import CONSOLE_ID, fixture, stamped
 from .conftest import Agent, Broker, fake_agent
 
 TREE = f"boreale/{CONSOLE_ID}"
@@ -219,6 +220,50 @@ async def test_playguard_closed_survives_a_broker_restart(hass, broker, mqtt_up,
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "back", 15)
 
 
+async def test_playguard_closed_for_a_day_then_opened(hass, mqtt_up, agent, state) -> None:
+    """The agent notes PlayGuard's sessions (boreale-link#64) and keeps publishing while the app
+    is closed: a day later a repair says so, the sensors show when, and opening it clears both."""
+    now = int(dt_util.utcnow().timestamp())
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    closed_state = {
+        **state,
+        "console": {**state["console"], "app_launched": now - 40 * 3600, "app_closed": now - 30 * 3600},
+    }
+    agent.publish("capabilities", capabilities("playshelf"))
+    agent.publish("playguard/state", closed_state)
+    await until(hass, lambda: f"app_closed_{CONSOLE_ID}" in issues(hass), "the repair")
+    assert value(hass, "sensor", "app_last_close") == dt_util.utc_from_timestamp(now - 30 * 3600).isoformat()
+    opened = {**state, "console": {**state["console"], "app_launched": now, "app_closed": now - 30 * 3600}}
+    agent.publish("capabilities", capabilities("playguard", "playshelf"))
+    agent.publish("playguard/state", opened)
+    await until(hass, lambda: f"app_closed_{CONSOLE_ID}" not in issues(hass), "the repair gone")
+    assert value(hass, "sensor", "app_last_launch") == dt_util.utc_from_timestamp(now).isoformat()
+
+
+async def test_the_player_follows_the_game_and_the_agent(hass, mqtt_up, agent, state) -> None:
+    """The console's media player: the game with its icon, idle between games, off with the agent."""
+    played = "0100000000010000"
+    agent_publishes_everything(agent, state)
+    icon = f"{TREE}/icon/{played.lower()}"
+    agent.client.publish(icon, b"\xff\xd8 an icon", qos=1, retain=True).wait_for_publish(5)
+    await set_up(hass, console_entry())
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await until(hass, lambda: value(hass, "media_player", "console") == "playing", "the game is shown")
+    entity_id = er.async_get(hass).async_get_entity_id("media_player", DOMAIN, uid("media_player", "console"))
+    assert hass.states.get(entity_id).attributes["media_content_id"] == played
+    await until(hass, lambda: "entity_picture" in hass.states.get(entity_id).attributes, "its icon")
+    state["activity_today"]["now_playing"] = None
+    agent.publish("playguard/state", state)
+    await until(hass, lambda: value(hass, "media_player", "console") == "idle", "the game is closed")
+    agent.crash()
+    await until(hass, lambda: console.online is False, "the will")
+    assert value(hass, "media_player", "console") == "off"
+    agent_publishes_everything(agent, state)
+    await until(hass, lambda: value(hass, "media_player", "console") == "idle", "back online")
+
+
 # ---- 3. the broker itself restarts ----
 
 
@@ -314,6 +359,48 @@ async def test_an_order_reaches_the_agent_and_a_refusal_comes_back(hass, mqtt_up
             await call
 
 
+async def test_a_one_shot_order_says_when_it_was_sent_and_an_expired_one_comes_back(
+    hass, mqtt_up, agent, state
+) -> None:
+    """The envelope reaches a real broker as JSON, the agent's refusal `expired`
+    (an order too old for its delay) comes back as a notification, translated;
+    a setting stays plain text."""
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    registry = er.async_get(hass)
+    stop = registry.async_get_entity_id("button", DOMAIN, f"{CONSOLE_ID}_stop_today")
+    limit = registry.async_get_entity_id("number", DOMAIN, f"{CONSOLE_ID}_limit_mon")
+    await hass.services.async_call("button", "press", {"entity_id": stop}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": limit, "value": 90}, blocking=True)
+    await until(hass, lambda: any("limit_mon/set" in t for t, _ in agent.orders), "the orders", settle=False)
+    sent = dict(agent.orders)
+    topic = next(t for t in sent if t.endswith("stop_today/set"))
+    envelope = json.loads(sent[topic])
+    assert envelope == json.loads(stamped("PRESS"))
+    assert next(p for t, p in sent.items() if t.endswith("limit_mon/set")) == "90"
+    agent.publish(
+        "playguard/event",
+        {
+            "schema": 1,
+            "source": "agent",
+            "ts": 1,
+            "event_type": "command_rejected",
+            "entity": "stop_today",
+            "payload": "PRESS",
+            "reason": "expired",
+            "rc": None,
+        },  # fmt: skip
+        retain=False,
+    )
+    notifications = persistent_notification._async_get_or_create_notifications
+    await until(
+        hass,
+        lambda: any("waited too long" in n["message"] for n in notifications(hass).values()),
+        "the expired order told",
+    )
+
+
 async def test_an_order_waits_for_an_agent_that_is_gone(hass, mqtt_up, agent, state) -> None:
     """The order is retained: the agent reads it when it reconnects, possibly much later."""
     agent_publishes_everything(agent, state)
@@ -342,6 +429,32 @@ async def test_the_pause_order_of_playshelf_is_not_retained(hass, mqtt_up, agent
     agent.connect()
     await asyncio.sleep(0.5)
     assert not any(t.endswith("pause_downloads/set") for t, _ in agent.orders)
+
+
+async def test_playshelf_events_come_through_and_are_not_told_twice(hass, mqtt_up, agent, state) -> None:
+    """The agent relays PlayShelf's event (not retained) and the entity says it; one a
+    broker kept (a publisher that retained it by mistake) is not told again after a restart."""
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    assert value(hass, "event", "shelf_events") == "unknown"
+    agent.publish(
+        f"{SHELF}/event", {"schema": 1, "event_type": "download_finished", "title": "Pixel Cats"}, retain=False
+    )
+    await until(hass, lambda: value(hass, "event", "shelf_events") not in ("unknown", None), "the event")
+    entity_id = er.async_get(hass).async_get_entity_id("event", DOMAIN, f"{CONSOLE_ID}_shelf_events")
+    attributes = hass.states.get(entity_id).attributes
+    assert (attributes["event_type"], attributes["title"]) == ("download_finished", "Pixel Cats")
+
+    # One kept by the broker (a publisher that retained it) comes live without the flag, so it is
+    # told; handed over at the next subscription it is old news, and is not told again.
+    agent.publish(f"{SHELF}/event", {"schema": 1, "event_type": "queue_empty"}, retain=True)
+    await until(hass, lambda: hass.states.get(entity_id).attributes["event_type"] == "queue_empty", "queue empty")
+    told = hass.states.get(entity_id).state  # the event's time
+    assert await hass.config_entries.async_reload(hass.config_entries.async_entries(DOMAIN)[0].entry_id)
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "back")
+    await asyncio.sleep(0.5)
+    assert hass.states.get(entity_id).state == told  # the entity's own last state, not a new event
 
 
 # ---- 5. data that is not what it should be ----

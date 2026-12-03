@@ -388,6 +388,28 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     _system("ssid", ("network", "ssid"), PUBLISH_NETWORK, category="diagnostic", enabled=False),
     _system("last_boot", ("boot_ts",), PUBLISH_CONSOLE, device_class="timestamp", category="diagnostic", enabled=False),
+    # When PlayGuard last opened and closed, as the agent noted it (the state's `console` block;
+    # null while the agent does not say).
+    EntityDef(
+        key="app_last_launch",
+        platform=Platform.SENSOR,
+        path=("console", "app_launched"),
+        playguard=False,  # it is what says PlayGuard is closed: there while it is
+        publish=PUBLISH_CONSOLE,
+        device_class="timestamp",
+        category="diagnostic",
+        extra=True,
+    ),
+    EntityDef(
+        key="app_last_close",
+        platform=Platform.SENSOR,
+        path=("console", "app_closed"),
+        playguard=False,
+        publish=PUBLISH_CONSOLE,
+        device_class="timestamp",
+        category="diagnostic",
+        extra=True,
+    ),
     # How the agent is doing (the system document's `agent` block, only an agent has one).
     _system(
         "agent_memory",
@@ -561,6 +583,8 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     # The icon of the app in front (PlayGuard's icon/<APP_ID>; Boréale's own in its applet).
     EntityDef(key="now_playing_icon", platform=Platform.IMAGE, publish=PUBLISH_ICONS, extra=True),
+    # The game being played, as a read-only media player (media_player.py).
+    EntityDef(key="console", platform=Platform.MEDIA_PLAYER, publish=PUBLISH_ACTIVITY, extra=True),
     # PlayGuard's version against its latest release (update.py).
     EntityDef(key="playguard_update", platform=Platform.UPDATE, category="config", extra=True),
     # When the console last said something (any of its documents): it

@@ -47,6 +47,21 @@ def no_answer_wait():
         yield
 
 
+ORDER_TS = 1764797000
+
+
+def stamped(value: str, ts: int = ORDER_TS) -> str:
+    """A one-shot order as it goes on the broker: its value and when it was sent."""
+    return f'{{"schema":1,"ts":{ts},"value":"{value}"}}'
+
+
+@pytest.fixture(autouse=True)
+def order_clock():
+    """The stamp of a one-shot order is the same in every test."""
+    with patch("custom_components.boreale.coordinator.order_time", return_value=ORDER_TS + 0.4):
+        yield
+
+
 @pytest.fixture(autouse=True)
 def latest_release():
     """PlayGuard's latest release, as GitHub's API gives it (no network in the tests)."""

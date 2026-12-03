@@ -6,11 +6,13 @@ from __future__ import annotations
 import json
 
 from homeassistant.components.button import SERVICE_PRESS
+from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message
+from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
 from custom_components.boreale.const import (
     CONF_CONSOLE_ID,
@@ -29,6 +31,7 @@ KEYS = {
     Platform.SENSOR: ("shelf_pending", "shelf_progress", "shelf_last_installed", "shelf_free"),
     Platform.BINARY_SENSOR: ("shelf_downloading", "shelf_failed"),
     Platform.BUTTON: ("shelf_pause",),
+    Platform.EVENT: ("shelf_events",),
 }
 STATE = {
     "schema": 1,
@@ -141,6 +144,99 @@ async def test_pause_button(hass: HomeAssistant, mqtt_mock, tree_entry, state: d
     ]
 
 
+async def _announced(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> str:
+    """PlayShelf announced, its state read: the id of its events entity."""
+    await _start(hass, entry, state)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    await hass.async_block_till_done()
+    entity_id = _id(hass, Platform.EVENT, "shelf_events")
+    assert entity_id
+    return entity_id
+
+
+def _event(hass: HomeAssistant, entity_id: str) -> tuple[str, dict]:
+    state = hass.states.get(entity_id)
+    return state.attributes["event_type"], dict(state.attributes)
+
+
+async def test_events(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """A download finished or failed, the queue emptied: one event each, with the game's title."""
+    entity_id = await _announced(hass, tree_entry, state)
+    assert hass.states.get(entity_id).state == STATE_UNKNOWN  # nothing happened yet
+
+    async_fire_mqtt_message(
+        hass,
+        f"{SHELF}/event",
+        json.dumps({"schema": 1, "ts": 10, "event_type": "download_finished", "title": "Pixel Cats", "pending": 2}),
+    )
+    await hass.async_block_till_done()
+    kind, attributes = _event(hass, entity_id)
+    assert kind == "download_finished"
+    assert (attributes["title"], attributes["pending"], attributes["reason"], attributes["ts"]) == (
+        "Pixel Cats",
+        2,
+        None,
+        10,
+    )
+
+    async_fire_mqtt_message(
+        hass,
+        f"{SHELF}/event",
+        json.dumps({"event_type": "download_failed", "title": "Pixel Cats", "reason": "no space left", "pending": 1}),
+    )
+    await hass.async_block_till_done()
+    kind, attributes = _event(hass, entity_id)
+    assert (kind, attributes["reason"]) == ("download_failed", "no space left")
+
+    async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": "queue_empty", "pending": 0}))
+    await hass.async_block_till_done()
+    kind, attributes = _event(hass, entity_id)
+    assert (kind, attributes["title"], attributes["pending"]) == ("queue_empty", None, 0)
+
+
+async def test_events_not_read(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+    """What it cannot read is skipped, and does not touch the last event."""
+    entity_id = await _announced(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": "queue_empty"}))
+    await hass.async_block_till_done()
+    last = hass.states.get(entity_id).state
+    assert last != STATE_UNKNOWN
+
+    for payload in (
+        "garbage",
+        json.dumps(["download_finished"]),
+        json.dumps({"event_type": "something_new", "title": "x"}),  # a type it does not know (a newer PlayShelf)
+        json.dumps({"event_type": "download_finished", "schema": 99, "title": "x"}),  # a newer schema
+        json.dumps({"title": "x"}),
+    ):
+        async_fire_mqtt_message(hass, f"{SHELF}/event", payload)
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id).state == last, payload
+
+    # One the broker kept is an old one: not told again after a restart.
+    async_fire_mqtt_message(hass, f"{SHELF}/event", json.dumps({"event_type": "download_failed"}), retain=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == last
+
+    # A title that is not text, a count that is not a number: dropped, not an error.
+    async_fire_mqtt_message(
+        hass, f"{SHELF}/event", json.dumps({"event_type": "download_finished", "title": 5, "pending": True})
+    )
+    await hass.async_block_till_done()
+    kind, attributes = _event(hass, entity_id)
+    assert (kind, attributes["title"], attributes["pending"]) == ("download_finished", None, None)
+
+
+async def test_events_unavailable_when_playshelf_leaves(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
+) -> None:
+    entity_id = await _announced(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"))
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+
 async def test_leaves_and_comes_back(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
@@ -211,3 +307,19 @@ async def test_an_old_tree_has_no_module(hass: HomeAssistant, mqtt_mock, setup) 
     mqtt_mock.async_publish.reset_mock()
     await console.async_playshelf_order("pause_downloads/set", "PRESS")
     assert mqtt_mock.async_publish.call_count == 0
+
+
+async def test_diagnostics_carry_playshelf_without_the_game_name(
+    hass: HomeAssistant, hass_client, mqtt_mock, tree_entry, state: dict
+) -> None:
+    await _start(hass, tree_entry, state)
+    async_fire_mqtt_message(hass, f"{SHELF}/state", json.dumps(STATE), retain=True)
+    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
+    await hass.async_block_till_done()
+    diag = await get_diagnostics_for_config_entry(hass, hass_client, tree_entry)
+    assert diag["playshelf"]["announced"] is True
+    assert diag["playshelf"]["state"]["downloads"]["pending"] == 3
+    assert diag["playshelf"]["state"]["last_installed"] == REDACTED
+    assert "Pixel Cats" not in json.dumps(diag)
+    assert diag["orders_waiting"] == 0
+    assert diag["integration"]["published_version"]

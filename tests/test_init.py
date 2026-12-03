@@ -22,14 +22,15 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 import probatio
 import pytest
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
-from custom_components.boreale.const import CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
+from custom_components.boreale.const import CONF_APP_CLOSED_HOURS, CONF_KEEP_VALUES, CONF_TAKE_OVER, DOMAIN
 from custom_components.boreale.entities import ENTITIES
 
-from .conftest import BASE, CONSOLE_ID, fixture, publish
+from .conftest import BASE, CONSOLE_ID, fixture, publish, stamped
 
 
 def _published(mqtt_mock) -> list[tuple]:
@@ -136,7 +137,7 @@ async def test_last_values_while_offline(
         "number", "set_value", {"entity_id": _id("number", "limit_mon", hass), "value": 90}, blocking=True
     )
     published = _published(mqtt_mock)
-    assert published[0] == (f"{BASE}/add_bonus_time/set", "15", 1, True)
+    assert published[0] == (f"{BASE}/add_bonus_time/set", stamped("15"), 1, True)
     assert len(published) == 2 and published[1][1:] == ("90", 1, True)  # retained: it waits for the console
 
     publish(hass, "availability", "online")
@@ -236,7 +237,7 @@ async def test_orders(hass: HomeAssistant, setup, mqtt_mock) -> None:
         (f"{BASE}/bedtime_alarm/set", "21:00", 1, True),
         (f"{BASE}/console_lock/set", "OFF", 1, True),
         (f"{BASE}/restriction_level/set", "teen", 1, True),
-        (f"{BASE}/add_bonus_time_30/set", "PRESS", 1, True),
+        (f"{BASE}/add_bonus_time_30/set", stamped("PRESS"), 1, True),
     ]
 
 
@@ -275,7 +276,7 @@ async def test_orders_the_console_would_refuse(hass: HomeAssistant, setup, mqtt_
         "switch", "turn_on", {"entity_id": _id("switch", "vr_restricted", hass)}, blocking=True
     )
     assert _published(mqtt_mock) == [
-        (f"{BASE}/parental_controls/set", "LOCK", 1, True),
+        (f"{BASE}/parental_controls/set", stamped("LOCK"), 1, True),
         (f"{BASE}/vr_restricted/set", "ON", 1, True),
     ]
 
@@ -450,9 +451,9 @@ async def test_services(hass: HomeAssistant, setup, mqtt_mock) -> None:
         (f"{BASE}/limit_uniform/set", "60", 1, True),
         (f"{BASE}/max_screentime_today/set", "45", 1, True),
         (f"{BASE}/limits_week/set", "60,60,60,60,60,120,120", 1, True),
-        (f"{BASE}/add_bonus_time/set", "20", 1, True),
+        (f"{BASE}/add_bonus_time/set", stamped("20"), 1, True),
         (f"{BASE}/profile/set", "Holidays", 1, True),
-        (f"{BASE}/export_report/set", "PRESS", 1, True),
+        (f"{BASE}/export_report/set", stamped("PRESS"), 1, True),
     ]
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
@@ -498,6 +499,63 @@ async def test_agent_version(hass: HomeAssistant, setup) -> None:
     system["versions"]["agent"] = None  # no agent: nothing to update
     system["versions"]["agent_build"] = None
     publish(hass, "system", system)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+
+
+async def test_app_last_launch_and_close(hass: HomeAssistant, setup, state) -> None:
+    """The agent notes when PlayGuard last opened and closed: two timestamps (null: unknown)."""
+    launched, closed = _id("sensor", "app_last_launch", hass), _id("sensor", "app_last_close", hass)
+    assert hass.states.get(launched).state == STATE_UNKNOWN
+    state["console"].update(app_launched=1_780_000_000, app_closed=1_780_003_600)
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert hass.states.get(launched).state == "2026-05-28T20:26:40+00:00"
+    assert hass.states.get(closed).state == "2026-05-28T21:26:40+00:00"
+    state["console"].update(app_launched=None, app_closed=0)
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert hass.states.get(launched).state == hass.states.get(closed).state == STATE_UNKNOWN
+
+
+async def test_app_closed_for_hours(hass: HomeAssistant, setup, state) -> None:
+    """PlayGuard closed for a day on a console that is on: a repair issue, gone once it is open."""
+    issue_id = f"app_closed_{CONSOLE_ID}"
+    now = int(dt_util.utcnow().timestamp())
+    state["console"].update(app_launched=now - 30 * 3600, app_closed=now - 26 * 3600)
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue and issue.translation_placeholders == {"name": "Salon", "hours": "26"}
+    assert not issue.is_fixable
+    # Closed less than the delay: nothing. Opened since: nothing. Unknown: nothing.
+    for launched, closed in ((now - 5 * 3600, now - 2 * 3600), (now, now - 26 * 3600), (None, None), (None, 0)):
+        state["console"].update(app_launched=now - 30 * 3600, app_closed=now - 26 * 3600)
+        publish(hass, "state", state)
+        await hass.async_block_till_done()
+        assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+        state["console"].update(app_launched=launched, app_closed=closed)
+        publish(hass, "state", state)
+        await hass.async_block_till_done()
+        assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+
+
+async def test_app_closed_off_the_broker_or_off(hass: HomeAssistant, setup, state) -> None:
+    """A console off the broker keeps its last state: no new alert; the option 0 turns it off."""
+    issue_id = f"app_closed_{CONSOLE_ID}"
+    now = int(dt_util.utcnow().timestamp())
+    publish(hass, "availability", "offline")
+    await hass.async_block_till_done()
+    state["console"].update(app_launched=None, app_closed=now - 60 * 3600)
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    publish(hass, "availability", "online")
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    hass.config_entries.async_update_entry(setup, options={**setup.options, CONF_APP_CLOSED_HOURS: 0})
+    await hass.async_block_till_done()
+    publish(hass, "state", state)
     await hass.async_block_till_done()
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
 
