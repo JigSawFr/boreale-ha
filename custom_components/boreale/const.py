@@ -66,10 +66,6 @@ CONF_UNPUBLISHED: Final = "unpublished"
 # or enabled or disabled by the user (never disabled, nor asked about, again).
 CONF_AUTO_DISABLED: Final = "auto_disabled"
 CONF_AUTO_HANDLED: Final = "auto_handled"
-# Kept in that set (and so in the entry) while the console does not announce
-# PlayGuard in `capabilities` (an agent that runs without it): the entities
-# that need its documents are not created, the console's own ones are.
-NO_PLAYGUARD: Final = "no_playguard"
 
 CONSOLE_ID_RE: Final = re.compile(r"^[0-9a-f]{8}$")
 

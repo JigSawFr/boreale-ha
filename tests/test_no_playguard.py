@@ -1,13 +1,13 @@
 """A console that runs without PlayGuard's module (an agent installed by
 itself, or PlayGuard removed): the entities that need PlayGuard's documents
-are not there, the console's own ones are, and they come back with PlayGuard."""
+stay but are unavailable, the console's own ones work, and everything is
+back with PlayGuard (workbench#620). Nothing leaves the registry nor reloads."""
 
 from __future__ import annotations
 
 import json
 from unittest.mock import patch
 
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -21,10 +21,11 @@ from custom_components.boreale.const import (
     CONF_TREE,
     CONF_UNPUBLISHED,
     DOMAIN,
-    NO_PLAYGUARD,
 )
 
 from .conftest import CONSOLE_ID, fixture
+
+CLOSED_MARKER = "no_playguard"  # what entries below 1.4 kept
 
 TREE = f"boreale/{CONSOLE_ID}"
 # Of PlayGuard's documents, and of the console's own.
@@ -68,53 +69,50 @@ async def _start(hass: HomeAssistant, entry: MockConfigEntry, state: dict) -> No
     await hass.async_block_till_done()
 
 
-async def test_playguard_leaves_and_comes_back(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
+async def test_playguard_closes_and_opens_again(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
     await _start(hass, tree_entry, state)
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard"), retain=True)
     await hass.async_block_till_done()
-    for platform, key in PLAYGUARD + CONSOLE:
-        assert _id(hass, platform, key), key
-    assert CONF_UNPUBLISHED not in tree_entry.data
+    ids = {key: _id(hass, platform, key) for platform, key in PLAYGUARD + CONSOLE}
+    assert all(ids.values()), ids
+    assert hass.states.get(ids["now_playing"]).state != "unavailable"
 
-    # Announced without it: its entities go, the console's stay.
-    async_fire_mqtt_message(
-        hass, f"{TREE}/capabilities", _capabilities("playshelf")
-    )  # live: a retained one counts once
-    await hass.async_block_till_done()
-    for platform, key in PLAYGUARD:
-        assert _id(hass, platform, key) is None, key
-    for platform, key in CONSOLE:
-        assert _id(hass, platform, key), key
-    assert NO_PLAYGUARD in tree_entry.data[CONF_UNPUBLISHED]
-
-    # The same again: nothing more (an entity added by hand meanwhile goes too).
-    er.async_get(hass).async_get_or_create("lock", DOMAIN, f"{CONSOLE_ID}_parental_controls", config_entry=tree_entry)
+    # Announced without it: its entities stay, unavailable; the console's work.
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
-        async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playshelf"))
+        async_fire_mqtt_message(
+            hass, f"{TREE}/capabilities", _capabilities("playshelf")
+        )  # live: a retained one counts once
+        await hass.async_block_till_done()
+        for platform, key in PLAYGUARD:
+            assert _id(hass, platform, key) == ids[key], key
+            assert hass.states.get(ids[key]).state == "unavailable", key
+        for key in ("battery", "last_seen"):  # (the notices have no document here)
+            assert hass.states.get(ids[key]).state != "unavailable", key
+        assert CONF_UNPUBLISHED not in tree_entry.data
+
+        # Back: the same entities have their values again, without a reload.
+        async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"))
         await hass.async_block_till_done()
     reload.assert_not_called()
-    assert _id(hass, Platform.LOCK, "parental_controls") is None
-
-    # Back: the entry reloads and its entities come back.
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"))
-    await hass.async_block_till_done()
-    assert tree_entry.state is ConfigEntryState.LOADED
-    async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playguard", "playshelf"), retain=True)
-    await hass.async_block_till_done()
-    for platform, key in PLAYGUARD:
-        assert _id(hass, platform, key), key
-    assert NO_PLAYGUARD not in tree_entry.data.get(CONF_UNPUBLISHED, [])
+    assert hass.states.get(ids["now_playing"]).state != "unavailable"
+    assert {key: _id(hass, platform, key) for platform, key in PLAYGUARD} == {k: ids[k] for _, k in PLAYGUARD}
 
 
-async def test_accounts_go_with_playguard(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
-    await _start(hass, tree_entry, state)
+async def test_accounts_stay_unavailable_with_playguard_closed(
+    hass: HomeAssistant, mqtt_mock, tree_entry, state: dict
+) -> None:
+    tree_entry.add_to_hass(hass)
     registry = er.async_get(hass)
     registry.async_get_or_create(
         "sensor", DOMAIN, f"{CONSOLE_ID}_account_0123456789abcdef_today", config_entry=tree_entry
     )
+    await _start(hass, tree_entry, state)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_account_0123456789abcdef_today")
+    assert entity_id is not None
     async_fire_mqtt_message(hass, f"{TREE}/capabilities", _capabilities("playshelf"))
     await hass.async_block_till_done()
-    assert registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_account_0123456789abcdef_today") is None
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{CONSOLE_ID}_account_0123456789abcdef_today") == entity_id
+    assert hass.states.get(entity_id).state == "unavailable"
 
 
 async def test_unknown_modules_remove_nothing(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:
@@ -127,16 +125,30 @@ async def test_unknown_modules_remove_nothing(hass: HomeAssistant, mqtt_mock, tr
     assert CONF_UNPUBLISHED not in tree_entry.data
 
 
-async def test_not_created_without_playguard(hass: HomeAssistant, mqtt_mock, tree_entry) -> None:
-    """The next start does not create what the last one found it did not need."""
+async def test_the_marker_of_older_entries_is_dropped(hass: HomeAssistant, mqtt_mock, tree_entry) -> None:
+    """An entry below 1.4 that kept PlayGuard closed in `unpublished`: the marker
+    goes (what the user turned off in PlayGuard stays), the entities are created."""
     tree_entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(tree_entry, data={**tree_entry.data, CONF_UNPUBLISHED: [NO_PLAYGUARD]})
+    hass.config_entries.async_update_entry(
+        tree_entry, data={**tree_entry.data, CONF_UNPUBLISHED: [CLOSED_MARKER, "icons"]}, minor_version=3
+    )
     assert await hass.config_entries.async_setup(tree_entry.entry_id)
     await hass.async_block_till_done()
+    assert tree_entry.minor_version == 4
+    assert tree_entry.data[CONF_UNPUBLISHED] == ["icons"]
     for platform, key in PLAYGUARD:
-        assert _id(hass, platform, key) is None, key
-    for platform, key in CONSOLE:
-        assert _id(hass, platform, key), key
+        if key != "now_playing_icon":
+            assert _id(hass, platform, key), key
+
+
+async def test_the_marker_alone_leaves_no_key(hass: HomeAssistant, mqtt_mock, tree_entry) -> None:
+    tree_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        tree_entry, data={**tree_entry.data, CONF_UNPUBLISHED: [CLOSED_MARKER]}, minor_version=3
+    )
+    assert await hass.config_entries.async_setup(tree_entry.entry_id)
+    await hass.async_block_till_done()
+    assert CONF_UNPUBLISHED not in tree_entry.data
 
 
 async def test_the_agent_says_how_it_is_doing(hass: HomeAssistant, mqtt_mock, tree_entry, state: dict) -> None:

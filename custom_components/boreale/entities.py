@@ -20,7 +20,6 @@ from homeassistant.const import PERCENTAGE, Platform, UnitOfInformation, UnitOfT
 from .const import (
     ACTIVITY_OPTIONS,
     DAYS,
-    NO_PLAYGUARD,
     PUBLISH_ACTIVITY,
     PUBLISH_CONSOLE,
     PUBLISH_CONTROLS,
@@ -596,14 +595,13 @@ ACCOUNT_ENTITIES: tuple[EntityDef, ...] = (
 
 
 def for_platform(platform: Platform, unpublished: frozenset[str] = frozenset()) -> list[EntityDef]:
-    """The entities of one platform, but those of what is not published (and,
-    on a console without PlayGuard's module, those that need it)."""
+    """The entities of one platform, but those of what is not published."""
     return [e for e in ENTITIES if e.platform == platform and is_published(e, unpublished)]
 
 
 def is_published(definition: EntityDef, unpublished: frozenset[str]) -> bool:
     """Whether the console gives what `definition` shows."""
-    return definition.publish not in unpublished and not (definition.playguard and NO_PLAYGUARD in unpublished)
+    return definition.publish not in unpublished
 
 
 def dig(doc: dict[str, Any] | None, path: tuple[str, ...] | None) -> Any:

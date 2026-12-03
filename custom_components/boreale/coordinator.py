@@ -49,7 +49,6 @@ from .const import (
     MODEL_NAMES,
     MODULE,
     NATIVE_STATES_MAX,
-    NO_PLAYGUARD,
     ORDER_TIMEOUT,
     PLAYSHELF,
     PUBLISH_HARDWARE,
@@ -342,6 +341,7 @@ class PlayGuardConsole:
         doc = _json(msg.payload)
         if not self._readable("capabilities", doc):
             return
+        was_absent = self.playguard_absent
         had_playshelf = self.has_playshelf
         self.capabilities = doc
         if self.has_playshelf != had_playshelf:
@@ -353,7 +353,13 @@ class PlayGuardConsole:
                     self.base,
                 )
         _LOGGER.debug("%s: capabilities, modules %s", self.base, sorted((doc or {}).get("modules") or {}))
-        self._follow_publishes()  # PlayGuard's module listed or not
+        if self.playguard_absent != was_absent:
+            _LOGGER.info(
+                "%s: PlayGuard %s: its entities %s",
+                self.name,
+                "is closed" if self.playguard_absent else "is open again",
+                "are unavailable until it opens" if self.playguard_absent else "have their values again",
+            )
         self._changed()
 
     @callback
@@ -441,6 +447,13 @@ class PlayGuardConsole:
             _LOGGER.info("%s is back online", self.name)
         if online:
             self._seen(msg)
+            if self.online is not None:
+                # Back (or told again after a reconnection): a broker that lost its
+                # retained messages has forgotten the integration's version too.
+                _LOGGER.debug("%s: telling the console the integration's version again", self.name)
+                self.entry.async_create_background_task(
+                    self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version again"
+                )
         self.online = online
         self._changed()
 
@@ -636,14 +649,13 @@ class PlayGuardConsole:
     def _follow_publishes(self) -> None:
         """PlayGuard says what it publishes (link.publishes; an older one does
         not: everything). The entities of what it turned off go; what it
-        turned back on comes back with a reload of the entry."""
+        turned back on comes back with a reload of the entry. (PlayGuard
+        closed is not that: its entities stay, unavailable, see
+        `playguard_absent`.)"""
         publishes = dig(self.state, ("link", "publishes"))
-        absent = self.playguard_absent
-        if not isinstance(publishes, dict) and not absent:
+        if not isinstance(publishes, dict):
             return
-        off = {k for k, v in publishes.items() if v is False} if isinstance(publishes, dict) else set()
-        if absent:
-            off.add(NO_PLAYGUARD)  # no PlayGuard, no documents of its: what needs them is not there
+        off = {k for k, v in publishes.items() if v is False}
         if PUBLISH_HARDWARE in off:
             off.add(PUBLISH_SERIAL)  # the serial number goes with the hardware
         unpublished = frozenset(off)
@@ -673,11 +685,6 @@ class PlayGuardConsole:
             entity_id = registry.async_get_entity_id(definition.platform, DOMAIN, unique_id)
             if entity_id:
                 registry.async_remove(entity_id)
-        if NO_PLAYGUARD in self.unpublished:  # and each account's pair (created as the console speaks of them)
-            prefix = f"{self.console_id}_account_"
-            for registered in er.async_entries_for_config_entry(registry, self.entry.entry_id):
-                if registered.unique_id.startswith(prefix):
-                    registry.async_remove(registered.entity_id)
 
     # ---- functions the console has off ----
 

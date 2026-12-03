@@ -232,7 +232,7 @@ async def test_the_lock_replaces_three_entities(hass: HomeAssistant, mqtt_mock: 
     game = registry.async_get_or_create("sensor", DOMAIN, f"{CONSOLE_ID}_game_0100000000010000", config_entry=old)
     assert await hass.config_entries.async_setup(old.entry_id)
     await hass.async_block_till_done()
-    assert old.minor_version == 3
+    assert old.minor_version == 4
     for reg in gone:
         assert registry.async_get(reg.entity_id) is None, reg.entity_id
     assert registry.async_get(kept.entity_id) is not None
