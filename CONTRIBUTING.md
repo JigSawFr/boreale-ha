@@ -24,6 +24,10 @@ running PlayGuard with *Remote access* on, or retained documents from
 
 ## Tests and CI
 
+`tests/broker/` runs scenarios against a real Mosquitto (`apt install mosquitto`; they
+are skipped without it): a simulated agent with a last will, retained documents, broker
+restarts, orders, PlayShelf and the Lantern bridge, with Home Assistant's own MQTT client.
+
 ```sh
 ruff check custom_components tests scripts
 ruff format --check custom_components tests scripts
