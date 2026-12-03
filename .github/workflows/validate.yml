@@ -57,6 +57,8 @@ jobs:
       - run: pip install -r requirements_test.txt mypy==2.4.0
       # Strict typing (the quality scale's platinum rule): pyproject.toml's [tool.mypy].
       - run: mypy
+      # tests/broker talks to a real broker (its scenarios skip without one).
+      - run: sudo apt-get install -y --no-install-recommends mosquitto
       - run: python -m pytest -q --cov=custom_components.boreale --cov-branch --cov-report=term --cov-report=json
       # Home Assistant's quality scale: more than 95% of every module.
       - run: python scripts/coverage_per_module.py coverage.json
