@@ -216,6 +216,11 @@
         "name": "Filtro famiglia"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "Console"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "Limite domenica"

@@ -216,6 +216,11 @@
         "name": "家长控制"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "主机"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "限制 星期日"

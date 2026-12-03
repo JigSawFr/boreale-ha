@@ -216,6 +216,11 @@
         "name": "みまもり設定"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "コンソール"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "上限 日曜日"

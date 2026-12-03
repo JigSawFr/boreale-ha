@@ -216,6 +216,11 @@
         "name": "Control parental"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "Consola"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "Límite domingo"

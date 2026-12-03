@@ -216,6 +216,11 @@
         "name": "자녀 보호"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "콘솔"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "제한 일요일"

@@ -216,6 +216,11 @@
         "name": "家長監護"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "主機"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "上限 星期日"

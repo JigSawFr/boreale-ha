@@ -216,6 +216,11 @@
         "name": "Controle dos pais"
       }
     },
+    "media_player": {
+      "console": {
+        "name": "Console"
+      }
+    },
     "number": {
       "limit_sun": {
         "name": "Limite de domingo"
