@@ -4,19 +4,38 @@ cannot show (retained messages, last will, reconnection, ordering)."""
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterator
+import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
 import subprocess
+import threading
 import time
 from typing import Any
 from unittest.mock import patch
 
+from homeassistant.core import HomeAssistant
 import paho.mqtt.client as paho
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.boreale.const import DOMAIN
+
+
+def _load_fake_agent() -> Any:
+    """tools/fake_agent.py, the agent the tests and a hand-run try share (tools/ is not a package)."""
+    path = Path(__file__).resolve().parents[2] / "tools" / "fake_agent.py"
+    spec = importlib.util.spec_from_file_location("fake_agent", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+fake_agent = _load_fake_agent()
 
 
 def _free_port() -> int:
@@ -137,3 +156,104 @@ def mqtt_entry(broker: Broker) -> Iterator[MockConfigEntry]:
         patch("homeassistant.components.mqtt.client.DISCOVERY_COOLDOWN", 0.1),  # 5 s: the birth message waits it out
     ):
         yield MockConfigEntry(domain="mqtt", data={"broker": "127.0.0.1", "port": broker.port})
+
+
+@pytest.fixture
+async def mqtt_up(hass: HomeAssistant, mqtt_entry: MockConfigEntry):
+    mqtt_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mqtt_entry.entry_id)
+    await hass.async_block_till_done()
+    yield
+    # Home Assistant's client leaves before the broker does (after a moment: one
+    # that has just reconnected is still telling the broker it is born).
+    await asyncio.sleep(1)
+    await hass.async_block_till_done()
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        await hass.config_entries.async_unload(entry.entry_id)
+    await hass.config_entries.async_unload(mqtt_entry.entry_id)
+    await hass.async_block_till_done()
+
+
+class RealAgent:
+    """The console's own agent, built for Linux (boreale-link's `agent/host`) and run
+    against a made-up console: what it really publishes, and how it really reacts.
+    Its control channel is stdin (`relay open …`, `crash`…); `ORDER …` lines come back."""
+
+    ID = "a1b2c3d4"
+
+    def __init__(self, binary: str, broker: Broker, work: Path) -> None:
+        self.binary, self.broker, self.work = binary, broker, work
+        self.proc: subprocess.Popen | None = None
+        self.lines: list[str] = []
+
+    def prepare(self, console_commands: str = "") -> None:
+        sd = self.work / "console" / "sdmc:"
+        for d in ("config/boreale/apps", "switch", "config/playguard/nand/sysmmc/sync"):
+            (sd / d).mkdir(parents=True)
+        (sd / "config/boreale/link.conf").write_text(
+            f"schema=1\nenabled=1\nhost=127.0.0.1\nport={self.broker.port}\ntls=0\nallow_anonymous=1\n"
+            f"console_id={self.ID}\nconsole_name=Salon\ntopic_prefix=boreale\ndiscovery_prefix=homeassistant\n"
+        )
+        (sd / "config/boreale/agent.conf").write_text("schema=1\ncheck_versions=0\ncheck_clock=0\nlog_level=debug\n")
+        (sd / "config/boreale/apps/playguard.conf").write_text(
+            "schema=1\nname=PlayGuard\nversion=1.4.0\nnro=switch/PlayGuard.nro\npublish=1\n"
+        )
+        (sd / "switch/PlayGuard.nro").write_text("")
+        sync = sd / "config/playguard/nand/sysmmc/sync"
+        (sync / "nro_state.txt").write_text(
+            "schema=1\nread_only=0\nfirmware=22.0.0\n"
+        )  # PlayGuard lets the agent write
+        (sd / "config/playguard/sync.conf").write_text("schema=1\npolicy=auto\n")
+        (self.work / "console.init").write_text(console_commands)
+
+    def start(self) -> None:
+        self.proc = subprocess.Popen(
+            [self.binary, str(self.work / "console"), str(self.work / "console.init")],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        threading.Thread(target=self._read, daemon=True).start()
+        self.wait_for("READY")
+
+    def _read(self) -> None:
+        assert self.proc and self.proc.stdout
+        for line in self.proc.stdout:
+            self.lines.append(line.rstrip("\n"))
+
+    def wait_for(self, prefix: str, seconds: float = 10) -> str:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            for line in self.lines:
+                if line.startswith(prefix):
+                    return line
+            time.sleep(0.05)
+        raise AssertionError(f"the agent never said {prefix!r}: {self.lines[-10:]}")
+
+    def say(self, command: str) -> None:
+        assert self.proc and self.proc.stdin
+        self.proc.stdin.write(command + "\n")
+        self.proc.stdin.flush()
+
+    def crash(self) -> None:
+        self.say("crash")
+        assert self.proc
+        self.proc.wait(5)
+
+    def stop(self) -> None:
+        if self.proc and self.proc.poll() is None:
+            self.proc.kill()
+            self.proc.wait(5)
+
+
+@pytest.fixture
+def real_agent(broker: Broker, tmp_path: Path) -> Iterator[RealAgent]:
+    """BOREALE_AGENT_BIN names the host agent (CI builds it; locally `make -C agent/host` in boreale-link)."""
+    binary = os.environ.get("BOREALE_AGENT_BIN", "")
+    if not binary or not Path(binary).is_file():
+        pytest.skip("needs the real agent: set BOREALE_AGENT_BIN (boreale-link's agent/host/out/boreale-link-host)")
+    agent = RealAgent(binary, broker, tmp_path / "agent")
+    (tmp_path / "agent").mkdir()
+    yield agent
+    agent.stop()

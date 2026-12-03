@@ -35,30 +35,13 @@ from custom_components.boreale.const import (
 from custom_components.boreale.entities import ENTITIES
 
 from ..conftest import CONSOLE_ID, fixture
-from .conftest import Agent, Broker
+from .conftest import Agent, Broker, fake_agent
 
 TREE = f"boreale/{CONSOLE_ID}"
 SHELF = "playshelf"
-SHELF_STATE = {
-    "schema": 1,
-    "version": "1.2.0",
-    "downloads": {"pending": 3, "running": 1, "paused": 0, "failed": 0, "progress": 42},
-    "last_installed": "Pixel Cats",
-    "storage": {"free": 5368709120},
-}
-UID = "0c9c2a8e-5d3a-4c7e-8b0a-6f1d2e3c4b5a"
-BRIDGE_STATE = {
-    "schema": 1,
-    "ts": 1_000_000,
-    "bridge": {"uid": UID, "name": "Shelf", "version": "0.1.0"},
-    "status": "ok",
-    "checks": [{"name": "disk", "status": "ok"}],
-    "library": {"titles": 12, "apps": 14},
-    "files": {"hashed": 30, "pending": 3, "pending_bytes": 100},
-    "traffic": {"requests": 9, "sent_bytes": 1000, "errors": 4, "refused": 0, "transfers": 1},
-    "sources": [{"id": "games", "kind": "folder", "up": True}],
-    "uptime": 60,
-}
+SHELF_STATE = fake_agent.SHELF_STATE  # the documents are tools/fake_agent.py's
+UID = fake_agent.BRIDGE_UID
+BRIDGE_STATE = fake_agent.BRIDGE_STATE
 
 
 async def until(
@@ -87,29 +70,11 @@ def value(hass: HomeAssistant, platform: str, key: str, console: bool = True) ->
     return state.state if state else None
 
 
-def capabilities(*modules: str) -> dict:
-    known = {"playguard": {"schema": 1, "version": "1.4.0"}, "playshelf": {"version": "1.2.0"}}
-    return {"schema": 1, "platform": "switch", "modules": {m: known[m] for m in modules}}
+capabilities = fake_agent.capabilities
 
 
 def issues(hass: HomeAssistant) -> set[str]:
     return {i for (d, i) in ir.async_get(hass).issues if d == DOMAIN}
-
-
-@pytest.fixture
-async def mqtt_up(hass: HomeAssistant, mqtt_entry: MockConfigEntry):
-    mqtt_entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(mqtt_entry.entry_id)
-    await hass.async_block_till_done()
-    yield
-    # Home Assistant's client leaves before the broker does (after a moment: one
-    # that has just reconnected is still telling the broker it is born).
-    await asyncio.sleep(1)
-    await hass.async_block_till_done()
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        await hass.config_entries.async_unload(entry.entry_id)
-    await hass.config_entries.async_unload(mqtt_entry.entry_id)
-    await hass.async_block_till_done()
 
 
 @pytest.fixture
@@ -130,12 +95,10 @@ def console_entry(**options: Any) -> MockConfigEntry:
 
 def agent_publishes_everything(agent: Agent, state: dict, with_shelf: bool = True) -> None:
     agent.connect()
-    agent.publish("capabilities", capabilities("playguard", "playshelf") if with_shelf else capabilities("playguard"))
-    agent.publish("playguard/state", state)
-    agent.publish("system", fixture("system.json"))
-    agent.publish("playguard/activity", fixture("activity.json"))
-    if with_shelf:
-        agent.publish(f"{SHELF}/state", SHELF_STATE)
+    docs = fake_agent.console_documents(with_shelf=with_shelf)
+    docs["playguard/state"] = state  # the `state` fixture, which a scenario may change
+    for sub, doc in docs.items():
+        agent.publish(sub, doc)
     agent.online()
 
 
@@ -562,3 +525,44 @@ async def test_bridge_restarts_with_a_broker_restart(hass, broker, mqtt_up) -> N
     bridge.publish("state", {**BRIDGE_STATE, "status": "warn"})
     bridge.online()
     await until(hass, lambda: value(hass, "sensor", "status", False) == "warn", "state after the restart", 15)
+
+
+# ---- 6. tools/fake_agent.py, as someone runs it by hand ----
+
+
+def hand_run(broker: Broker, scenario: str) -> Any:
+    args = fake_agent.parse(["--port", str(broker.port), "--scenario", scenario])
+    (made_up,) = fake_agent.build(args)
+    made_up.connect()
+    broker.clients.append(made_up._client)  # noqa: SLF001
+    return made_up
+
+
+async def test_fake_agent_console_crash_and_orders(hass, mqtt_up, broker) -> None:
+    made_up = hand_run(broker, "both")
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "the made-up console's figures")
+    made_up.bump()
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "4", "a figure that moved")
+    console = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    made_up.crash()
+    await until(hass, lambda: console.online is False, "the will")
+    made_up.comes_back()
+    broker.clients.append(made_up._client)  # noqa: SLF001
+    await until(hass, lambda: console.online is True, "the made-up console back")
+    await asyncio.sleep(1)  # its subscriptions to the orders reach the broker
+    entity_id = er.async_get(hass).async_get_entity_id("number", DOMAIN, f"{CONSOLE_ID}_limit_mon")
+    with patch("custom_components.boreale.coordinator.ORDER_TIMEOUT", 5):
+        made_up.reject_next = True
+        call = asyncio.ensure_future(
+            hass.services.async_call("number", "set_value", {"entity_id": entity_id, "value": 90}, blocking=True)
+        )
+        with pytest.raises(HomeAssistantError):
+            await call
+    assert any("limit_mon/set" in t for t, _ in made_up.orders)
+
+
+async def test_fake_agent_bridge(hass, mqtt_up, broker) -> None:
+    hand_run(broker, "bridge")
+    await set_up(hass, bridge_entry())
+    await until(hass, lambda: value(hass, "sensor", "status", False) == "ok", "the made-up bridge's state")

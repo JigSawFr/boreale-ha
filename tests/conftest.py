@@ -67,11 +67,9 @@ async def mqtt_mock(mqtt_mock, mqtt_client_mock):
 @pytest.fixture
 def state() -> dict:
     """PlayGuard's example state, orders allowed to change the timer, with profiles."""
-    doc = fixture("state.json")
-    doc["link"]["remote_timer_writes"] = True
-    doc["link"]["publishes"] = dict.fromkeys(doc["link"]["publishes"], True)  # everything, the serial number too
-    doc["profiles"] = ["School week", "Holidays"]
-    return doc
+    from .broker.conftest import fake_agent  # the example is tools/fake_agent.py's: a hand-run agent publishes it too
+
+    return fake_agent.playguard_state()
 
 
 @pytest.fixture
