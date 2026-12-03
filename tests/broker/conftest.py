@@ -41,17 +41,17 @@ class Broker:
         self.clients: list[paho.Client] = []  # every agent's client, stopped with the broker
 
     def start(self) -> None:
-        self.proc = subprocess.Popen(
-            ["mosquitto", "-c", str(self.conf)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-        )
+        with self.log.open("ab") as log:
+            self.proc = subprocess.Popen(["mosquitto", "-c", str(self.conf)], stdout=subprocess.DEVNULL, stderr=log)
         for _ in range(100):
             try:
                 socket.create_connection(("127.0.0.1", self.port), 0.1).close()
                 return
             except OSError:
                 time.sleep(0.05)
+        code = self.proc.poll()
         self.proc.terminate()
-        raise RuntimeError(f"mosquitto did not start: {self.log.read_text(errors='replace')[-500:]}")
+        raise RuntimeError(f"mosquitto did not start (exit {code}): {self.log.read_text(errors='replace')[-500:]}")
 
     def stop(self) -> None:
         self.restarts += 1
