@@ -255,8 +255,8 @@ class PlayGuardConsole:
         except HomeAssistantError as err:
             _LOGGER.warning("%s: could not tell the console the integration's version: %r", self.base, err)
         else:
-            self.published_version = doc["version"]
-            _LOGGER.debug("%s: the console is told version %s", self.base, doc["version"])
+            self.published_version = str(integration.version)
+            _LOGGER.debug("%s: the console is told version %s", self.base, integration.version)
 
     async def async_clear_version(self) -> None:
         """The integration is gone: the console no longer warns of its releases."""
