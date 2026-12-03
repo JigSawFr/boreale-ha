@@ -209,6 +209,18 @@
       },
       "bridge_journal": {
         "name": "Logboek"
+      },
+      "shelf_events": {
+        "name": "PlayShelf-gebeurtenissen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "Download voltooid",
+              "download_failed": "Download mislukt",
+              "queue_empty": "Wachtrij leeg"
+            }
+          }
+        }
       }
     },
     "lock": {

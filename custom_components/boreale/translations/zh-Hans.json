@@ -209,6 +209,18 @@
       },
       "bridge_journal": {
         "name": "日志"
+      },
+      "shelf_events": {
+        "name": "PlayShelf 事件",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "download_finished": "下载完成",
+              "download_failed": "下载失败",
+              "queue_empty": "队列已空"
+            }
+          }
+        }
       }
     },
     "lock": {
