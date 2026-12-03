@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "Substituir o dispositivo próprio do console no Home Assistant",
           "keep_values_asleep": "Manter os últimos valores enquanto o console está em modo de espera",
-          "notify_refused": "Notificar uma ordem recusada mais tarde"
+          "notify_refused": "Notificar uma ordem recusada mais tarde",
+          "app_closed_hours": "Avisar quando o PlayGuard fica fechado (horas)"
         },
         "data_description": {
           "take_over_discovery": "Desativa a descoberta MQTT do console, para que as entidades dele não apareçam duas vezes. Desativado: o console volta a publicar o próprio dispositivo.",
           "keep_values_asleep": "Enquanto o console não está no broker (em modo de espera, desligado, fora de alcance), as entidades dele continuam mostrando o que ele informou por último, e uma alteração feita em um controle espera por ele no broker. Desativado: todas as entidades exceto Conectado ficam indisponíveis nesse caso.",
-          "notify_refused": "Uma ordem enviada enquanto o console está em modo de espera, ou que aguarda a confirmação do PlayGuard, recebe a resposta depois que a ação terminou: uma recusa então gera uma notificação, que a próxima ordem aplicada remove. Uma recusa enquanto a ação aguarda a resposta (até 10 segundos) faz a ação falhar, informando o motivo, seja qual for esta opção."
+          "notify_refused": "Uma ordem enviada enquanto o console está em modo de espera, ou que aguarda a confirmação do PlayGuard, recebe a resposta depois que a ação terminou: uma recusa então gera uma notificação, que a próxima ordem aplicada remove. Uma recusa enquanto a ação aguarda a resposta (até 10 segundos) faz a ação falhar, informando o motivo, seja qual for esta opção.",
+          "app_closed_hours": "Cria um reparo quando o PlayGuard está fechado há este tempo em um console ligado, segundo o agente. 0: nunca."
         }
       }
     }
@@ -523,6 +525,12 @@
           "not_applicable": "Não se aplica",
           "not_activated": "Não ativado"
         }
+      },
+      "app_last_launch": {
+        "name": "Última abertura do PlayGuard"
+      },
+      "app_last_close": {
+        "name": "Último fechamento do PlayGuard"
       }
     },
     "switch": {
@@ -802,6 +810,10 @@
     "bridge_newer_schema": {
       "title": "{name} fala um protocolo mais recente",
       "description": "{name} publica o esquema {schema}; esta integração conhece o esquema {known}. Atualize a integração Boréale: até lá os valores não são exibidos."
+    },
+    "app_closed": {
+      "title": "O PlayGuard está fechado em {name} há {hours} h",
+      "description": "O PlayGuard não está aberto em {name} há {hours} horas, embora o console esteja ligado: nesse meio-tempo só o agente funciona. Abra o PlayGuard no console para que volte a funcionar por completo. O aviso some quando ele for aberto; o prazo é definido nas opções desta integração."
     }
   },
   "selector": {

@@ -17,6 +17,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_mqtt_message
 
 from custom_components.boreale.const import (
+    CONF_APP_CLOSED_HOURS,
     CONF_CONSOLE_ID,
     CONF_KEEP_VALUES,
     CONF_NOTIFY_REFUSED,
@@ -350,11 +351,17 @@ async def test_options(hass: HomeAssistant, setup) -> None:
     result = await hass.config_entries.options.async_init(setup.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_TAKE_OVER: False, CONF_KEEP_VALUES: False, CONF_NOTIFY_REFUSED: False}
+        result["flow_id"],
+        {CONF_TAKE_OVER: False, CONF_KEEP_VALUES: False, CONF_NOTIFY_REFUSED: False, CONF_APP_CLOSED_HOURS: 48},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert setup.options == {CONF_TAKE_OVER: False, CONF_KEEP_VALUES: False, CONF_NOTIFY_REFUSED: False}
+    assert setup.options == {
+        CONF_TAKE_OVER: False,
+        CONF_KEEP_VALUES: False,
+        CONF_NOTIFY_REFUSED: False,
+        CONF_APP_CLOSED_HOURS: 48,
+    }
 
 
 async def test_discovered_without_playguard(hass: HomeAssistant) -> None:

@@ -388,6 +388,28 @@ ENTITIES: tuple[EntityDef, ...] = (
     ),
     _system("ssid", ("network", "ssid"), PUBLISH_NETWORK, category="diagnostic", enabled=False),
     _system("last_boot", ("boot_ts",), PUBLISH_CONSOLE, device_class="timestamp", category="diagnostic", enabled=False),
+    # When PlayGuard last opened and closed, as the agent noted it (the state's `console` block;
+    # null while the agent does not say).
+    EntityDef(
+        key="app_last_launch",
+        platform=Platform.SENSOR,
+        path=("console", "app_launched"),
+        playguard=False,  # it is what says PlayGuard is closed: there while it is
+        publish=PUBLISH_CONSOLE,
+        device_class="timestamp",
+        category="diagnostic",
+        extra=True,
+    ),
+    EntityDef(
+        key="app_last_close",
+        platform=Platform.SENSOR,
+        path=("console", "app_closed"),
+        playguard=False,
+        publish=PUBLISH_CONSOLE,
+        device_class="timestamp",
+        category="diagnostic",
+        extra=True,
+    ),
     # How the agent is doing (the system document's `agent` block, only an agent has one).
     _system(
         "agent_memory",

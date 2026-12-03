@@ -31,6 +31,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_APP_CLOSED_HOURS,
     CONF_AUTO_DISABLED,
     CONF_AUTO_HANDLED,
     CONF_CONSOLE_ID,
@@ -40,6 +41,7 @@ from .const import (
     CONF_TAKE_OVER,
     CONF_TREE,
     CONF_UNPUBLISHED,
+    DEFAULT_APP_CLOSED_HOURS,
     DEFAULT_PREFIX,
     DOMAIN,
     EVENT_PLAYGUARD,
@@ -142,6 +144,7 @@ class PlayGuardConsole:
         self._issue_native = f"native_discovery_{self.console_id}"
         self._issue_agent = f"agent_version_{self.console_id}"
         self._issue_functions = f"functions_back_{self.console_id}"
+        self._issue_app_closed = f"app_closed_{self.console_id}"
         self._notification = f"{DOMAIN}_{self.console_id}_refused"
 
     # ---- topics ----
@@ -270,7 +273,13 @@ class PlayGuardConsole:
         if self._statistics_timer:
             self._statistics_timer()
             self._statistics_timer = None
-        for issue_id in (self._issue_schema, self._issue_native, self._issue_agent, self._issue_functions):
+        for issue_id in (
+            self._issue_schema,
+            self._issue_native,
+            self._issue_agent,
+            self._issue_functions,
+            self._issue_app_closed,
+        ):
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         for reason in SETTINGS_REFUSING:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_refused(reason))
@@ -314,6 +323,7 @@ class PlayGuardConsole:
         self._take_over()
         self._follow_publishes()
         self._follow_functions()
+        self._check_app_closed()
         self._changed()
 
     @callback
@@ -455,6 +465,7 @@ class PlayGuardConsole:
                     self.hass, self.async_publish_version(), f"{DOMAIN} {self.console_id} version again"
                 )
         self.online = online
+        self._check_app_closed()
         self._changed()
 
     @property
@@ -843,6 +854,39 @@ class PlayGuardConsole:
             )
         else:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_agent)
+
+    @callback
+    def _check_app_closed(self) -> None:
+        """PlayGuard closed for hours on a console that is on: the rules only run
+        while it is open, so a repair issue says so (the agent notes the sessions;
+        no figures, no issue). Off the broker the state is old: left as it is."""
+        if self.online is False:
+            return
+        console = (self.state or {}).get("console") or {}
+        launched, closed = console.get("app_launched"), console.get("app_closed")
+        hours = self.entry.options.get(CONF_APP_CLOSED_HOURS, DEFAULT_APP_CLOSED_HOURS)
+        if (
+            not isinstance(closed, int)
+            or isinstance(closed, bool)
+            or closed <= 0
+            or (isinstance(launched, int) and not isinstance(launched, bool) and launched >= closed)
+            or not hours
+        ):
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_app_closed)
+            return
+        away = int((dt_util.utcnow().timestamp() - closed) // 3600)
+        if away < int(hours):
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_app_closed)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._issue_app_closed,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="app_closed",
+            translation_placeholders={"name": self.name, "hours": str(away)},
+        )
 
     @callback
     def _take_over(self) -> None:

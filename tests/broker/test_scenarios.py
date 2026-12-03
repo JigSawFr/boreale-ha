@@ -256,6 +256,28 @@ async def test_playguard_closed_survives_a_broker_restart(hass, broker, mqtt_up,
     await until(hass, lambda: value(hass, "binary_sensor", "parental_controls_enabled") == "on", "back", 15)
 
 
+async def test_playguard_closed_for_a_day_then_opened(hass, mqtt_up, agent, state) -> None:
+    """The agent notes PlayGuard's sessions (boreale-link#64) and keeps publishing while the app
+    is closed: a day later a repair says so, the sensors show when, and opening it clears both."""
+    now = int(dt_util.utcnow().timestamp())
+    agent_publishes_everything(agent, state)
+    await set_up(hass, console_entry())
+    await until(hass, lambda: value(hass, "sensor", "shelf_pending") == "3", "start")
+    closed_state = {
+        **state,
+        "console": {**state["console"], "app_launched": now - 40 * 3600, "app_closed": now - 30 * 3600},
+    }
+    agent.publish("capabilities", capabilities("playshelf"))
+    agent.publish("playguard/state", closed_state)
+    await until(hass, lambda: f"app_closed_{CONSOLE_ID}" in issues(hass), "the repair")
+    assert value(hass, "sensor", "app_last_close") == dt_util.utc_from_timestamp(now - 30 * 3600).isoformat()
+    opened = {**state, "console": {**state["console"], "app_launched": now, "app_closed": now - 30 * 3600}}
+    agent.publish("capabilities", capabilities("playguard", "playshelf"))
+    agent.publish("playguard/state", opened)
+    await until(hass, lambda: f"app_closed_{CONSOLE_ID}" not in issues(hass), "the repair gone")
+    assert value(hass, "sensor", "app_last_launch") == dt_util.utc_from_timestamp(now).isoformat()
+
+
 # ---- 3. the broker itself restarts ----
 
 

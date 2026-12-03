@@ -18,6 +18,9 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -29,6 +32,7 @@ import probatio
 from .bridge import bridge_of
 from .const import (
     BOREALE_PREFIX,
+    CONF_APP_CLOSED_HOURS,
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
     CONF_CONSOLE_ID,
@@ -40,6 +44,7 @@ from .const import (
     CONF_TAKE_OVER,
     CONF_TREE,
     CONSOLE_ID_RE,
+    DEFAULT_APP_CLOSED_HOURS,
     DEFAULT_BRIDGE_PREFIX,
     DEFAULT_PREFIX,
     DOMAIN,
@@ -67,6 +72,9 @@ OPTIONS_SCHEMA = probatio.Schema(
         probatio.Required(CONF_TAKE_OVER, default=True): bool,
         probatio.Required(CONF_KEEP_VALUES, default=True): bool,
         probatio.Required(CONF_NOTIFY_REFUSED, default=True): bool,
+        probatio.Required(CONF_APP_CLOSED_HOURS, default=DEFAULT_APP_CLOSED_HOURS): NumberSelector(
+            NumberSelectorConfig(min=0, max=720, step=1, unit_of_measurement="h", mode=NumberSelectorMode.BOX)
+        ),
     }
 )
 

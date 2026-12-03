@@ -203,6 +203,12 @@
       },
       "week_left": {
         "default": "mdi:calendar-end"
+      },
+      "app_last_launch": {
+        "default": "mdi:rocket-launch-outline"
+      },
+      "app_last_close": {
+        "default": "mdi:close-circle-outline"
       }
     },
     "switch": {

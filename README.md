@@ -287,6 +287,7 @@ one), and the bridge speaks a newer protocol than this integration reads.
 |---|---|---|
 | **Replace the console's own Home Assistant device** | on | Turns the console's MQTT discovery off, so its entities are not there twice. Off: the console publishes its own device again (next to this one). The entry reloads when it changes. |
 | **Keep the last values while the console sleeps** | on | While the console is offline (asleep, off, out of reach), its entities keep showing what it last said, controls included: a change made to one waits on the broker and is carried out when the console wakes up. Off: every entity but *Online* is unavailable then. |
+| **Alert when PlayGuard stays closed (hours)** | 24 | Raises a repair once PlayGuard has been closed this long on a console that is on, as the agent notes it. 0: never. |
 | **Notify an order refused later** | on | An order whose answer comes after its action returned (sent while the console slept, or waiting for PlayGuard's confirmation) and that the console refuses raises a notification, with the reason; the next order applied takes it away. A refusal that comes while the action still waits makes the action fail, whatever this option. |
 
 *⋮ › Reconfigure* changes the **Topic prefix**, when `topic_prefix` in the
@@ -436,6 +437,7 @@ while PlayGuard is closed):
 | PRODINFO blanked | Atmosphère hides the console's identity. | diagnostic, disabled by default |
 | Temperature, Connection, IP address, Wi-Fi signal | The internal sensor, Wi-Fi or ethernet, the console's address, 0–3 bars. | diagnostic, disabled by default |
 | Last started | When the console started (not when it last woke up). | diagnostic, disabled by default |
+| PlayGuard last opened, PlayGuard last closed | When the agent last saw PlayGuard open and close, from the `console` block of the state document (shown while PlayGuard is closed too; unknown until the agent has seen a session). | diagnostic |
 | Agent memory used | What the agent holds of its fixed heap (bytes, shown in KiB), from the `agent` block of its system document; the budget to watch when a module is added. | diagnostic, disabled by default |
 | Agent uptime | How long the agent has been running (seconds, shown in hours). | diagnostic, disabled by default |
 | Network clock offset, User clock offset | How far the console's clocks are ahead of a time server's, in seconds (negative: behind): the network clock (what the play timer counts on) and the one the user set. From the `clock` block of the system document. | diagnostic; the user clock's disabled by default; only with *Check the clocks* on in the agent (off by default). A clock the agent could not read shows *Failed*, with the agent's error code in the `error_code` attribute (the other clock still shows its offset); with the check off, *Not activated* |
@@ -1050,6 +1052,15 @@ disables one you enabled yourself.
 PlayGuard was updated on the console, but its agent was not: the offer to
 update it at start-up was put off. Update it in PlayGuard › *Console ›
 Optional modules › Link agent*. The repair goes once both versions match.
+</details>
+
+<details>
+<summary>Repair: "PlayGuard has been closed on … for N h"</summary>
+
+The console is on but PlayGuard has not been open for the delay set in the
+options (*Alert when PlayGuard stays closed*, 24 hours by default): only its
+agent works meanwhile. Open PlayGuard on the console. The repair goes once it
+is open, or when the delay is raised or set to 0.
 </details>
 
 <details>
