@@ -311,6 +311,7 @@ que celui que lit cette intégration.
 |---|---|---|
 | **Remplacer l'appareil Home Assistant d'origine de la console** | activée | Désactive la découverte MQTT de la console, pour que ses entités n'apparaissent pas deux fois. Désactivée : la console publie de nouveau son propre appareil (à côté de celui-ci). L'entrée se recharge quand elle change. |
 | **Garder les dernières valeurs pendant la veille** | activée | Tant que la console est hors ligne (en veille, éteinte, hors de portée), ses entités gardent ce qu'elle a dit en dernier, contrôles compris : un changement fait sur l'un d'eux attend sur le broker et est exécuté quand la console sort de veille. Désactivée : toutes les entités sauf *En ligne* sont alors indisponibles. |
+| **Alerter quand PlayGuard reste fermé (heures)** | 24 | Ouvre une réparation quand PlayGuard est fermé depuis ce temps sur une console allumée, selon l'agent. 0 : jamais. |
 | **Notifier un ordre refusé plus tard** | activée | Un ordre dont la réponse arrive après la fin de son action (envoyé pendant la veille de la console, ou en attente de la confirmation de PlayGuard) et que la console refuse crée une notification, avec la raison ; le prochain ordre appliqué la retire. Un refus qui arrive pendant que l'action attend encore fait échouer l'action, quelle que soit cette option. |
 
 *⋮ › Reconfigurer* change le **Préfixe des topics**, quand `topic_prefix` dans
@@ -472,6 +473,7 @@ quand PlayGuard est fermé) :
 | Température, Connexion, Adresse IP, Signal Wi-Fi | Le capteur interne, Wi-Fi ou ethernet, l'adresse de la console, 0 à 3 barres. | diagnostic, désactivés par défaut |
 | Dernier démarrage | Quand la console a démarré (pas quand elle est sortie de veille). | diagnostic, désactivé par défaut |
 | Mémoire utilisée par l'agent | Ce que l'agent occupe de son tas fixe (octets, affichés en Kio), d'après le bloc `agent` de son document système ; le budget à surveiller quand on ajoute un module. | diagnostic, désactivé par défaut |
+| Dernier lancement de PlayGuard, Dernière fermeture de PlayGuard | Quand l'agent a vu PlayGuard s'ouvrir et se fermer pour la dernière fois, d'après le bloc `console` du document d'état (affichés aussi quand PlayGuard est fermé ; inconnus tant que l'agent n'a vu aucune session). | diagnostic |
 | Durée de fonctionnement de l'agent | Depuis combien de temps l'agent tourne (secondes, affichées en heures). | diagnostic, désactivé par défaut |
 | Écart de l'horloge réseau, Écart de l'horloge utilisateur | De combien les horloges de la console avancent sur celle d'un serveur de temps, en secondes (négatif : en retard) : l'horloge réseau (celle du minuteur de jeu) et celle réglée par l'utilisateur. Du bloc `clock` du document système. | diagnostic ; celle de l'utilisateur est désactivée par défaut ; seulement avec *Contrôler les horloges* dans l'agent (désactivé par défaut). Une horloge que l'agent n'a pas pu lire affiche *Échec*, avec le code d'erreur de l'agent dans l'attribut `error_code` (l'autre horloge garde son écart) ; la vérification désactivée, *Non activé* |
 | Numéro de série | Le vrai numéro de série de la console (tiré de la sauvegarde d'Atmosphère quand le PRODINFO est masqué). | diagnostic, désactivé par défaut ; seulement avec *Publier le numéro de série* sur la console |
@@ -1126,6 +1128,15 @@ PlayGuard a été mis à jour sur la console, mais pas son agent : sa mise à jo
 proposée au démarrage, a été remise à plus tard. Mettez-le à jour dans
 PlayGuard › *Console › Modules facultatifs › Agent du lien*. La réparation
 disparaît quand les deux versions sont les mêmes.
+</details>
+
+<details>
+<summary>Réparation : « PlayGuard est fermé sur … depuis N h »</summary>
+
+La console est allumée mais PlayGuard n'est pas ouvert depuis le délai réglé
+dans les options (*Alerter quand PlayGuard reste fermé*, 24 heures par défaut) :
+seul son agent travaille entre-temps. Ouvrez PlayGuard sur la console. La
+réparation disparaît dès qu'il est ouvert, ou si le délai est allongé ou mis à 0.
 </details>
 
 <details>

@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "본체 자체의 Home Assistant 기기 대체",
           "keep_values_asleep": "본체가 절전 중일 때 마지막 값 유지",
-          "notify_refused": "나중에 거부된 명령 알림"
+          "notify_refused": "나중에 거부된 명령 알림",
+          "app_closed_hours": "PlayGuard가 닫혀 있을 때 알림(시간)"
         },
         "data_description": {
           "take_over_discovery": "본체의 MQTT 자동 검색을 꺼서 엔티티가 두 번 나타나지 않게 합니다. 끄면: 본체가 다시 자체 기기를 게시합니다.",
           "keep_values_asleep": "본체가 브로커에 없는 동안(절전 모드, 전원 꺼짐, 연결 범위 밖) 엔티티는 본체가 마지막으로 보낸 값을 표시하고, 컨트롤에서 한 변경은 브로커에서 본체를 기다립니다. 끄면: 그동안 온라인을 제외한 모든 엔티티를 사용할 수 없습니다.",
-          "notify_refused": "본체가 절전 중일 때 보낸 명령이나 PlayGuard의 확인을 기다리는 명령은 작업이 끝난 뒤에 응답을 받습니다. 이때 거부되면 알림이 표시되며, 다음 명령이 적용되면 사라집니다. 작업이 응답을 기다리는 동안(최대 10초) 거부되면 이 옵션과 관계없이 이유와 함께 작업이 실패합니다."
+          "notify_refused": "본체가 절전 중일 때 보낸 명령이나 PlayGuard의 확인을 기다리는 명령은 작업이 끝난 뒤에 응답을 받습니다. 이때 거부되면 알림이 표시되며, 다음 명령이 적용되면 사라집니다. 작업이 응답을 기다리는 동안(최대 10초) 거부되면 이 옵션과 관계없이 이유와 함께 작업이 실패합니다.",
+          "app_closed_hours": "켜져 있는 본체에서 PlayGuard가 이만큼 닫혀 있으면 에이전트 기록에 따라 수리 항목을 만듭니다. 0: 사용 안 함."
         }
       }
     }
@@ -540,6 +542,12 @@
           "not_applicable": "해당 없음",
           "not_activated": "사용 안 함"
         }
+      },
+      "app_last_launch": {
+        "name": "PlayGuard 마지막 실행"
+      },
+      "app_last_close": {
+        "name": "PlayGuard 마지막 종료"
       }
     },
     "switch": {
@@ -822,6 +830,10 @@
     "bridge_newer_schema": {
       "title": "{name}이(가) 더 새로운 프로토콜을 사용합니다",
       "description": "{name}이(가) 스키마 {schema}을(를) 게시하지만 이 통합은 스키마 {known}까지만 압니다. Boréale 통합을 업데이트하세요. 그때까지 값이 표시되지 않습니다."
+    },
+    "app_closed": {
+      "title": "{name}에서 PlayGuard가 {hours}시간째 닫혀 있습니다",
+      "description": "본체는 켜져 있지만 {name}의 PlayGuard가 {hours}시간 동안 열리지 않았습니다. 그동안에는 에이전트만 동작합니다. 본체에서 PlayGuard를 열면 다시 전부 동작합니다. 열리면 이 알림은 사라지며, 기준 시간은 이 통합 구성요소의 옵션에서 정합니다."
     }
   },
   "selector": {

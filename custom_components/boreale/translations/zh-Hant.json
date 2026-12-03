@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "取代主機本身的 Home Assistant 裝置",
           "keep_values_asleep": "主機休眠時保留最後的值",
-          "notify_refused": "通知稍後遭拒絕的指令"
+          "notify_refused": "通知稍後遭拒絕的指令",
+          "app_closed_hours": "PlayGuard 長時間關閉時提醒(小時)"
         },
         "data_description": {
           "take_over_discovery": "關閉主機的 MQTT 探索，避免實體出現兩次。關閉時：主機會重新發布自己的裝置。",
           "keep_values_asleep": "主機不在 Broker 上時（休眠、關機、不在範圍內），其實體仍顯示主機最後回報的值，對控制項所做的變更會在 Broker 上等待主機。關閉時：此期間除「線上」外的所有實體皆無法使用。",
-          "notify_refused": "主機休眠時傳送的指令，或正在等待 PlayGuard 確認的指令，會在其動作結束後才收到回覆：此時若遭拒絕，會發出一則通知，下一條被執行的指令會將其清除。若在動作等待回覆期間（最多 10 秒）遭拒絕，無論此選項為何，動作都會失敗並說明原因。"
+          "notify_refused": "主機休眠時傳送的指令，或正在等待 PlayGuard 確認的指令，會在其動作結束後才收到回覆：此時若遭拒絕，會發出一則通知，下一條被執行的指令會將其清除。若在動作等待回覆期間（最多 10 秒）遭拒絕，無論此選項為何，動作都會失敗並說明原因。",
+          "app_closed_hours": "主機開機且 PlayGuard 依代理的紀錄關閉達此時間時,建立修復項目。0:從不。"
         }
       }
     }
@@ -540,6 +542,12 @@
           "not_applicable": "不適用",
           "not_activated": "未啟用"
         }
+      },
+      "app_last_launch": {
+        "name": "PlayGuard 上次啟動"
+      },
+      "app_last_close": {
+        "name": "PlayGuard 上次關閉"
       }
     },
     "switch": {
@@ -822,6 +830,10 @@
     "bridge_newer_schema": {
       "title": "{name} 使用了較新的協定",
       "description": "{name} 發布的是結構描述 {schema}，而此整合只認得結構描述 {known}。請更新 Boréale 整合：在此之前不會顯示其值。"
+    },
+    "app_closed": {
+      "title": "{name} 上的 PlayGuard 已關閉 {hours} 小時",
+      "description": "{name} 已開機,但 PlayGuard 已有 {hours} 小時未開啟,期間只有它的代理在運作。請在主機上開啟 PlayGuard,讓它恢復完整運作。開啟後此提示會消失;時限可在此整合的選項中設定。"
     }
   },
   "selector": {

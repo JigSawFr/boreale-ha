@@ -57,6 +57,10 @@ CONF_KEEP_VALUES: Final = "keep_values_asleep"
 # A refusal that comes after the order's action returned (the console was
 # asleep, or the order waited for PlayGuard) raises a notification.
 CONF_NOTIFY_REFUSED: Final = "notify_refused"
+# Hours PlayGuard may stay closed on a console that is on before a repair says
+# so (0: never). The agent publishes `console.app_closed` and `app_launched`.
+CONF_APP_CLOSED_HOURS: Final = "app_closed_hours"
+DEFAULT_APP_CLOSED_HOURS: Final = 24
 # What PlayGuard last said it does not publish (in the entry's data, kept
 # across restarts): those entities are not created.
 CONF_UNPUBLISHED: Final = "unpublished"

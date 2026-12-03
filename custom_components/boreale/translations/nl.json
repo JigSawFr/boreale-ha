@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "Het eigen Home Assistant-apparaat van de console vervangen",
           "keep_values_asleep": "De laatste waarden bewaren terwijl de console in de slaapstand staat",
-          "notify_refused": "Een later geweigerde opdracht melden"
+          "notify_refused": "Een later geweigerde opdracht melden",
+          "app_closed_hours": "Waarschuwen als PlayGuard gesloten blijft (uren)"
         },
         "data_description": {
           "take_over_discovery": "Zet de MQTT-discovery van de console uit, zodat de entiteiten er niet dubbel zijn. Uit: de console publiceert weer zijn eigen apparaat.",
           "keep_values_asleep": "Zolang de console niet op de broker is (slaapstand, uit, buiten bereik), blijven de entiteiten tonen wat de console het laatst meldde, en een wijziging aan een bediening wacht op de broker op de console. Uit: alle entiteiten behalve Online zijn dan niet beschikbaar.",
-          "notify_refused": "Een opdracht die wordt verstuurd terwijl de console in de slaapstand staat, of die wacht op de bevestiging van PlayGuard, krijgt pas antwoord nadat de actie is afgelopen: een weigering geeft dan een melding, die de volgende uitgevoerde opdracht weghaalt. Een weigering terwijl de actie op het antwoord wacht (maximaal 10 seconden) laat de actie mislukken, met de reden, ongeacht deze optie."
+          "notify_refused": "Een opdracht die wordt verstuurd terwijl de console in de slaapstand staat, of die wacht op de bevestiging van PlayGuard, krijgt pas antwoord nadat de actie is afgelopen: een weigering geeft dan een melding, die de volgende uitgevoerde opdracht weghaalt. Een weigering terwijl de actie op het antwoord wacht (maximaal 10 seconden) laat de actie mislukken, met de reden, ongeacht deze optie.",
+          "app_closed_hours": "Maakt een reparatie aan als PlayGuard zo lang gesloten is op een console die aanstaat, volgens de agent. 0: nooit."
         }
       }
     }
@@ -540,6 +542,12 @@
           "not_applicable": "Niet van toepassing",
           "not_activated": "Niet geactiveerd"
         }
+      },
+      "app_last_launch": {
+        "name": "PlayGuard laatst geopend"
+      },
+      "app_last_close": {
+        "name": "PlayGuard laatst gesloten"
       }
     },
     "switch": {
@@ -822,6 +830,10 @@
     "bridge_newer_schema": {
       "title": "{name} spreekt een nieuwer protocol",
       "description": "{name} publiceert schema {schema}; deze integratie kent schema {known}. Werk de Boréale-integratie bij: tot dan worden de waarden niet getoond."
+    },
+    "app_closed": {
+      "title": "PlayGuard is al {hours} u gesloten op {name}",
+      "description": "PlayGuard is al {hours} uur niet geopend op {name}, hoewel de console aanstaat: ondertussen werkt alleen de agent. Open PlayGuard op de console zodat het weer volledig werkt. De melding verdwijnt zodra het geopend is; de termijn stel je in bij de opties van deze integratie."
     }
   },
   "selector": {

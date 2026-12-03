@@ -88,12 +88,14 @@
         "data": {
           "take_over_discovery": "取代主机自身的 Home Assistant 设备",
           "keep_values_asleep": "主机休眠时保留最后的值",
-          "notify_refused": "通知稍后被拒绝的指令"
+          "notify_refused": "通知稍后被拒绝的指令",
+          "app_closed_hours": "PlayGuard 长时间关闭时提醒(小时)"
         },
         "data_description": {
           "take_over_discovery": "关闭主机的 MQTT 发现，避免实体出现两次。关闭时：主机会重新发布自己的设备。",
           "keep_values_asleep": "主机不在代理服务器上时（休眠、关机、不在范围内），其实体仍显示主机最后报告的值，对控件所做的更改会在代理服务器上等待主机。关闭时：此期间除“在线”外的所有实体均不可用。",
-          "notify_refused": "主机休眠时发送的指令，或正在等待 PlayGuard 确认的指令，会在其动作结束后才收到答复：此时若被拒绝，会发出一条通知，下一条被执行的指令会将其清除。若在动作等待答复期间（最多 10 秒）被拒绝，无论此选项如何，动作都会失败并说明原因。"
+          "notify_refused": "主机休眠时发送的指令，或正在等待 PlayGuard 确认的指令，会在其动作结束后才收到答复：此时若被拒绝，会发出一条通知，下一条被执行的指令会将其清除。若在动作等待答复期间（最多 10 秒）被拒绝，无论此选项如何，动作都会失败并说明原因。",
+          "app_closed_hours": "主机开机且 PlayGuard 按代理的记录关闭达到此时长时,创建修复项。0:从不。"
         }
       }
     }
@@ -540,6 +542,12 @@
           "not_applicable": "不适用",
           "not_activated": "未启用"
         }
+      },
+      "app_last_launch": {
+        "name": "PlayGuard 上次启动"
+      },
+      "app_last_close": {
+        "name": "PlayGuard 上次关闭"
       }
     },
     "switch": {
@@ -822,6 +830,10 @@
     "bridge_newer_schema": {
       "title": "{name} 使用了更新的协议",
       "description": "{name} 发布的是架构 {schema}，而此集成只认识架构 {known}。请更新 Boréale 集成：在此之前不会显示其值。"
+    },
+    "app_closed": {
+      "title": "{name} 上的 PlayGuard 已关闭 {hours} 小时",
+      "description": "{name} 开机,但 PlayGuard 已有 {hours} 小时未打开,期间只有它的代理在工作。请在主机上打开 PlayGuard,使其恢复完整运行。打开后此提示会消失;时限可在此集成的选项中设置。"
     }
   },
   "selector": {
