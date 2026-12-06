@@ -96,7 +96,7 @@ def _too_deep(doc: Any, depth: int = 0) -> bool:
     while stack:
         item, level = stack.pop()
         if isinstance(item, dict):
-            children = item.values()
+            children: Any = item.values()
         elif isinstance(item, list):
             children = item
         else:
@@ -116,7 +116,10 @@ def _json(payload: str | bytes | bytearray, limit: int = MAX_DOCUMENT) -> dict[s
         return None
     try:
         doc = json.loads(payload)
-    except ValueError, RecursionError:
+    except ValueError:
+        _LOGGER.debug("Not JSON, ignored: %.120s", payload)
+        return None
+    except RecursionError:
         _LOGGER.debug("Not JSON, ignored: %.120s", payload)
         return None
     if not isinstance(doc, dict) or _too_deep(doc):
