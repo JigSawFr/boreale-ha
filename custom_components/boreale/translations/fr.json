@@ -623,6 +623,9 @@
     "no_such_profile": {
       "message": "Aucun profil nommé {profile} n'est enregistré dans PlayGuard."
     },
+    "no_console_targeted": {
+      "message": "Aucune console PlayGuard n'est ciblée : choisissez une console, l'une de ses entités, ou une zone ou une étiquette qui en contient une."
+    },
     "refused": {
       "message": "{name} a refusé cet ordre : {reason}."
     },
@@ -884,10 +887,6 @@
       "name": "Régler les limites",
       "description": "Règle la limite d'un jour, de tous les jours, d'aujourd'hui ou de toute la semaine (1440 = pas de limite).",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        },
         "minutes": {
           "name": "Minutes",
           "description": "0 à 1440 ; 1440 signifie pas de limite."
@@ -906,10 +905,6 @@
       "name": "Mettre à jour les restrictions d'un jour",
       "description": "Règle la limite de jeu d'un jour et le coucher, avec les mêmes champs que l'action Nintendo de Home Assistant. Le coucher est celui de la console, le même chaque jour ; un champ omis reste inchangé.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        },
         "day_of_week": {
           "name": "Jour de la semaine",
           "description": "Le jour dont on règle la limite."
@@ -932,10 +927,6 @@
       "name": "Ajouter du temps",
       "description": "Des minutes en plus aujourd'hui ; la limite habituelle revient demain.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        },
         "minutes": {
           "name": "Minutes",
           "description": "5 à 180."
@@ -946,10 +937,6 @@
       "name": "Appliquer un profil",
       "description": "Applique les limites d'un profil enregistré dans PlayGuard.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        },
         "profile": {
           "name": "Profil",
           "description": "Son nom dans PlayGuard."
@@ -958,52 +945,24 @@
     },
     "stop_today": {
       "name": "Fin du jeu pour aujourd'hui",
-      "description": "0 minute aujourd'hui ; la limite habituelle revient demain.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        }
-      }
+      "description": "0 minute aujourd'hui ; la limite habituelle revient demain."
     },
     "lock_now": {
       "name": "Réactiver le contrôle parental",
-      "description": "Réactive le contrôle parental après un déverrouillage temporaire.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        }
-      }
+      "description": "Réactive le contrôle parental après un déverrouillage temporaire."
     },
     "sync_now": {
       "name": "Synchroniser maintenant",
-      "description": "La console republie tout.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        }
-      }
+      "description": "La console republie tout."
     },
     "request_report": {
       "name": "Demander un rapport de diagnostic",
-      "description": "La console enregistre un rapport sur sa carte SD, et le publie quand Accès à distance le permet (il est alors dans les diagnostics de l'appareil).",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        }
-      }
+      "description": "La console enregistre un rapport sur sa carte SD, et le publie quand Accès à distance le permet (il est alors dans les diagnostics de l'appareil)."
     },
     "get_play_time": {
       "name": "Obtenir le temps de jeu",
       "description": "Renvoie le temps de jeu du jour (par jeu, par compte, le jeu en cours, la limite et ce qu'il en reste, le coucher) ou celui des sept derniers jours.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "La console."
-        },
         "period": {
           "name": "Période",
           "description": "Aujourd'hui, ou les sept derniers jours."

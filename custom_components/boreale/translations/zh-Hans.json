@@ -623,6 +623,9 @@
     "no_such_profile": {
       "message": "PlayGuard 中没有保存名为 {profile} 的配置。"
     },
+    "no_console_targeted": {
+      "message": "未选择任何 PlayGuard 主机：请选择一台主机、其实体，或包含主机的区域或标签。"
+    },
     "refused": {
       "message": "{name} 拒绝了此指令：{reason}。"
     },
@@ -884,10 +887,6 @@
       "name": "设置限制",
       "description": "设置某一天、每天、今天或整周的限制（1440 = 无限制）。",
       "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        },
         "minutes": {
           "name": "分钟",
           "description": "0 至 1440；1440 表示无限制。"
@@ -906,10 +905,6 @@
       "name": "更新某一天的限制",
       "description": "设置某一天的游玩时长上限和就寝时间，字段与 Home Assistant 的 Nintendo 操作相同。就寝时间属于主机，每天相同；省略的字段保持不变。",
       "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        },
         "day_of_week": {
           "name": "星期",
           "description": "要设置上限的日期。"
@@ -932,10 +927,6 @@
       "name": "加时",
       "description": "今天增加的分钟数；明天恢复平常的限制。",
       "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        },
         "minutes": {
           "name": "分钟",
           "description": "5 至 180。"
@@ -946,10 +937,6 @@
       "name": "应用配置",
       "description": "应用 PlayGuard 中保存的配置的限制。",
       "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        },
         "profile": {
           "name": "配置",
           "description": "它在 PlayGuard 中的名称。"
@@ -958,52 +945,24 @@
     },
     "stop_today": {
       "name": "今天停止游玩",
-      "description": "今天设为 0 分钟；明天恢复平常的限制。",
-      "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        }
-      }
+      "description": "今天设为 0 分钟；明天恢复平常的限制。"
     },
     "lock_now": {
       "name": "重新启用家长控制",
-      "description": "暂时解除后重新启用家长控制。",
-      "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        }
-      }
+      "description": "暂时解除后重新启用家长控制。"
     },
     "sync_now": {
       "name": "立即同步",
-      "description": "主机重新发布所有信息。",
-      "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        }
-      }
+      "description": "主机重新发布所有信息。"
     },
     "request_report": {
       "name": "请求诊断报告",
-      "description": "主机将报告保存到 SD 卡，并在远程访问允许时发布（显示在设备的诊断信息中）。",
-      "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        }
-      }
+      "description": "主机将报告保存到 SD 卡，并在远程访问允许时发布（显示在设备的诊断信息中）。"
     },
     "get_play_time": {
       "name": "获取游戏时间",
       "description": "返回今天的游戏时间（每个游戏、每个账户、正在玩的游戏、限制及剩余时间、就寝时间），或最近七天的游戏时间。",
       "fields": {
-        "device_id": {
-          "name": "主机",
-          "description": "目标主机。"
-        },
         "period": {
           "name": "时段",
           "description": "今天，或最近七天。"

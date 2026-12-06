@@ -623,6 +623,9 @@
     "no_such_profile": {
       "message": "Não há nenhum perfil chamado {profile} guardado no PlayGuard."
     },
+    "no_console_targeted": {
+      "message": "Nenhuma consola PlayGuard foi escolhida: escolha uma consola, uma das suas entidades, ou uma área ou etiqueta que contenha uma."
+    },
     "refused": {
       "message": "{name} recusou esta ordem: {reason}."
     },
@@ -884,10 +887,6 @@
       "name": "Definir os limites",
       "description": "Define o limite de um dia, o de todos os dias, o de hoje ou o da semana inteira (1440 = sem limite).",
       "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        },
         "minutes": {
           "name": "Minutos",
           "description": "De 0 a 1440; 1440 significa sem limite."
@@ -906,10 +905,6 @@
       "name": "Atualizar as restrições de um dia",
       "description": "Define o limite de jogo de um dia e a hora de deitar, com os mesmos campos que a ação Nintendo do Home Assistant. A hora de deitar é a da consola, igual todos os dias; um campo omitido fica como está.",
       "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        },
         "day_of_week": {
           "name": "Dia da semana",
           "description": "O dia cujo limite se define."
@@ -932,10 +927,6 @@
       "name": "Adicionar tempo extra",
       "description": "Minutos extra hoje; o limite habitual volta amanhã.",
       "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        },
         "minutes": {
           "name": "Minutos",
           "description": "De 5 a 180."
@@ -946,10 +937,6 @@
       "name": "Aplicar um perfil",
       "description": "Aplica os limites de um perfil guardado no PlayGuard.",
       "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        },
         "profile": {
           "name": "Perfil",
           "description": "O nome no PlayGuard."
@@ -958,52 +945,24 @@
     },
     "stop_today": {
       "name": "Terminar o jogo por hoje",
-      "description": "0 minutos hoje; o limite habitual volta amanhã.",
-      "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        }
-      }
+      "description": "0 minutos hoje; o limite habitual volta amanhã."
     },
     "lock_now": {
       "name": "Reativar o controlo parental",
-      "description": "Reativa o controlo parental após um desbloqueio temporário.",
-      "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        }
-      }
+      "description": "Reativa o controlo parental após um desbloqueio temporário."
     },
     "sync_now": {
       "name": "Sincronizar agora",
-      "description": "A consola volta a publicar tudo.",
-      "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        }
-      }
+      "description": "A consola volta a publicar tudo."
     },
     "request_report": {
       "name": "Pedir um relatório de diagnóstico",
-      "description": "A consola guarda um relatório no cartão SD e publica-o quando o Acesso remoto o permite (fica então nos diagnósticos do dispositivo).",
-      "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        }
-      }
+      "description": "A consola guarda um relatório no cartão SD e publica-o quando o Acesso remoto o permite (fica então nos diagnósticos do dispositivo)."
     },
     "get_play_time": {
       "name": "Obter o tempo de jogo",
       "description": "Devolve o tempo de jogo de hoje (o de cada jogo, o de cada conta, o jogo em curso, o limite e o que resta dele, a hora de dormir) ou o dos últimos sete dias.",
       "fields": {
-        "device_id": {
-          "name": "Consola",
-          "description": "A consola."
-        },
         "period": {
           "name": "Período",
           "description": "Hoje, ou os últimos sete dias."

@@ -562,7 +562,13 @@ de la console, vérifiez donc les automatisations qui utilisaient ceux-là.
 
 ## ⚡ Actions
 
-Chaque action prend l'**appareil** de la console (`device_id`), et envoie un
+Chaque action prend une **cible** : des consoles (appareils), leurs entités, ou
+une zone, un étage ou une étiquette qui en contient (`device_id`, `entity_id`,
+`area_id`, `floor_id`, `label_id`). Elle atteint toutes les consoles désignées,
+donc « 15 minutes pour toutes les consoles » tient en un appel ; une cible qui
+n'en désigne aucune est refusée. Une console qui refuse n'empêche pas d'atteindre
+les autres, et `apply_profile` vérifie le profil sur toutes avant d'en changer
+une. Chaque action envoie un
 ordre retenu : quand la console est en veille, il attend sur le broker et est
 exécuté quand elle sort de veille. Un ordre que la console refuserait est refusé
 aussitôt, avec la raison (mode lecture seule, ordres refusés, écriture du
@@ -591,9 +597,15 @@ elle se termine ; un refus qui arrive plus tard crée une notification (option
 
 ```yaml
 actions:
-  - action: boreale.get_play_time
+  - action: boreale.add_bonus_time
+    target:
+      label_id: consoles_enfants
     data:
+      minutes: 15
+  - action: boreale.get_play_time
+    target:
       device_id: 0123456789abcdef0123456789abcdef
+    data:
       period: week
     response_variable: week
   - action: notify.notify

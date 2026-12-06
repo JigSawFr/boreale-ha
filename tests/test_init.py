@@ -461,7 +461,7 @@ async def test_services(hass: HomeAssistant, setup, mqtt_mock) -> None:
         )
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(DOMAIN, "sync_now", {"device_id": "not-a-device"}, blocking=True)
-    assert err.value.translation_key == "service_device_not_found"
+    assert err.value.translation_key == "no_console_targeted"
     with pytest.raises(probatio.Invalid):  # out of bounds: the schema refuses it
         await hass.services.async_call(
             DOMAIN, "add_bonus_time", {"device_id": device.id, "minutes": 500}, blocking=True

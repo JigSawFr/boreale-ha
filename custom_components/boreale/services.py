@@ -1,18 +1,24 @@
 """Services: the same scalar orders as the entities, with the same bounds;
-and the play time, as a response."""
+and the play time, as a response. Each one takes a target (devices, entities,
+areas, floors, labels) and reaches every PlayGuard console it designates."""
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
+import logging
+from typing import cast
+
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, service
+from homeassistant.util.json import JsonValueType
 import probatio
 
 from . import play
 from .const import DAYS, DOMAIN, WRITE_FREE, WRITE_TIMER
 from .coordinator import PlayGuardConsole
 
-ATTR_DEVICE_ID = "device_id"
 ATTR_MINUTES = "minutes"
 ATTR_DAY = "day"
 ATTR_WEEK = "week"
@@ -23,12 +29,19 @@ ATTR_BEDTIME_START = "bedtime_start"
 ATTR_BEDTIME_END = "bedtime_end"
 ATTR_PERIOD = "period"
 
+_LOGGER = logging.getLogger(__name__)
+
+# The target keys Home Assistant puts in the call's data (`device_id`,
+# `entity_id`, `area_id`, `floor_id`, `label_id`). A call written with the old
+# `device_id` field alone is the same call, so it keeps working.
+_TARGET = dict(cv.TARGET_SERVICE_FIELDS)
+
 _LIMIT = probatio.All(probatio.Coerce(int), probatio.Range(min=0, max=1440))
 
 SET_LIMITS_SCHEMA = probatio.All(
     probatio.Schema(
         {
-            probatio.Required(ATTR_DEVICE_ID): cv.string,
+            **_TARGET,
             probatio.Optional(ATTR_MINUTES): _LIMIT,
             probatio.Optional(ATTR_DAY, default="all"): probatio.In(("all", "today", *DAYS)),
             probatio.Optional(ATTR_WEEK): probatio.All(cv.ensure_list, [_LIMIT], probatio.Length(min=7, max=7)),
@@ -43,7 +56,7 @@ DAY_OF_WEEK = {
 }
 DAILY_RESTRICTIONS_SCHEMA = probatio.Schema(
     {
-        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        **_TARGET,
         probatio.Required(ATTR_DAY_OF_WEEK): probatio.In(tuple(DAY_OF_WEEK)),
         probatio.Optional(ATTR_MAX_PLAY_TIME): _LIMIT,
         probatio.Optional(ATTR_BEDTIME_START): cv.time,
@@ -52,20 +65,20 @@ DAILY_RESTRICTIONS_SCHEMA = probatio.Schema(
 )
 BONUS_SCHEMA = probatio.Schema(
     {
-        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        **_TARGET,
         probatio.Required(ATTR_MINUTES): probatio.All(probatio.Coerce(int), probatio.Range(min=5, max=180)),
     }
 )
 PROFILE_SCHEMA = probatio.Schema(
     {
-        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        **_TARGET,
         probatio.Required(ATTR_PROFILE): probatio.All(cv.string, probatio.Length(min=1, max=32)),
     }
 )
-DEVICE_SCHEMA = probatio.Schema({probatio.Required(ATTR_DEVICE_ID): cv.string})
+DEVICE_SCHEMA = probatio.Schema({**_TARGET})
 PLAY_TIME_SCHEMA = probatio.Schema(
     {
-        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        **_TARGET,
         probatio.Optional(ATTR_PERIOD, default="today"): probatio.In(("today", "week")),
     }
 )
@@ -79,12 +92,36 @@ PRESS = {
 }
 
 
-def _console(hass: HomeAssistant, device_id: str) -> PlayGuardConsole:
-    """The console of a device. Home Assistant refuses, saying why, a device
-    that is not a PlayGuard console's or whose entry is not loaded."""
-    _device, entry = service.async_get_device_and_config_entry(hass, DOMAIN, device_id)
-    console: PlayGuardConsole = entry.runtime_data
-    return console
+async def _consoles(hass: HomeAssistant, call: ServiceCall) -> list[PlayGuardConsole]:
+    """The loaded PlayGuard consoles the call's target designates, whether it
+    names their devices, their entities, or an area, a floor or a label that
+    holds them; what belongs to another integration, or to a Lantern bridge, is
+    left out. A target that designates no console is refused, saying so."""
+    consoles: list[PlayGuardConsole] = []
+    for entry_id in sorted(await service.async_extract_config_entry_ids(call)):
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
+            continue
+        if isinstance(entry.runtime_data, PlayGuardConsole):
+            consoles.append(entry.runtime_data)
+    if not consoles:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_console_targeted")
+    _LOGGER.debug("%s reaches %d console(s): %s", call.service, len(consoles), [c.name for c in consoles])
+    return consoles
+
+
+async def _each(consoles: list[PlayGuardConsole], act: Callable[[PlayGuardConsole], Awaitable[None]]) -> None:
+    """Runs the action on each console: one that refuses does not keep the
+    others from being reached, and the first refusal is raised at the end."""
+    first: HomeAssistantError | None = None
+    for console in consoles:
+        try:
+            await act(console)
+        except HomeAssistantError as err:
+            _LOGGER.warning("%s: %s", console.name, err)
+            first = first or err
+    if first is not None:
+        raise first
 
 
 @callback
@@ -92,54 +129,69 @@ def async_setup_services(hass: HomeAssistant) -> None:
     """Registers the services."""
 
     async def set_limits(call: ServiceCall) -> None:
-        console = _console(hass, call.data[ATTR_DEVICE_ID])
+        consoles = await _consoles(hass, call)
         if ATTR_WEEK in call.data:
-            await console.async_order("limits_week", WRITE_TIMER, ",".join(str(m) for m in call.data[ATTR_WEEK]))
+            value = ",".join(str(m) for m in call.data[ATTR_WEEK])
+            await _each(consoles, lambda console: console.async_order("limits_week", WRITE_TIMER, value))
             return
         day, minutes = call.data[ATTR_DAY], str(call.data[ATTR_MINUTES])
         key = {"all": "limit_uniform", "today": "max_screentime_today"}.get(day, f"limit_{day}")
-        await console.async_order(key, WRITE_TIMER, minutes)
+        await _each(consoles, lambda console: console.async_order(key, WRITE_TIMER, minutes))
 
     async def update_daily_restrictions(call: ServiceCall) -> None:
         # Unlike the native action, an omitted field is left as it is, and the
         # bedtime is the console's one, for every day (it has no per-day bedtime).
-        console = _console(hass, call.data[ATTR_DEVICE_ID])
+        consoles = await _consoles(hass, call)
         start, end = call.data.get(ATTR_BEDTIME_START), call.data.get(ATTR_BEDTIME_END)
         if (start is None) != (end is None):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="bedtime_both")
-        if ATTR_MAX_PLAY_TIME in call.data:
-            day = DAY_OF_WEEK[call.data[ATTR_DAY_OF_WEEK]]
-            await console.async_order(f"limit_{day}", WRITE_TIMER, str(call.data[ATTR_MAX_PLAY_TIME]))
-        if start is not None and end is not None:
-            await console.async_order("bedtime_alarm", WRITE_TIMER, start.strftime("%H:%M"))
-            await console.async_order("bedtime_end_time", WRITE_TIMER, end.strftime("%H:%M"))
-            await console.async_order("bedtime_enabled", WRITE_TIMER, "ON")
+
+        async def apply(console: PlayGuardConsole) -> None:
+            if ATTR_MAX_PLAY_TIME in call.data:
+                day = DAY_OF_WEEK[call.data[ATTR_DAY_OF_WEEK]]
+                await console.async_order(f"limit_{day}", WRITE_TIMER, str(call.data[ATTR_MAX_PLAY_TIME]))
+            if start is not None and end is not None:
+                await console.async_order("bedtime_alarm", WRITE_TIMER, start.strftime("%H:%M"))
+                await console.async_order("bedtime_end_time", WRITE_TIMER, end.strftime("%H:%M"))
+                await console.async_order("bedtime_enabled", WRITE_TIMER, "ON")
+
+        await _each(consoles, apply)
 
     async def add_bonus_time(call: ServiceCall) -> None:
-        console = _console(hass, call.data[ATTR_DEVICE_ID])
-        await console.async_order("add_bonus_time", WRITE_TIMER, str(call.data[ATTR_MINUTES]))
+        minutes = str(call.data[ATTR_MINUTES])
+        await _each(
+            await _consoles(hass, call), lambda console: console.async_order("add_bonus_time", WRITE_TIMER, minutes)
+        )
 
     async def apply_profile(call: ServiceCall) -> None:
-        console = _console(hass, call.data[ATTR_DEVICE_ID])
+        consoles = await _consoles(hass, call)
         profile = call.data[ATTR_PROFILE]
-        known = (console.state or {}).get("profiles")
-        if isinstance(known, list) and profile not in known:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="no_such_profile",
-                translation_placeholders={"profile": profile},
-            )
-        await console.async_order("profile", WRITE_TIMER, profile)
+        # Every console is checked before any is changed: a profile one of them
+        # does not know leaves them all as they were.
+        for console in consoles:
+            known = (console.state or {}).get("profiles")
+            if isinstance(known, list) and profile not in known:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="no_such_profile",
+                    translation_placeholders={"profile": profile},
+                )
+        await _each(consoles, lambda console: console.async_order("profile", WRITE_TIMER, profile))
 
     async def press(call: ServiceCall) -> None:
-        console = _console(hass, call.data[ATTR_DEVICE_ID])
         key, write = PRESS[call.service]
-        await console.async_order(key, write, "PRESS")
+        await _each(await _consoles(hass, call), lambda console: console.async_order(key, write, "PRESS"))
 
     async def get_play_time(call: ServiceCall) -> ServiceResponse:
-        console = _console(hass, call.data[ATTR_DEVICE_ID])
-        summary = play.week(console) if call.data[ATTR_PERIOD] == "week" else play.today(console)
-        return {"console": console.name, **summary}
+        consoles = await _consoles(hass, call)
+        week = call.data[ATTR_PERIOD] == "week"
+        answers: list[JsonValueType] = [
+            {"console": c.name, **(play.week(c) if week else play.today(c))} for c in consoles
+        ]
+        # One console: its answer as it always was; several: one answer each.
+        if len(answers) == 1:
+            return cast("ServiceResponse", answers[0])
+        return {"consoles": answers}
 
     hass.services.async_register(DOMAIN, "set_limits", set_limits, schema=SET_LIMITS_SCHEMA)
     hass.services.async_register(

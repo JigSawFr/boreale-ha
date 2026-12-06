@@ -623,6 +623,9 @@
     "no_such_profile": {
       "message": "PlayGuard에 {profile}(이)라는 이름의 프로필이 저장되어 있지 않습니다."
     },
+    "no_console_targeted": {
+      "message": "대상이 된 PlayGuard 콘솔이 없습니다. 콘솔, 콘솔의 엔티티 또는 콘솔이 있는 영역이나 라벨을 선택하세요."
+    },
     "refused": {
       "message": "{name}이(가) 이 명령을 거부했습니다: {reason}."
     },
@@ -884,10 +887,6 @@
       "name": "제한 설정",
       "description": "하루, 매일, 오늘 또는 한 주 전체의 제한을 설정합니다(1440 = 제한 없음).",
       "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        },
         "minutes": {
           "name": "분",
           "description": "0~1440. 1440은 제한 없음."
@@ -906,10 +905,6 @@
       "name": "하루 제한 업데이트",
       "description": "하루의 플레이 시간 제한과 취침 시간을 설정합니다. 필드는 Home Assistant의 Nintendo 동작과 같습니다. 취침 시간은 본체 전체에 매일 같게 적용되며, 생략한 필드는 그대로 유지됩니다.",
       "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        },
         "day_of_week": {
           "name": "요일",
           "description": "제한을 설정할 요일."
@@ -932,10 +927,6 @@
       "name": "추가 시간 주기",
       "description": "오늘 시간을 추가합니다. 내일은 평소 제한으로 돌아갑니다.",
       "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        },
         "minutes": {
           "name": "분",
           "description": "5~180."
@@ -946,10 +937,6 @@
       "name": "프로필 적용",
       "description": "PlayGuard에 저장된 프로필의 제한을 적용합니다.",
       "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        },
         "profile": {
           "name": "프로필",
           "description": "PlayGuard에서의 이름."
@@ -958,52 +945,24 @@
     },
     "stop_today": {
       "name": "오늘 플레이 종료",
-      "description": "오늘은 0분으로 합니다. 내일은 평소 제한으로 돌아갑니다.",
-      "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        }
-      }
+      "description": "오늘은 0분으로 합니다. 내일은 평소 제한으로 돌아갑니다."
     },
     "lock_now": {
       "name": "자녀 보호 기능 다시 켜기",
-      "description": "일시 해제 후 자녀 보호 기능을 다시 켭니다.",
-      "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        }
-      }
+      "description": "일시 해제 후 자녀 보호 기능을 다시 켭니다."
     },
     "sync_now": {
       "name": "지금 동기화",
-      "description": "본체가 모든 정보를 다시 게시합니다.",
-      "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        }
-      }
+      "description": "본체가 모든 정보를 다시 게시합니다."
     },
     "request_report": {
       "name": "진단 보고서 요청",
-      "description": "본체가 SD 카드에 보고서를 저장하고, 원격 접속에서 허용하면 게시합니다(기기의 진단 정보에 표시됨).",
-      "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        }
-      }
+      "description": "본체가 SD 카드에 보고서를 저장하고, 원격 접속에서 허용하면 게시합니다(기기의 진단 정보에 표시됨)."
     },
     "get_play_time": {
       "name": "플레이 시간 가져오기",
       "description": "오늘의 플레이 시간(게임별, 계정별, 플레이 중인 게임, 제한과 남은 시간, 취침 시간) 또는 최근 7일간의 플레이 시간을 반환합니다.",
       "fields": {
-        "device_id": {
-          "name": "본체",
-          "description": "대상 본체."
-        },
         "period": {
           "name": "기간",
           "description": "오늘 또는 최근 7일."

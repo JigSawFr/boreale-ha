@@ -530,7 +530,13 @@ automations that used those.
 
 ## ⚡ Actions
 
-Each action takes the console's **device** (`device_id`), and sends a retained
+Each action takes a **target**: consoles (devices), their entities, or an area,
+floor or label that holds consoles (`device_id`, `entity_id`, `area_id`,
+`floor_id`, `label_id`). It reaches every console the target designates, so
+*15 minutes for every console* is one call; a target that designates none is
+refused. A console that refuses does not keep the others from being reached,
+and `apply_profile` checks the profile on all of them before changing any. Each
+action sends a retained
 order: when the console is asleep, it waits on the broker and is carried out
 when the console wakes up. An order the console would refuse is refused at
 once, with the reason (read-only mode, orders refused, timer writes off, an
@@ -553,13 +559,19 @@ raises a notification (option *Notify an order refused later*).
 | `boreale.lock_now` | | Turns parental controls back on after a temporary unlock. |
 | `boreale.sync_now` | | The console publishes everything again. |
 | `boreale.request_report` | | The console saves a diagnostic report on its SD card, and publishes it when *Remote access* allows it (then in the device's diagnostics). |
-| `boreale.get_play_time` | `period` (`today`, the default, or `week`) | Returns the play time as the action's response (*Response variable* in a script): today's (`date`, `minutes`, `games` with each one's `app_id`, `name`, `minutes`, `accounts`, `now_playing`, `limit_minutes`, `remaining_minutes`, `extra_minutes`, `blocked`, `blocked_by`, `bedtime`, `parental_controls`, `homebrew_minutes`, `activity`), or the last seven days' (`days`, `minutes`, `homebrew_minutes`, `games` with each one's `per_day`, `accounts`); the games come most played first. Sends nothing to the console. |
+| `boreale.get_play_time` | `period` (`today`, the default, or `week`) | Returns the play time as the action's response (*Response variable* in a script; for several consoles, `consoles` holds one answer each): today's (`date`, `minutes`, `games` with each one's `app_id`, `name`, `minutes`, `accounts`, `now_playing`, `limit_minutes`, `remaining_minutes`, `extra_minutes`, `blocked`, `blocked_by`, `bedtime`, `parental_controls`, `homebrew_minutes`, `activity`), or the last seven days' (`days`, `minutes`, `homebrew_minutes`, `games` with each one's `per_day`, `accounts`); the games come most played first. Sends nothing to the console. |
 
 ```yaml
 actions:
-  - action: boreale.get_play_time
+  - action: boreale.add_bonus_time
+    target:
+      label_id: kids_consoles
     data:
+      minutes: 15
+  - action: boreale.get_play_time
+    target:
       device_id: 0123456789abcdef0123456789abcdef
+    data:
       period: week
     response_variable: week
   - action: notify.notify
