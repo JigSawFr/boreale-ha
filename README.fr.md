@@ -1212,6 +1212,14 @@ signale), un champ inconnu est ignoré. Le contrat est le
 [`docs/sync-protocol.md`](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md)
 de PlayGuard (en anglais).
 
+**Ce que le broker protège.** Quiconque peut publier sur les topics d'une
+console peut lui envoyer un ordre ou inventer son état : c'est le broker qui
+décide qui le peut. Refuser les clients anonymes, passer par TLS, laisser Home
+Assistant n'écrire que les ordres `…/set` et sa version, et la console que son
+propre arbre. Un `acl_file` Mosquitto prêt à copier est dans
+[Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md)
+(en anglais).
+
 ## 🤝 Aide, sécurité et contribution
 
 - Un problème avec l'intégration : [Obtenir de l'aide](https://github.com/JigSawFr/boreale-ha/blob/main/.github/SUPPORT.md) (en
