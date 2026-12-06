@@ -1,7 +1,5 @@
 set_limits:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
   fields:
@@ -33,8 +31,6 @@ set_limits:
 
 update_daily_restrictions:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
   fields:
@@ -67,8 +63,6 @@ update_daily_restrictions:
 
 add_bonus_time:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
   fields:
@@ -84,8 +78,6 @@ add_bonus_time:
 
 apply_profile:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
   fields:
@@ -96,36 +88,26 @@ apply_profile:
 
 stop_today:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
 
 lock_now:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
 
 sync_now:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
 
 request_report:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
 
 get_play_time:
   target:
-    device:
-      integration: boreale
     entity:
       integration: boreale
   fields:
