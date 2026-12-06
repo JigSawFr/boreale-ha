@@ -101,7 +101,7 @@ publie elle-même la découverte MQTT de Home Assistant. L'intégration ajoute :
   et Brésil), russe, chinois (simplifié et traditionnel), avec les libellés de
   la console.
 - Des **réparations** quand vous devez agir (un réglage de la console qui
-  refuse les ordres compris), des **diagnostics** avec le dernier état de la
+  refuse les ordres compris ; chacune renvoie à son [explication](https://ha.boreale.dev/fr/repairs/), dans la langue de Home Assistant), des **diagnostics** avec le dernier état de la
   console et son dernier rapport de diagnostic, l'état de PlayShelf quand il est annoncé, sans les noms (sur l'entrée et
   sur l'appareil), et les événements de la console dans le **journal**.
 - Des **blueprints**, des automatisations toutes prêtes : temps écoulé ou

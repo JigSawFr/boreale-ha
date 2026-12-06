@@ -69,6 +69,7 @@ from .const import (
     tree_prefix,
     tree_topic,
 )
+from .docs import learn_more
 from .entities import ENTITIES, dig, is_published, release_of
 from .reasons import inactive_keys
 
@@ -850,6 +851,7 @@ class PlayGuardConsole:
             is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
             translation_key="functions_back",
+            learn_more_url=learn_more(self.hass, "functions_back"),
             translation_placeholders={"name": self.name, "entities": ", ".join(names)},
             data={"entry_id": self.entry.entry_id},
         )
@@ -909,6 +911,7 @@ class PlayGuardConsole:
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="newer_schema",
+                learn_more_url=learn_more(self.hass, "newer_schema"),
                 translation_placeholders={
                     "name": self.name,
                     "schema": str(max(self._newer.values())),
@@ -941,6 +944,7 @@ class PlayGuardConsole:
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="agent_version",
+                learn_more_url=learn_more(self.hass, "agent_version"),
                 translation_placeholders={"name": self.name, "app": app, "agent": agent},
             )
         else:
@@ -976,6 +980,7 @@ class PlayGuardConsole:
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key="app_closed",
+            learn_more_url=learn_more(self.hass, "app_closed"),
             translation_placeholders={"name": self.name, "hours": str(away)},
         )
 
@@ -996,6 +1001,7 @@ class PlayGuardConsole:
                     is_fixable=True,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="native_discovery",
+                    learn_more_url=learn_more(self.hass, "native_discovery"),
                     translation_placeholders={"name": self.name},
                     data={"entry_id": self.entry.entry_id},
                 )
@@ -1154,6 +1160,7 @@ class PlayGuardConsole:
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key=f"refused_{reason}",
+            learn_more_url=learn_more(self.hass, f"refused_{reason}"),
             translation_placeholders={"name": self.name},
         )
 

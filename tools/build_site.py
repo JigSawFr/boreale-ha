@@ -65,7 +65,7 @@ MARKETPLACE = (
 )
 
 # The pages other than 404.html, by their path under each language's folder.
-PAGES = {"": "home.html", "legal/": "legal.html"}
+PAGES = {"": "home.html", "repairs/": "repairs.html", "legal/": "legal.html"}
 
 
 def fetch(url: str) -> object:
@@ -129,6 +129,65 @@ def structured(language: str, catalog: dict, latest: dict) -> str:
     return f'<script type="application/ld+json">{text}</script>'
 
 
+# The repairs page's sections: the integration's own repairs, as its
+# translations say them (custom_components/boreale/translations), so that the
+# page and Home Assistant never differ. A repair's `learn_more_url` leads to
+# `repairs/#<its translation key>`. `taken_over` and `taken_over_installed`
+# are one section: the second says more.
+REPAIRS = ROOT / "custom_components" / "boreale" / "translations"
+# What Home Assistant fills a repair's placeholders with, written as examples.
+EXAMPLES = {
+    "name": "Salon",
+    "source": "games",
+    "app": "1.4.0",
+    "agent": "1.3.0",
+    "hours": "6",
+    "schema": "2",
+    "known": "1",
+    "legacy": "playguard",
+    "entities": "…",
+}
+
+
+def repair_text(issue: dict) -> tuple[str, str]:
+    """A repair's title and description, those of its fix flow's first step when it has one."""
+    if "fix_flow" in issue:
+        step = next(iter(issue["fix_flow"]["step"].values()))
+        return issue["title"], step["description"]
+    return issue["title"], issue["description"]
+
+
+def example(text: str) -> str:
+    for key, value in EXAMPLES.items():
+        text = text.replace("{" + key + "}", value)
+    return text
+
+
+def inline(text: str) -> str:
+    """Escapes a description and writes its `*emphasis*` as <em>."""
+    parts = html.escape(text, quote=False).split("*")
+    return "".join(f"<em>{p}</em>" if i % 2 else p for i, p in enumerate(parts))
+
+
+def repairs(language: str) -> str:
+    """The repairs page's sections, in a language (its translation file, the base language's, English)."""
+    names = [language, language.split("-")[0], "en"]
+    names.insert(0, {"en-US": "en"}.get(language, language))
+    path = next(REPAIRS / f"{n}.json" for n in names if (REPAIRS / f"{n}.json").exists())
+    issues = json.loads(path.read_text(encoding="utf-8"))["issues"]
+    sections = []
+    for key, issue in issues.items():
+        if key == "taken_over":  # the same title and text as taken_over_installed, with less
+            continue
+        title, text = repair_text(issue)
+        paragraphs = "\n      ".join(f"<p>{inline(example(p))}</p>" for p in text.split("\n\n"))
+        sections.append(
+            f'<section id="{"taken_over" if key == "taken_over_installed" else key}">\n'
+            f"      <h2>{inline(example(title))}</h2>\n      {paragraphs}\n    </section>"
+        )
+    return "\n    ".join(sections)
+
+
 def header(language: str, catalog: dict, root: str, path: str, latest: dict) -> str:
     """The header: the site's own wordmark, Boréale for HA, with its mark
     (PlayGuard's Play<b>Guard</b>), opening the menu of Boréale's sites; the
@@ -163,7 +222,16 @@ def footer(language: str, catalog: dict, root: str) -> str:
         language,
         catalog,
         root,
-        columns=[("Boréale for HA", [("GitHub", github), (catalog["footer_issues"], f"{github}/issues")])],
+        columns=[
+            (
+                "Boréale for HA",
+                [
+                    ("GitHub", github),
+                    (catalog["footer_issues"], f"{github}/issues"),
+                    (catalog["footer_repairs"], f"{home}repairs/"),
+                ],
+            )
+        ],
         legal=(catalog["footer_legal"], f"{home}legal/"),
         brand=f'<img src="{root}assets/marks/{HA.key}.svg" alt="" width="20" height="20"> <strong>Boréale for Home Assistant</strong>',
         about=[catalog["footer_made"]],
@@ -238,6 +306,7 @@ def page(
     values.update(root=root, site=SITE_URL, url=url, title=title)
     values["audience"] = HA.audience(root)
     values["jsonld"] = structured(language, catalog, latest)
+    values["repairs"] = repairs(language) if path == "repairs/" else ""
     values["hero"] = fill(hero, values)
     values["body"] = fill(body, values)
     return HA.links_out(fill((SITE / "template.html").read_text(encoding="utf-8"), values))

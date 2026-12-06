@@ -30,6 +30,13 @@ here. After a clone: `git submodule update --init`.
   console's card on a Home Assistant dashboard drawn beside it, `.panel` in
   `site.css`, its texts `mock_*` and fictional names), then the features,
   the three install steps, the move from PlayGuard and the promise;
+  `repairs.html`: `repairs/`, one section per repair the integration raises,
+  written by the build from the integration's own translations
+  (`custom_components/boreale/translations/`, placeholders given example
+  values), so the page and Home Assistant say the same; each repair's
+  `learn_more_url` (`docs.py`) leads to `repairs/#<its translation key>`, in
+  Home Assistant's language. A new repair needs its `learn_more_url`
+  (`tests/test_docs.py` checks);
   `legal.html`: `legal/`, the privacy and legal notice, written in French
   (each other language says it is a translation); `lost.html`: `404.html`.
 - `i18n/<language>.json`: each `{{key}}`'s text, English in `en-US.json`.
