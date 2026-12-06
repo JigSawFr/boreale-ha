@@ -406,3 +406,15 @@ async def test_scan_lists_a_console_without_playguard(hass: HomeAssistant, mqtt_
     labels = dict(_choices(result))
     assert CONSOLE_ID in labels and other in labels
     assert "Switch de Léa" in labels[CONSOLE_ID] and "Chambre" in labels[other]
+
+
+def test_a_discovered_state_over_the_cap_or_too_deep_is_not_read() -> None:
+    from custom_components.boreale.config_flow import _state
+    from custom_components.boreale.coordinator import MAX_DEPTH, MAX_DOCUMENT
+
+    assert _state(json.dumps({"schema": 1})) == {"schema": 1}
+    assert _state(json.dumps({"schema": 1, "pad": "x" * MAX_DOCUMENT})) is None
+    deep: dict = {"schema": 1}
+    for _ in range(MAX_DEPTH + 1):
+        deep = {"schema": 1, "in": deep}
+    assert _state(json.dumps(deep)) is None

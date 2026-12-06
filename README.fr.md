@@ -737,6 +737,7 @@ lists:
 Rien n'est interrogé : une console pousse par MQTT, et Home Assistant ne fait
 qu'écouter. (Le pont Lantern fait exception : il est lu toutes les 60 secondes en
 HTTP.)
+Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop imbriqué est ignoré, le dernier bon reste ; voir [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
 
 - La console publie son **état** quand il change, et toutes les `poll_s`
   secondes pour un horodatage frais (30 par défaut, de 10 à 300, dans son

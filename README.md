@@ -697,6 +697,8 @@ lists:
 
 Nothing is polled: a console pushes over MQTT, and Home Assistant only
 listens. (A Lantern bridge pushes its state the same way, every 30 seconds.)
+A document that is too big (over 256 KiB, 1 MiB for the games list) or nested
+too deep is ignored, the last good one stays; see [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
 
 - The console publishes its **state** when it changes, and every `poll_s`
   seconds for a fresh time stamp (30 by default, 10 to 300, in its

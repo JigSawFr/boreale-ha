@@ -97,6 +97,16 @@ Notes:
   Assistant*) and Home Assistant's MQTT integration; a self-signed certificate must be trusted by
   both.
 
+## What Home Assistant refuses to read
+
+Whoever can publish on the broker can send Home Assistant a huge or deeply
+nested document. The integration ignores, without an error, any retained
+document over 256 KiB (1 MiB for `games`) or nested deeper than 32 levels,
+and does the same for a Lantern bridge's `state` and for the state it finds
+during discovery; a bridge's `event` line is capped at 16 KiB. The last good
+state stays; the log (Debug) says why one was skipped. Keep the ACL above
+for the rest: a cap is a safety net, not access control.
+
 ## Check
 
 Use a made-up topic, so that a wrong ACL cannot hurt: Home Assistant's user must not write

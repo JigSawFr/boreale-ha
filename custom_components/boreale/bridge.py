@@ -32,6 +32,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 
 from .const import CONF_BRIDGE_ID, CONF_BRIDGE_PREFIX, DEFAULT_BRIDGE_PREFIX, DOMAIN
+from .coordinator import MAX_DOCUMENT, _json
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,17 +41,15 @@ type BridgeConfigEntry = ConfigEntry[BridgeHub]
 SCHEMA = 1
 STATUSES = ["ok", "warn", "fail"]
 GONE_AFTER = 600  # seconds without the bridge before a repair says so (a restart is not worth one)
+MAX_EVENT = 16 * 1024  # bytes a journal line may weigh (one line is a few hundred) before it is skipped
 REPEATED_AFTER = 3  # invalid states in a row before the log says so at Warning (one is noise)
 RESCAN = "rescan"  # the kind of the repair that asks the bridge to read its sources again
 
 
 def parse_state(payload: str | bytes | bytearray) -> dict[str, Any] | None:
     """A bridge's state document of a schema this reads, else None."""
-    try:
-        doc = json.loads(payload) if payload else None
-    except ValueError:
-        return None
-    if not isinstance(doc, dict) or not isinstance(doc.get("schema"), int) or isinstance(doc["schema"], bool):
+    doc = _json(payload)  # one cap and one depth for every reader, as for a console
+    if doc is None or not isinstance(doc.get("schema"), int) or isinstance(doc["schema"], bool):
         return None
     return doc if 1 <= doc["schema"] <= SCHEMA else None
 
@@ -72,22 +71,23 @@ def bridge_of(topic: str, payload: str | bytes | bytearray) -> tuple[str, str, s
 
 def newer_schema(payload: str | bytes | bytearray) -> int | None:
     """The schema of a state document this version does not read yet, else None."""
-    try:
-        doc = json.loads(payload) if payload else None
-    except ValueError:
-        return None
-    schema = doc.get("schema") if isinstance(doc, dict) else None
+    doc = _json(payload)
+    schema = doc.get("schema") if doc is not None else None
     return schema if isinstance(schema, int) and not isinstance(schema, bool) and schema > SCHEMA else None
 
 
 def state_problem(payload: str | bytes | bytearray) -> str:
     """Why a state document is not read, in a few words (for the log; never the payload itself)."""
+    if len(payload) > MAX_DOCUMENT:
+        return "too large"
     try:
         doc = json.loads(payload) if payload else None
-    except ValueError:
+    except ValueError, RecursionError:
         return "not JSON"
     if not isinstance(doc, dict):
         return "empty" if not payload else "not a JSON object"
+    if _json(payload) is None:
+        return "too large or nested too deep"
     schema = doc.get("schema")
     if not isinstance(schema, int) or isinstance(schema, bool):
         return "no integer schema"
@@ -159,11 +159,8 @@ class BridgeHub:
     @callback
     def _on_event(self, message: ReceiveMessage) -> None:
         """A journal line: schema 1 and a known shape, else skipped (a newer schema is not guessed at)."""
-        try:
-            doc = json.loads(message.payload)
-        except ValueError:
-            return
-        if not isinstance(doc, dict) or doc.get("schema") != SCHEMA or not isinstance(doc.get("kind"), str):
+        doc = _json(message.payload, MAX_EVENT)
+        if doc is None or doc.get("schema") != SCHEMA or not isinstance(doc.get("kind"), str):
             return
         data = {k: doc[k] for k in ("subject", "detail", "ts") if isinstance(doc.get(k), (str, int))}
         for listener in list(self._event_listeners):
