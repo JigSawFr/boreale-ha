@@ -1238,6 +1238,13 @@ propre arbre. Un `acl_file` Mosquitto prêt à copier est dans
 [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md)
 (en anglais).
 
+**Les documents sont bornés.** Un document retenu de plus de 256 Kio (1 Mio pour
+la liste des jeux, la seule qui grandit avec la bibliothèque) ou imbriqué sur
+plus de 32 niveaux n'est pas lu : l'intégration garde le dernier bon et écrit
+un avertissement dans le journal la première fois (ensuite en debug), pour
+qu'un client du broker qui déraille ne puisse pas épuiser la mémoire de Home
+Assistant. Les documents d'une console sont très en dessous des deux limites.
+
 ## 🤝 Aide, sécurité et contribution
 
 - Un problème avec l'intégration : [Obtenir de l'aide](https://github.com/JigSawFr/boreale-ha/blob/main/.github/SUPPORT.md) (en
