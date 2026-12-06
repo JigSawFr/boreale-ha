@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from typing import Any
 
 from homeassistant.components import mqtt
@@ -54,6 +53,7 @@ from .const import (
     tree_prefix,
     tree_topic,
 )
+from .coordinator import _json
 
 # How long a flow waits for the console's state on the broker. Retained, it
 # comes at once when the console ever published, even asleep.
@@ -89,11 +89,8 @@ def _valid_prefix(prefix: str, console_id: str) -> bool:
 
 def _state(payload: str | bytes | bytearray) -> dict[str, Any] | None:
     """A PlayGuard state document, else None."""
-    try:
-        doc = json.loads(payload) if payload else None
-    except ValueError:
-        return None
-    return doc if isinstance(doc, dict) and "schema" in doc else None
+    doc = _json(payload)  # capped in size and depth, as every reader of the broker
+    return doc if doc is not None and "schema" in doc else None
 
 
 def _where(topic: str) -> tuple[str, str, int] | None:

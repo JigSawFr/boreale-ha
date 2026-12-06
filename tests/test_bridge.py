@@ -24,7 +24,14 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.boreale.bridge import GONE_AFTER, bridge_of, newer_schema, parse_state, state_problem
+from custom_components.boreale.bridge import (
+    GONE_AFTER,
+    MAX_EVENT,
+    bridge_of,
+    newer_schema,
+    parse_state,
+    state_problem,
+)
 from custom_components.boreale.const import (
     CONF_BRIDGE_ID,
     CONF_BRIDGE_PREFIX,
@@ -33,6 +40,7 @@ from custom_components.boreale.const import (
     DOMAIN,
     KIND_BRIDGE,
 )
+from custom_components.boreale.coordinator import MAX_DEPTH, MAX_DOCUMENT
 from custom_components.boreale.diagnostics import async_get_config_entry_diagnostics
 
 from .conftest import start_console_flow  # noqa: F401  (the console path is tested in test_config_flow)
@@ -461,3 +469,42 @@ async def test_the_problems_are_counted_and_each_journal_line_is_an_event(hass: 
 async def test_an_older_bridge_without_a_count_leaves_the_sensor_unknown(hass: HomeAssistant, mqtt_mock) -> None:
     await _set_up(hass, mqtt_mock)
     assert _state(hass, "sensor", "problems").state == "unknown"
+
+
+def _deep(levels: int) -> dict[str, Any]:
+    doc: dict[str, Any] = {"schema": 1}
+    for _ in range(levels):
+        doc = {"schema": 1, "in": doc}
+    return doc
+
+
+def test_a_state_over_the_cap_or_too_deep_is_not_read() -> None:
+    padded = json.dumps({**STATE, "pad": "x" * MAX_DOCUMENT})
+    deep = json.dumps(_deep(MAX_DEPTH + 1))
+    for bad in (padded, deep):
+        assert parse_state(bad) is None
+        assert bridge_of(f"{BASE}/state", bad) is None
+        assert newer_schema(bad) is None
+    assert state_problem(padded) == "too large"
+    assert state_problem(deep) == "too large or nested too deep"
+    assert parse_state(json.dumps(_deep(MAX_DEPTH - 2))) is not None
+
+
+async def test_a_state_over_the_cap_leaves_the_last_one_and_is_logged(hass: HomeAssistant, mqtt_mock, caplog) -> None:
+    caplog.set_level(logging.DEBUG, logger="custom_components.boreale.bridge")
+    await _set_up(hass, mqtt_mock, STATE)
+    _publish(hass, "state", json.dumps({**STATE, "status": "fail", "pad": "x" * MAX_DOCUMENT}))
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "status").state == "ok"
+    assert "too large" in caplog.text
+
+
+async def test_a_journal_line_over_the_cap_is_not_an_event(hass: HomeAssistant, mqtt_mock) -> None:
+    await _set_up(hass, mqtt_mock, STATE)
+    line = {"schema": 1, "ts": 1_000_100, "kind": "source_down", "subject": "shop", "detail": "x" * MAX_EVENT}
+    _publish(hass, "event", line)
+    await hass.async_block_till_done()
+    assert _state(hass, "event", "journal").state == "unknown"
+    _publish(hass, "event", {**line, "detail": "gone"})
+    await hass.async_block_till_done()
+    assert _state(hass, "event", "journal").state != "unknown"
