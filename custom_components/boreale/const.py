@@ -106,6 +106,13 @@ SHELF_EVENT_TYPES: Final = ("download_finished", "download_failed", "queue_empty
 # the broker: refused, the action fails, saying why; no answer by then (or
 # waiting for PlayGuard), the order stays on the broker and the action returns.
 ORDER_TIMEOUT: Final = 10.0
+# The pace of orders (an automation that loops would flood the broker and the
+# console): the same value again within ORDER_DUPLICATE_WINDOW seconds is dropped
+# (not for a one-shot order, which adds up), and a key takes at most ORDER_BURST
+# orders per ORDER_WINDOW seconds, the next ones being refused.
+ORDER_DUPLICATE_WINDOW: Final = 1.0
+ORDER_WINDOW: Final = 10.0
+ORDER_BURST: Final = 5
 # The orders that carry the time they were sent at (an envelope, `schema` 1):
 # a one-shot order retained on the broker while the console was away must not
 # be carried out days later, so the agent drops one older than its delay

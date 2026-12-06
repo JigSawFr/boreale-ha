@@ -52,8 +52,11 @@ from .const import (
     MODULE,
     NATIVE_STATES_MAX,
     ONE_SHOT_ORDERS,
+    ORDER_BURST,
+    ORDER_DUPLICATE_WINDOW,
     ORDER_SCHEMA,
     ORDER_TIMEOUT,
+    ORDER_WINDOW,
     PLAYSHELF,
     PUBLISH_HARDWARE,
     PUBLISH_SERIAL,
@@ -102,6 +105,11 @@ def order_time() -> float:
     return dt_util.utcnow().timestamp()
 
 
+def order_clock() -> float:
+    """Monotonic seconds: the pace of orders."""
+    return time.monotonic()
+
+
 class PlayGuardConsole:
     """The console behind one config entry."""
 
@@ -142,6 +150,7 @@ class PlayGuardConsole:
         self._event_listeners: list[Callable[[dict[str, Any]], None]] = []
         self._shelf_event_listeners: list[Callable[[dict[str, Any]], None]] = []
         # The orders whose action waits for the console's answer: (order, payload, answer).
+        self._order_log: dict[str, list[tuple[str, float]]] = {}  # key -> (payload, when sent) of the last orders
         self._waiters: list[tuple[str, str, asyncio.Future[dict[str, Any] | None]]] = []
         self._unsubscribe: list[CALLBACK_TYPE] = []
         self._statistics_timer: CALLBACK_TYPE | None = None
@@ -996,6 +1005,33 @@ class PlayGuardConsole:
         for PlayGuard, or no answer in time: the action returns (the order
         waits on the broker; a later refusal raises a notification)."""
         self.check_order(key, write, payload)
+        now = order_clock()
+        sent = [(p, t) for p, t in self._order_log.get(key, []) if now - t < ORDER_WINDOW]
+        if (
+            sent
+            and sent[-1][0] == payload
+            and now - sent[-1][1] < ORDER_DUPLICATE_WINDOW
+            and key not in ONE_SHOT_ORDERS
+        ):
+            _LOGGER.info(
+                "%s: order %s %s dropped: identical to the last one, sent %.2f s ago",
+                self.base,
+                key,
+                payload,
+                now - sent[-1][1],
+            )
+            return
+        if len(sent) >= ORDER_BURST:
+            _LOGGER.warning(
+                "%s: order %s %s refused: %d orders in %.0f s, too fast (an automation looping?)",
+                self.base,
+                key,
+                payload,
+                len(sent),
+                ORDER_WINDOW,
+            )
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="orders_too_fast")
+        self._order_log[key] = [*sent, (payload, now)]
         if self.online is not True:
             await self.async_send(key, payload)
             return

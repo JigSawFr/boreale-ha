@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "De console weigert opdrachten (Toegang op afstand › Ontvangen opdrachten)."
     },
+    "orders_too_fast": {
+      "message": "Deze instelling is zojuist gewijzigd: wacht een seconde voordat je hem opnieuw wijzigt (loopt er een automatisering in een lus?)."
+    },
     "timer_writes_disabled": {
       "message": "Opdrachten mogen de speeltijdtimer niet wijzigen: zet op de console Toegang op afstand › Opdrachten mogen de speeltijdtimer wijzigen aan."
     },

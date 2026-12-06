@@ -536,6 +536,11 @@ when the console wakes up. An order the console would refuse is refused at
 once, with the reason (read-only mode, orders refused, timer writes off, an
 unknown profile, a device that is not a loaded PlayGuard console).
 
+An automation that loops cannot flood the broker and the console: the same value
+sent again within a second is ignored (except bonus time, which adds up), and a
+setting takes at most 5 orders in 10 seconds, the next ones failing with "This
+setting just changed: wait a second…" (and a warning in the log).
+
 While the console is online, the action (and a change made to an entity)
 waits up to 10 seconds for its answer. Refused, it fails with the console's
 reason (*Salon refused this order: the bedtime alarm is off.*), shown under the

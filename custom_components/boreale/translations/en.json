@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "The console refuses orders (Remote access › Orders received)."
     },
+    "orders_too_fast": {
+      "message": "This setting just changed: wait a second before changing it again (is an automation looping?)."
+    },
     "timer_writes_disabled": {
       "message": "Orders may not change the play timer: turn on Remote access › Orders may change the play timer on the console."
     },
