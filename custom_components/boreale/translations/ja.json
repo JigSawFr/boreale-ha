@@ -626,6 +626,9 @@
     "no_such_profile": {
       "message": "PlayGuard に {profile} という名前のプリセットは保存されていません。"
     },
+    "no_console_targeted": {
+      "message": "PlayGuard のゲーム機が対象になっていません。ゲーム機、そのエンティティ、またはゲーム機を含むエリアやラベルを選んでください。"
+    },
     "refused": {
       "message": "{name} がこの指示を拒否しました：{reason}。"
     },
@@ -887,10 +890,6 @@
       "name": "上限を設定",
       "description": "1日分、毎日、今日、または1週間分の上限を設定します（1440 = 制限なし）。",
       "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        },
         "minutes": {
           "name": "分",
           "description": "0〜1440。1440 は制限なし。"
@@ -909,10 +908,6 @@
       "name": "1日の制限を更新",
       "description": "1日のプレイ時間の上限と就寝時間を設定します。項目はHome AssistantのNintendoアクションと同じです。就寝時間は本体共通で毎日同じです。省略した項目は変更されません。",
       "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        },
         "day_of_week": {
           "name": "曜日",
           "description": "上限を設定する曜日。"
@@ -935,10 +930,6 @@
       "name": "時間を延長",
       "description": "今日だけ時間を延長します。明日はいつもの上限に戻ります。",
       "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        },
         "minutes": {
           "name": "分",
           "description": "5〜180。"
@@ -949,10 +940,6 @@
       "name": "プリセットを適用",
       "description": "PlayGuard に保存したプリセットの上限を適用します。",
       "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        },
         "profile": {
           "name": "プリセット",
           "description": "PlayGuard での名前。"
@@ -961,52 +948,24 @@
     },
     "stop_today": {
       "name": "今日のプレイを終了",
-      "description": "今日は0分にします。明日はいつもの上限に戻ります。",
-      "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        }
-      }
+      "description": "今日は0分にします。明日はいつもの上限に戻ります。"
     },
     "lock_now": {
       "name": "みまもり設定を再び有効にする",
-      "description": "一時解除の後、みまもり設定を再び有効にします。",
-      "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        }
-      }
+      "description": "一時解除の後、みまもり設定を再び有効にします。"
     },
     "sync_now": {
       "name": "今すぐ同期",
-      "description": "本体がすべての情報を再送信します。",
-      "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        }
-      }
+      "description": "本体がすべての情報を再送信します。"
     },
     "request_report": {
       "name": "診断レポートを要求",
-      "description": "本体が SDカードにレポートを保存し、リモートアクセスで許可されていれば送信します（デバイスの診断情報に表示されます）。",
-      "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        }
-      }
+      "description": "本体が SDカードにレポートを保存し、リモートアクセスで許可されていれば送信します（デバイスの診断情報に表示されます）。"
     },
     "get_play_time": {
       "name": "プレイ時間を取得",
       "description": "今日のプレイ時間（ソフトごと、アカウントごと、プレイ中のソフト、上限と残り時間、おやすみアラーム）または過去7日間のプレイ時間を返します。",
       "fields": {
-        "device_id": {
-          "name": "本体",
-          "description": "対象の本体。"
-        },
         "period": {
           "name": "期間",
           "description": "今日、または過去7日間。"

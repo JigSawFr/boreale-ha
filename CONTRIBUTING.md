@@ -67,6 +67,11 @@ python scripts/package.py                             # dist/boreale.zip, as a r
 the HACS action (the checks of the catalog the Marketplace reads), and `codeql.yml` the static analysis. A new code path comes with its test:
 the coverage gate is per module, not the total.
 
+`tests/test_snapshots.py` keeps the whole shape of the entities (names, device classes,
+categories, icons, units, disabled by default, attributes) and of the diagnostics in
+`tests/__snapshots__/`. When a change of those is on purpose, run
+`python -m pytest tests/test_snapshots.py --snapshot-update` and read the diff in the pull request.
+
 The website, [ha.boreale.dev](https://ha.boreale.dev/?utm_source=github&utm_medium=docs) (`site/`), is built on
 `library/boreale-site`, a submodule that Boréale's sites share (`git submodule update
 --init` after a clone):

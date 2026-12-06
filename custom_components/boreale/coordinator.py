@@ -88,16 +88,46 @@ SETTINGS_REFUSING: dict[str, Callable[[dict[str, Any]], bool]] = {
 }
 
 
-def _json(payload: str | bytes | bytearray) -> dict[str, Any] | None:
-    """A document, or None (an empty retained message clears the topic)."""
+MAX_DOCUMENT = 256 * 1024  # bytes a retained document may weigh before it is ignored
+MAX_DOCUMENT_BY_TOPIC = {"games": 1024 * 1024}  # the games list is the one that grows with the library
+MAX_DEPTH = 32  # nesting a document may reach; the console's own are far shallower
+
+
+def _too_deep(doc: Any, depth: int = 0) -> bool:
+    """Whether a decoded document nests deeper than MAX_DEPTH (iterative: no recursion limit to hit)."""
+    stack = [(doc, depth)]
+    while stack:
+        item, level = stack.pop()
+        if isinstance(item, dict):
+            children: Any = item.values()
+        elif isinstance(item, list):
+            children = item
+        else:
+            continue
+        if level >= MAX_DEPTH:
+            return True
+        stack.extend((child, level + 1) for child in children)
+    return False
+
+
+def _json(payload: str | bytes | bytearray, limit: int = MAX_DOCUMENT) -> dict[str, Any] | None:
+    """A document, or None (an empty retained message clears the topic, and so
+    does one over `limit` bytes or nested deeper than MAX_DEPTH: not read)."""
     if not payload:
+        return None
+    if len(payload) > limit:
         return None
     try:
         doc = json.loads(payload)
     except ValueError:
         _LOGGER.debug("Not JSON, ignored: %.120s", payload)
         return None
-    return doc if isinstance(doc, dict) else None
+    except RecursionError:
+        _LOGGER.debug("Not JSON, ignored: %.120s", payload)
+        return None
+    if not isinstance(doc, dict) or _too_deep(doc):
+        return None
+    return doc
 
 
 def order_time() -> float:
@@ -116,6 +146,7 @@ class PlayGuardConsole:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
+        self._oversize_warned: set[str] = set()
         self.console_id: str = entry.data[CONF_CONSOLE_ID]
         self.tree: int = entry.data.get(CONF_TREE, 1)
         self.prefix: str = entry.data.get(CONF_PREFIX, DEFAULT_PREFIX)
@@ -331,9 +362,28 @@ class PlayGuardConsole:
         if not msg.retain:
             self.last_seen = dt_util.utcnow()
 
+    def _document(self, msg: ReceiveMessage) -> dict[str, Any] | None:
+        """The topic's document, or None; one that is over its size cap is
+        ignored with a single Warning per topic (a later one is Debug)."""
+        sub = str(msg.topic).rsplit("/", 1)[-1]
+        limit = MAX_DOCUMENT_BY_TOPIC.get(sub, MAX_DOCUMENT)
+        if msg.payload and len(msg.payload) > limit:
+            level = logging.DEBUG if sub in self._oversize_warned else logging.WARNING
+            self._oversize_warned.add(sub)
+            _LOGGER.log(
+                level,
+                "%s: %s document of %d bytes is over the %d bytes cap, ignored",
+                self.base,
+                sub,
+                len(msg.payload),
+                limit,
+            )
+            return None
+        return _json(msg.payload, limit)
+
     @callback
     def _on_state(self, msg: ReceiveMessage) -> None:
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if doc is None:
             return
         self._seen(msg)
@@ -352,7 +402,7 @@ class PlayGuardConsole:
     @callback
     def _on_system(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("system", doc):
             return
         self.system = doc
@@ -363,7 +413,7 @@ class PlayGuardConsole:
     @callback
     def _on_games(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("games", doc):
             return
         self.games = doc
@@ -371,7 +421,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_capabilities(self, msg: ReceiveMessage) -> None:
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("capabilities", doc):
             return
         was_absent = self.playguard_absent
@@ -397,7 +447,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_playshelf(self, msg: ReceiveMessage) -> None:
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable(f"{PLAYSHELF}/state", doc):
             return
         if doc is None:
@@ -421,7 +471,7 @@ class PlayGuardConsole:
         if msg.retain:
             _LOGGER.debug("%s/%s/event: a retained event, not told", self.base, PLAYSHELF)
             return
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if doc is None:
             return
         self._seen(msg)
@@ -461,7 +511,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_notices(self, msg: ReceiveMessage) -> None:
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("notices", doc):
             return
         self.notices = doc
@@ -523,7 +573,7 @@ class PlayGuardConsole:
     @callback
     def _on_activity(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("activity", doc):
             return
         self.activity = doc
@@ -532,7 +582,7 @@ class PlayGuardConsole:
     @callback
     def _on_final(self, msg: ReceiveMessage) -> None:
         date = msg.topic.rsplit("/", 1)[-1]
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable(f"activity/{date}", doc):
             return  # the day it may have had stays
         if doc is None:
@@ -546,7 +596,7 @@ class PlayGuardConsole:
     @callback
     def _on_names(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("names", doc):
             return
         self.names = doc or {}
@@ -555,7 +605,7 @@ class PlayGuardConsole:
     @callback
     def _on_week(self, msg: ReceiveMessage) -> None:
         self._seen(msg)
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if not self._readable("week", doc):
             return
         self.week = doc
@@ -565,7 +615,7 @@ class PlayGuardConsole:
 
     @callback
     def _on_event(self, msg: ReceiveMessage) -> None:
-        doc = _json(msg.payload)
+        doc = self._document(msg)
         if doc is None:
             return
         self._seen(msg)

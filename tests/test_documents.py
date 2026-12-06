@@ -196,3 +196,36 @@ async def test_entity_helpers(hass: HomeAssistant, setup, state) -> None:
         sensor.async_entity_id_changed("sensor.old")
         PlayGuardEvent(console, BY_KEY["events"]).async_entity_id_changed("event.old")
     assert [c.args for c in changed.call_args_list] == [("sensor.old",), ("event.old",)]
+
+
+async def test_oversize_document_ignored(hass: HomeAssistant, setup, state, caplog) -> None:
+    """A document over its cap is not read: the last good one stays, one Warning per topic."""
+    caplog.set_level("DEBUG", logger="custom_components.boreale.coordinator")
+    big = dict(state, pad="x" * (256 * 1024))
+    publish(hass, "state", big)
+    publish(hass, "state", big)
+    await hass.async_block_till_done()
+    assert _state(hass, "number", "limit_mon") == "120"
+    warnings = [r for r in caplog.records if r.levelname == "WARNING" and "over the" in r.message]
+    assert len(warnings) == 1
+    assert "state" in warnings[0].message
+
+
+async def test_games_has_a_larger_cap(hass: HomeAssistant, setup, caplog) -> None:
+    """The games list may weigh more than another document, up to its own cap."""
+    caplog.set_level("DEBUG", logger="custom_components.boreale.coordinator")
+    publish(hass, "games", {"games": [], "pad": "x" * (512 * 1024)})
+    await hass.async_block_till_done()
+    assert not [r for r in caplog.records if "over the" in r.message]
+    publish(hass, "games", {"games": [], "pad": "x" * (1024 * 1024)})
+    await hass.async_block_till_done()
+    assert [r for r in caplog.records if r.levelname == "WARNING" and "games" in r.message and "over the" in r.message]
+
+
+async def test_deeply_nested_document_ignored(hass: HomeAssistant, setup) -> None:
+    """A document nested far deeper than any the console sends is not read."""
+    deep = "[" * 5000 + "]" * 5000
+    publish(hass, "state", '{"a": ' + deep + "}")
+    publish(hass, "state", '{"a": ' + "[" * 40 + "]" * 40 + "}")
+    await hass.async_block_till_done()
+    assert _state(hass, "number", "limit_mon") == "120"

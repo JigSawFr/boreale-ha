@@ -626,6 +626,9 @@
     "no_such_profile": {
       "message": "In PlayGuard ist kein Profil namens {profile} gespeichert."
     },
+    "no_console_targeted": {
+      "message": "Es ist keine PlayGuard-Konsole ausgewählt: Wähle eine Konsole, eine ihrer Entitäten oder einen Bereich oder ein Label, das eine enthält."
+    },
     "refused": {
       "message": "{name} hat diesen Befehl abgelehnt: {reason}."
     },
@@ -887,10 +890,6 @@
       "name": "Limits setzen",
       "description": "Setzt das Limit eines Tages, aller Tage, von heute oder der ganzen Woche (1440 = kein Limit).",
       "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        },
         "minutes": {
           "name": "Minuten",
           "description": "0 bis 1440; 1440 bedeutet kein Limit."
@@ -909,10 +908,6 @@
       "name": "Einschränkungen eines Tages aktualisieren",
       "description": "Legt das Spielzeitlimit eines Tages und die Schlafenszeit fest, mit denselben Feldern wie die Nintendo-Aktion von Home Assistant. Die Schlafenszeit gehört zur Konsole und gilt jeden Tag; ein ausgelassenes Feld bleibt unverändert.",
       "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        },
         "day_of_week": {
           "name": "Wochentag",
           "description": "Der Tag, dessen Limit gesetzt wird."
@@ -935,10 +930,6 @@
       "name": "Zusatzzeit hinzufügen",
       "description": "Zusätzliche Minuten heute; morgen gilt wieder das übliche Limit.",
       "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        },
         "minutes": {
           "name": "Minuten",
           "description": "5 bis 180."
@@ -949,10 +940,6 @@
       "name": "Profil anwenden",
       "description": "Wendet die Limits eines in PlayGuard gespeicherten Profils an.",
       "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        },
         "profile": {
           "name": "Profil",
           "description": "Sein Name in PlayGuard."
@@ -961,52 +948,24 @@
     },
     "stop_today": {
       "name": "Heute nicht mehr spielen",
-      "description": "0 Minuten heute; morgen gilt wieder das übliche Limit.",
-      "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        }
-      }
+      "description": "0 Minuten heute; morgen gilt wieder das übliche Limit."
     },
     "lock_now": {
       "name": "Altersbeschränkungen wieder aktivieren",
-      "description": "Aktiviert die Altersbeschränkungen nach einer vorübergehenden Aufhebung wieder.",
-      "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        }
-      }
+      "description": "Aktiviert die Altersbeschränkungen nach einer vorübergehenden Aufhebung wieder."
     },
     "sync_now": {
       "name": "Jetzt synchronisieren",
-      "description": "Die Konsole veröffentlicht alles erneut.",
-      "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        }
-      }
+      "description": "Die Konsole veröffentlicht alles erneut."
     },
     "request_report": {
       "name": "Diagnosebericht anfordern",
-      "description": "Die Konsole speichert einen Bericht auf ihrer SD-Karte und veröffentlicht ihn, wenn Fernzugriff es erlaubt (dann in der Diagnose des Geräts).",
-      "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        }
-      }
+      "description": "Die Konsole speichert einen Bericht auf ihrer SD-Karte und veröffentlicht ihn, wenn Fernzugriff es erlaubt (dann in der Diagnose des Geräts)."
     },
     "get_play_time": {
       "name": "Spielzeit abrufen",
       "description": "Gibt die heutige Spielzeit zurück (pro Spiel, pro Nutzer, das gespielte Spiel, das Limit und was davon übrig ist, Schlafenszeit) oder die der letzten sieben Tage.",
       "fields": {
-        "device_id": {
-          "name": "Konsole",
-          "description": "Die Konsole."
-        },
         "period": {
           "name": "Zeitraum",
           "description": "Heute oder die letzten sieben Tage."

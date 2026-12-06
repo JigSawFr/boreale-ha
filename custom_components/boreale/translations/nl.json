@@ -626,6 +626,9 @@
     "no_such_profile": {
       "message": "Er is geen profiel met de naam {profile} opgeslagen in PlayGuard."
     },
+    "no_console_targeted": {
+      "message": "Er is geen PlayGuard-console gekozen: kies een console, een van de entiteiten, of een gebied of label dat er een bevat."
+    },
     "refused": {
       "message": "{name} heeft deze opdracht geweigerd: {reason}."
     },
@@ -887,10 +890,6 @@
       "name": "De limieten instellen",
       "description": "Stelt de limiet in van één dag, van elke dag, van vandaag of van de hele week (1440 = geen limiet).",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        },
         "minutes": {
           "name": "Minuten",
           "description": "0 tot 1440; 1440 betekent geen limiet."
@@ -909,10 +908,6 @@
       "name": "Beperkingen van een dag bijwerken",
       "description": "Stelt de speeltijdlimiet van een dag en de bedtijd in, met dezelfde velden als de Nintendo-actie van Home Assistant. De bedtijd is die van de console en geldt elke dag; een weggelaten veld blijft zoals het is.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        },
         "day_of_week": {
           "name": "Dag van de week",
           "description": "De dag waarvan de limiet wordt ingesteld."
@@ -935,10 +930,6 @@
       "name": "Extra tijd toevoegen",
       "description": "Extra minuten vandaag; morgen geldt weer de gewone limiet.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        },
         "minutes": {
           "name": "Minuten",
           "description": "5 tot 180."
@@ -949,10 +940,6 @@
       "name": "Een profiel toepassen",
       "description": "Past de limieten toe van een profiel dat in PlayGuard is opgeslagen.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        },
         "profile": {
           "name": "Profiel",
           "description": "De naam in PlayGuard."
@@ -961,52 +948,24 @@
     },
     "stop_today": {
       "name": "Vandaag niet meer spelen",
-      "description": "0 minuten vandaag; morgen geldt weer de gewone limiet.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        }
-      }
+      "description": "0 minuten vandaag; morgen geldt weer de gewone limiet."
     },
     "lock_now": {
       "name": "Ouderlijk toezicht weer inschakelen",
-      "description": "Schakelt ouderlijk toezicht weer in na een tijdelijke ontgrendeling.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        }
-      }
+      "description": "Schakelt ouderlijk toezicht weer in na een tijdelijke ontgrendeling."
     },
     "sync_now": {
       "name": "Nu synchroniseren",
-      "description": "De console publiceert alles opnieuw.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        }
-      }
+      "description": "De console publiceert alles opnieuw."
     },
     "request_report": {
       "name": "Een diagnoserapport aanvragen",
-      "description": "De console slaat een rapport op zijn SD-kaart op, en publiceert het wanneer Toegang op afstand dat toestaat (dan in de diagnostische gegevens van het apparaat).",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        }
-      }
+      "description": "De console slaat een rapport op zijn SD-kaart op, en publiceert het wanneer Toegang op afstand dat toestaat (dan in de diagnostische gegevens van het apparaat)."
     },
     "get_play_time": {
       "name": "De speeltijd ophalen",
       "description": "Geeft de speeltijd van vandaag (per game, per account, de gespeelde game, de limiet en wat daarvan over is, bedtijd) of die van de afgelopen zeven dagen.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "De console."
-        },
         "period": {
           "name": "Periode",
           "description": "Vandaag, of de afgelopen zeven dagen."
