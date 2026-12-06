@@ -40,6 +40,7 @@ from .const import (
     RETIRED,
 )
 from .coordinator import PlayGuardConsole
+from .docs import learn_more
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -166,6 +167,7 @@ async def async_sync_taken_over_issue(hass: HomeAssistant, create: bool = False)
         is_persistent=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key="taken_over_installed" if installed else "taken_over",
+        learn_more_url=learn_more(hass, "taken_over"),
         translation_placeholders={"legacy": LEGACY_DOMAIN},
     )
 

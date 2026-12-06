@@ -93,7 +93,7 @@ publishes Home Assistant's MQTT discovery itself. The integration adds:
   America), Italian, Japanese, Korean, Dutch, Portuguese (Portugal and Brazil),
   Russian, Chinese (Simplified and Traditional), with the console's own labels.
 - **Repairs** when you need to act (a setting on the console that refuses
-  the orders included), **diagnostics** with the console's last state and its
+  the orders included; each one links to its [explanation](https://ha.boreale.dev/repairs/), in Home Assistant's language), **diagnostics** with the console's last state and its
   last diagnostic report, PlayShelf's state when it is announced, names left out (on the entry and on the device), and
   the console's events in the **logbook**.
 - **Blueprints**, ready-made automations: time is up or almost up with extra

@@ -32,6 +32,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 
 from .const import CONF_BRIDGE_ID, CONF_BRIDGE_PREFIX, DEFAULT_BRIDGE_PREFIX, DOMAIN
+from .docs import learn_more
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -202,6 +203,7 @@ class BridgeHub:
                     is_fixable=False,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="bridge_newer_schema",
+                    learn_more_url=learn_more(self.hass, "bridge_newer_schema"),
                     translation_placeholders={"name": self.name, "schema": str(newer), "known": str(SCHEMA)},
                 )
             return
@@ -246,6 +248,7 @@ class BridgeHub:
                 is_fixable=fixable,
                 severity=severity,
                 translation_key=key,
+                learn_more_url=learn_more(self.hass, key),
                 translation_placeholders=placeholders,
                 data=data,
             )
@@ -263,6 +266,7 @@ class BridgeHub:
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key="bridge_gone",
+            learn_more_url=learn_more(self.hass, "bridge_gone"),
             translation_placeholders={"name": self.name},
         )
 
