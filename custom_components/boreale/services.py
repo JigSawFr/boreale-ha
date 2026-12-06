@@ -6,11 +6,13 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 import logging
+from typing import cast
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, service
+from homeassistant.util.json import JsonValueType
 import probatio
 
 from . import play
@@ -183,9 +185,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def get_play_time(call: ServiceCall) -> ServiceResponse:
         consoles = await _consoles(hass, call)
         week = call.data[ATTR_PERIOD] == "week"
-        answers = [{"console": c.name, **(play.week(c) if week else play.today(c))} for c in consoles]
+        answers: list[JsonValueType] = [
+            {"console": c.name, **(play.week(c) if week else play.today(c))} for c in consoles
+        ]
         # One console: its answer as it always was; several: one answer each.
-        return answers[0] if len(answers) == 1 else {"consoles": answers}
+        if len(answers) == 1:
+            return cast("ServiceResponse", answers[0])
+        return {"consoles": answers}
 
     hass.services.async_register(DOMAIN, "set_limits", set_limits, schema=SET_LIMITS_SCHEMA)
     hass.services.async_register(
