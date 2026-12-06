@@ -623,6 +623,9 @@
     "no_such_profile": {
       "message": "PlayGuard 中沒有儲存名為 {profile} 的設定檔。"
     },
+    "no_console_targeted": {
+      "message": "未選擇任何 PlayGuard 主機：請選擇一台主機、其實體，或包含主機的區域或標籤。"
+    },
     "refused": {
       "message": "{name} 拒絕了此指令：{reason}。"
     },
@@ -884,10 +887,6 @@
       "name": "設定上限",
       "description": "設定某一天、每天、今天或整週的上限（1440 = 無限制）。",
       "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        },
         "minutes": {
           "name": "分鐘",
           "description": "0 至 1440；1440 表示無限制。"
@@ -906,10 +905,6 @@
       "name": "更新某一天的限制",
       "description": "設定某一天的遊玩時間上限與就寢時間，欄位與 Home Assistant 的 Nintendo 動作相同。就寢時間屬於主機，每天相同；省略的欄位維持不變。",
       "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        },
         "day_of_week": {
           "name": "星期",
           "description": "要設定上限的日期。"
@@ -932,10 +927,6 @@
       "name": "延長時間",
       "description": "今天額外增加的分鐘數；明天恢復平常的上限。",
       "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        },
         "minutes": {
           "name": "分鐘",
           "description": "5 至 180。"
@@ -946,10 +937,6 @@
       "name": "套用設定檔",
       "description": "套用 PlayGuard 中儲存的設定檔的上限。",
       "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        },
         "profile": {
           "name": "設定檔",
           "description": "它在 PlayGuard 中的名稱。"
@@ -958,52 +945,24 @@
     },
     "stop_today": {
       "name": "停止今天的遊玩",
-      "description": "今天設為 0 分鐘；明天恢復平常的上限。",
-      "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        }
-      }
+      "description": "今天設為 0 分鐘；明天恢復平常的上限。"
     },
     "lock_now": {
       "name": "重新啟用家長監護",
-      "description": "暫時解除後重新啟用家長監護。",
-      "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        }
-      }
+      "description": "暫時解除後重新啟用家長監護。"
     },
     "sync_now": {
       "name": "立即同步",
-      "description": "主機重新發布所有資訊。",
-      "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        }
-      }
+      "description": "主機重新發布所有資訊。"
     },
     "request_report": {
       "name": "要求診斷報告",
-      "description": "主機將報告儲存到 SD 卡，並在遠端存取允許時發布（顯示在裝置的診斷資訊中）。",
-      "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        }
-      }
+      "description": "主機將報告儲存到 SD 卡，並在遠端存取允許時發布（顯示在裝置的診斷資訊中）。"
     },
     "get_play_time": {
       "name": "取得遊玩時間",
       "description": "傳回今天的遊玩時間（每個遊戲、每個帳號、正在玩的遊戲、上限與剩餘時間、就寢時間），或最近七天的遊玩時間。",
       "fields": {
-        "device_id": {
-          "name": "主機",
-          "description": "目標主機。"
-        },
         "period": {
           "name": "期間",
           "description": "今天，或最近七天。"

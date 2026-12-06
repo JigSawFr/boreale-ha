@@ -1,10 +1,10 @@
 set_limits:
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
   fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
     minutes:
       selector:
         number:
@@ -32,12 +32,12 @@ set_limits:
         object:
 
 update_daily_restrictions:
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
   fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
     day_of_week:
       required: true
       selector:
@@ -66,12 +66,12 @@ update_daily_restrictions:
         time:
 
 add_bonus_time:
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
   fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
     minutes:
       required: true
       default: 30
@@ -83,56 +83,52 @@ add_bonus_time:
           unit_of_measurement: min
 
 apply_profile:
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
   fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
     profile:
       required: true
       selector:
         text:
 
 stop_today:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
 
 lock_now:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
 
 sync_now:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
 
 request_report:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
 
 get_play_time:
+  target:
+    device:
+      integration: boreale
+    entity:
+      integration: boreale
   fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: boreale
     period:
       default: today
       selector:

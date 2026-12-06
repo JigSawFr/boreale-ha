@@ -623,6 +623,9 @@
     "no_such_profile": {
       "message": "No profile named {profile} is saved in PlayGuard."
     },
+    "no_console_targeted": {
+      "message": "No PlayGuard console is targeted: choose a console, one of its entities, or an area or label that holds one."
+    },
     "refused": {
       "message": "{name} refused this order: {reason}."
     },
@@ -884,10 +887,6 @@
       "name": "Set the limits",
       "description": "Sets a day's limit, every day's, today's, or the whole week's (1440 = no limit).",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        },
         "minutes": {
           "name": "Minutes",
           "description": "0 to 1440; 1440 means no limit."
@@ -906,10 +905,6 @@
       "name": "Update a day's restrictions",
       "description": "Sets a day's play limit and the bedtime, with the same fields as Home Assistant's own Nintendo action. The bedtime is the console's, the same every day; a field left out stays as it is.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        },
         "day_of_week": {
           "name": "Day of the week",
           "description": "The day whose limit to set."
@@ -932,10 +927,6 @@
       "name": "Add extra time",
       "description": "Extra minutes today; the usual limit comes back tomorrow.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        },
         "minutes": {
           "name": "Minutes",
           "description": "5 to 180."
@@ -946,10 +937,6 @@
       "name": "Apply a profile",
       "description": "Applies the limits of a profile saved in PlayGuard.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        },
         "profile": {
           "name": "Profile",
           "description": "Its name in PlayGuard."
@@ -958,52 +945,24 @@
     },
     "stop_today": {
       "name": "No more play today",
-      "description": "0 minutes today; the usual limit comes back tomorrow.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        }
-      }
+      "description": "0 minutes today; the usual limit comes back tomorrow."
     },
     "lock_now": {
       "name": "Turn parental controls back on",
-      "description": "Turns parental controls back on after a temporary unlock.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        }
-      }
+      "description": "Turns parental controls back on after a temporary unlock."
     },
     "sync_now": {
       "name": "Sync now",
-      "description": "The console publishes everything again.",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        }
-      }
+      "description": "The console publishes everything again."
     },
     "request_report": {
       "name": "Request a diagnostic report",
-      "description": "The console saves a report on its SD card, and publishes it when Remote access allows it (then in the device's diagnostics).",
-      "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        }
-      }
+      "description": "The console saves a report on its SD card, and publishes it when Remote access allows it (then in the device's diagnostics)."
     },
     "get_play_time": {
       "name": "Get the play time",
       "description": "Returns today's play time (each game's, each account's, the game played, the limit and what is left of it, bedtime) or the last seven days'.",
       "fields": {
-        "device_id": {
-          "name": "Console",
-          "description": "The console."
-        },
         "period": {
           "name": "Period",
           "description": "Today, or the last seven days."
