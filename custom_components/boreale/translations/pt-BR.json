@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "O console recusa as ordens (Acesso remoto › Ordens recebidas)."
     },
+    "orders_too_fast": {
+      "message": "Este ajuste acabou de mudar: aguarde um segundo antes de alterá-lo de novo (há uma automação em loop?)."
+    },
     "timer_writes_disabled": {
       "message": "As ordens não podem alterar o tempo de jogo: ative Acesso remoto › As ordens podem alterar o tempo de jogo no console."
     },

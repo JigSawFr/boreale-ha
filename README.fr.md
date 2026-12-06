@@ -575,6 +575,12 @@ aussitôt, avec la raison (mode lecture seule, ordres refusés, écriture du
 minuteur désactivée, profil inconnu, appareil qui n'est pas une console
 PlayGuard chargée).
 
+Une automatisation qui boucle ne peut pas inonder le broker ni la console : la
+même valeur renvoyée dans la seconde est ignorée (sauf le temps bonus, qui
+s'additionne), et un réglage reçoit au plus 5 ordres en 10 secondes, les
+suivants échouant avec « Ce réglage vient de changer : attendez une seconde… »
+(et un avertissement dans le journal).
+
 Tant que la console est en ligne, l'action (et un changement fait sur une
 entité) attend sa réponse jusqu'à 10 secondes. Refusé, elle échoue avec la
 raison de la console (*Salon a refusé cet ordre : l'alarme du coucher est

@@ -60,6 +60,7 @@ async def test_play_time_week(hass: HomeAssistant, setup) -> None:
 
 async def _intent(hass: HomeAssistant, intent_type: str, slots: dict | None = None) -> intent.IntentResponse:
     assert await async_setup_component(hass, "intent", {})
+    await hass.async_block_till_done()  # the intents of the integrations load in the background
     return await intent.async_handle(
         hass, "test", intent_type, {k: {"value": v} for k, v in (slots or {}).items()}, language="en"
     )

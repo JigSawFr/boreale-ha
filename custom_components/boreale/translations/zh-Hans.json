@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "主机拒绝指令（远程访问 › 收到的指令）。"
     },
+    "orders_too_fast": {
+      "message": "该设置刚刚更改过：请等待一秒后再次更改（是否有自动化在循环？）。"
+    },
     "timer_writes_disabled": {
       "message": "指令不能更改游戏时间：请在主机上开启 远程访问 › 允许指令更改游戏时间。"
     },

@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "La console rifiuta i comandi (Accesso remoto › Comandi ricevuti)."
     },
+    "orders_too_fast": {
+      "message": "Questa impostazione è appena cambiata: attendi un secondo prima di modificarla di nuovo (un'automazione è in loop?)."
+    },
     "timer_writes_disabled": {
       "message": "I comandi non possono cambiare il tempo di gioco: attiva Accesso remoto › I comandi possono cambiare il tempo di gioco sulla console."
     },

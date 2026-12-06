@@ -81,8 +81,8 @@ async def test_an_entity_or_a_list_of_devices(hass: HomeAssistant, setup, two, m
     assert _sent(mqtt_mock, "limit_uniform") == [f"{SECOND_BASE}/limit_uniform/set"]
     mqtt_mock.async_publish.reset_mock()
     devices = [_device(hass, CONSOLE_ID, setup).id, _device(hass, SECOND_ID, two).id]
-    await hass.services.async_call(DOMAIN, "set_limits", {"device_id": devices, "minutes": 30}, blocking=True)
-    assert len(_sent(mqtt_mock, "limit_uniform")) == 2
+    await hass.services.async_call(DOMAIN, "set_limits", {"device_id": devices, "minutes": 45}, blocking=True)
+    assert len(_sent(mqtt_mock, "limit_uniform")) == 2  # another value: 30 again would be dropped as a repeat
 
 
 async def test_nothing_targeted(hass: HomeAssistant, setup, mqtt_mock) -> None:

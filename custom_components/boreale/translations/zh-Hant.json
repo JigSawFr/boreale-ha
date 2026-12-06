@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "主機拒絕指令（遠端存取 › 收到的指令）。"
     },
+    "orders_too_fast": {
+      "message": "此設定剛剛變更過：請等待一秒後再次變更（是否有自動化正在迴圈？）。"
+    },
     "timer_writes_disabled": {
       "message": "指令不能變更遊玩時間：請在主機上開啟 遠端存取 › 允許指令變更遊玩時間。"
     },

@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "Die Konsole lehnt Befehle ab (Fernzugriff › Empfangene Befehle)."
     },
+    "orders_too_fast": {
+      "message": "Diese Einstellung wurde gerade geändert: Warte eine Sekunde, bevor du sie erneut änderst (läuft eine Automatisierung in einer Schleife?)."
+    },
     "timer_writes_disabled": {
       "message": "Befehle dürfen die Spielzeit nicht ändern: Schalten Sie auf der Konsole Fernzugriff › Befehle dürfen die Spielzeit ändern ein."
     },

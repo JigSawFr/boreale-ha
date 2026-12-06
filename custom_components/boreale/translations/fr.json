@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "La console refuse les ordres (Accès à distance › Ordres reçus)."
     },
+    "orders_too_fast": {
+      "message": "Ce réglage vient de changer : attendez une seconde avant de le modifier à nouveau (une automatisation boucle-t-elle ?)."
+    },
     "timer_writes_disabled": {
       "message": "Les ordres ne peuvent pas changer le temps de jeu : activez Accès à distance › Les ordres peuvent changer le temps de jeu sur la console."
     },

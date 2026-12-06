@@ -614,6 +614,9 @@
     "policy_off": {
       "message": "A consola recusa as ordens (Acesso remoto › Ordens recebidas)."
     },
+    "orders_too_fast": {
+      "message": "Esta definição acabou de mudar: aguarde um segundo antes de a alterar de novo (há uma automação em ciclo?)."
+    },
     "timer_writes_disabled": {
       "message": "As ordens não podem alterar o temporizador de jogo: ative Acesso remoto › As ordens podem alterar o temporizador de jogo na consola."
     },
