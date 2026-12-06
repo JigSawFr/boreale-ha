@@ -697,6 +697,8 @@ lists:
 
 Nothing is polled: a console pushes over MQTT, and Home Assistant only
 listens. (A Lantern bridge pushes its state the same way, every 30 seconds.)
+A document that is too big (over 256 KiB, 1 MiB for the games list) or nested
+too deep is ignored, the last good one stays; see [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
 
 - The console publishes its **state** when it changes, and every `poll_s`
   seconds for a fresh time stamp (30 by default, 10 to 300, in its
@@ -1164,6 +1166,12 @@ seconds, to list the consoles there. Every document carries a `schema` (none is 
 the integration's is not read (a repair says so), a field it does not know is
 skipped. The contract is PlayGuard's
 [`docs/sync-protocol.md`](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md).
+
+**Documents are bounded.** A retained document heavier than 256 KiB (1 MiB for
+the games list, the one that grows with the library) or nested deeper than 32
+levels is not read: the integration keeps the last good one and logs a warning
+the first time (then at debug level), so a broker client gone wrong cannot
+exhaust Home Assistant's memory. A console's own documents are far below both.
 
 **What the broker protects.** Anyone who can publish on a console's topics can
 send it an order or make up its state: the broker decides who may. Refuse

@@ -737,6 +737,7 @@ lists:
 Rien n'est interrogé : une console pousse par MQTT, et Home Assistant ne fait
 qu'écouter. (Le pont Lantern fait exception : il est lu toutes les 60 secondes en
 HTTP.)
+Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop imbriqué est ignoré, le dernier bon reste ; voir [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
 
 - La console publie son **état** quand il change, et toutes les `poll_s`
   secondes pour un horodatage frais (30 par défaut, de 10 à 300, dans son
@@ -1237,6 +1238,13 @@ Assistant n'écrire que les ordres `…/set` et sa version, et la console que so
 propre arbre. Un `acl_file` Mosquitto prêt à copier est dans
 [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md)
 (en anglais).
+
+**Les documents sont bornés.** Un document retenu de plus de 256 Kio (1 Mio pour
+la liste des jeux, la seule qui grandit avec la bibliothèque) ou imbriqué sur
+plus de 32 niveaux n'est pas lu : l'intégration garde le dernier bon et écrit
+un avertissement dans le journal la première fois (ensuite en debug), pour
+qu'un client du broker qui déraille ne puisse pas épuiser la mémoire de Home
+Assistant. Les documents d'une console sont très en dessous des deux limites.
 
 ## 🤝 Aide, sécurité et contribution
 
