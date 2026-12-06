@@ -1165,6 +1165,12 @@ the integration's is not read (a repair says so), a field it does not know is
 skipped. The contract is PlayGuard's
 [`docs/sync-protocol.md`](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md).
 
+**Documents are bounded.** A retained document heavier than 256 KiB (1 MiB for
+the games list, the one that grows with the library) or nested deeper than 32
+levels is not read: the integration keeps the last good one and logs a warning
+the first time (then at debug level), so a broker client gone wrong cannot
+exhaust Home Assistant's memory. A console's own documents are far below both.
+
 **What the broker protects.** Anyone who can publish on a console's topics can
 send it an order or make up its state: the broker decides who may. Refuse
 anonymous clients, use TLS, let Home Assistant write only the `…/set` orders

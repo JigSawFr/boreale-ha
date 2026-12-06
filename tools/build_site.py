@@ -56,6 +56,8 @@ GUIDE = {
     "en": f"https://github.com/{OWNER}/PlayGuard/blob/main/docs/home-assistant.md",
     "fr": f"https://github.com/{OWNER}/PlayGuard/blob/main/docs/home-assistant.fr.md",
 }
+# The broker's security guide (Mosquitto ACL), in English only.
+BROKER = f"https://github.com/{OWNER}/{REPO}/blob/main/docs/broker-security.md"
 # My Home Assistant's link that opens this repository in the visitor's Marketplace
 MARKETPLACE = (
     f"https://my.home-assistant.io/redirect/marketplace_repository/?owner={OWNER}&amp;repository={REPO}"
@@ -189,6 +191,7 @@ def page(
     french = language.startswith("fr")
     values["docs"] = DOCS["fr" if french else "en"]
     values["guide"] = GUIDE["fr" if french else "en"]
+    values["broker"] = BROKER
     values["marketplace"] = MARKETPLACE
     values["release"] = release_pill(release, language)
 
