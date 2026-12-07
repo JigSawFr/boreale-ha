@@ -300,6 +300,8 @@ class PlayEndsSensor(PlayGuardSensor):
     blocked, with the play timer off, or with neither a limit nor bedtime. Counted from the state's
     time, so it holds still between two states."""
 
+    follows_clock = True
+
     @property
     def _reason(self) -> str | None:
         return None if self._end() else empty_reason(self.definition.key, self.console.state)
@@ -350,6 +352,8 @@ class LastSeenSensor(PlayGuardSensor):
     """When the console last said something: the last document it published
     while Home Assistant listened, else (after a restart) the time of its
     last state. Shown while it sleeps too: that is when it is wanted."""
+
+    follows_clock = True
 
     @property
     def available(self) -> bool:

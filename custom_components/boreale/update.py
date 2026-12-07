@@ -68,6 +68,8 @@ class PlayGuardUpdate(PlayGuardEntity, UpdateEntity):
     """PlayGuard on the console: its version (the app's full build, else the
     agent's) and the latest release."""
 
+    follows_clock = True  # counted from the current time
+
     _attr_supported_features = UpdateEntityFeature.RELEASE_NOTES
     _attr_title = "PlayGuard"
 

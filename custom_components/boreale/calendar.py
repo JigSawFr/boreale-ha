@@ -74,6 +74,8 @@ def sessions(
 class PlaySessions(PlayGuardEntity, CalendarEntity):
     """The console's play sessions, game by game."""
 
+    follows_clock = True  # counted from the current time
+
     def _ids(self) -> tuple[str | None, str | None]:
         registry = er.async_get(self.hass)
         cid = self.console.console_id
@@ -163,6 +165,8 @@ def rules(timer: dict[str, Any], first: date, last: date, tz: tzinfo, bedtime: s
 class PlayRules(PlayGuardEntity, CalendarEntity):
     """What the console allows, day by day: the limit of each day and the
     bedtime, from its state (the limits of the week and the bedtime hours)."""
+
+    follows_clock = True  # counted from the current time
 
     @property
     def available(self) -> bool:
