@@ -1,0 +1,27 @@
+# The ACL of docs/broker-security.md. Keep the two in step.
+
+# Home Assistant: reads every console, sends orders, tells the version.
+user homeassistant
+topic read  boreale/#
+topic read  playguard/#
+topic write boreale/+/+/set
+topic write boreale/+/+/+/set
+topic write boreale/+/integration
+topic write playguard/+/+/set
+topic write playguard/+/integration
+topic read  lantern-bridge/#
+topic write lantern-bridge/+/order/+
+topic readwrite homeassistant/#
+
+# The console (and its agent): publishes its state, reads orders.
+user playguard
+topic readwrite boreale/#
+topic readwrite playguard/#
+topic readwrite homeassistant/#
+
+# A Lantern bridge: publishes its state, reads its orders.
+user lantern-bridge
+topic write lantern-bridge/+/state
+topic write lantern-bridge/+/availability
+topic write lantern-bridge/+/event
+topic read  lantern-bridge/+/order/+

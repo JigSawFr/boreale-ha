@@ -186,7 +186,7 @@ From Home Assistant's [Marketplace](https://www.home-assistant.io/integrations/m
    from a link asks you to connect a GitHub account, once. In PlayGuard,
    *Remote access › Home Assistant › Install the Home Assistant integration*
    shows the same two buttons as QR codes, for a phone.
-2. Open **Boréale for Nintendo Switch** and *Install* it: the Marketplace
+2. Open **Boréale** and *Install* it: the Marketplace
    installs the `boreale.zip` of the latest release (*⋮ › Install another
    version* for another one), then opens the [set-up](#-set-up) at once,
    without a restart.
@@ -232,13 +232,13 @@ asking. A repair then says what is left to you:
 **Found on the broker.** Each console that publishes (PlayGuard open, or its
 agent running) shows up in *Settings › Devices & services › Discovered*:
 
-1. Select **Boréale for Nintendo Switch** under *Discovered*.
+1. Select **Boréale** under *Discovered*.
 2. Confirm the console (its name and id are shown). Nothing to type.
 
 **By hand** (a console that is not found, or a prefix other than
 `playguard`):
 
-1. *Settings › Devices & services › Add integration › Boréale for Nintendo Switch*.
+1. *Settings › Devices & services › Add integration › Boréale*.
 2. The integration listens to the broker for a few seconds, and lists the
    consoles whose state is there and that are not set up yet (their name, id,
    and prefix when it is not `playguard`; under a prefix of one or two
@@ -287,7 +287,7 @@ one), and the bridge speaks a newer protocol than this integration reads.
 
 ## 🔧 Options and reconfiguration
 
-*Settings › Devices & services › Boréale for Nintendo Switch › ⚙ (Configure)*:
+*Settings › Devices & services › Boréale › ⚙ (Configure)*:
 
 | Option | Default | What it does |
 |---|---|---|
@@ -892,7 +892,7 @@ cards:
 A dashboard for a Lantern bridge: its health, the library and the traffic, the
 sources that do not answer (shown only when there are some), the update, and a
 button that reads the sources again. Change `shelf` to your bridge's name
-(*Settings › Devices & services › Boréale for Nintendo Switch*, the bridge's
+(*Settings › Devices & services › Boréale*, the bridge's
 device):
 
 ```yaml
@@ -1134,13 +1134,13 @@ report, names left out) and open an
 
 ## 🧹 Removal
 
-1. *Settings › Devices & services › Boréale for Nintendo Switch*, then for each console *⋮ ›
+1. *Settings › Devices & services › Boréale*, then for each console *⋮ ›
    Delete*. Removing a console's entry asks the console to publish its own
    Home Assistant device again (a sleeping console does it when it wakes up),
    and clears the integration's version on the broker (PlayGuard no longer
    warns of its releases); to do without the console's own device, turn off
    *Create the device in Home Assistant* in PlayGuard.
-2. *Settings › Marketplace › Boréale for Nintendo Switch › ⋮ › Uninstall*
+2. *Settings › Marketplace › Boréale › ⋮ › Uninstall*
    (deleting the last console's entry offers it too); by hand: delete
    `custom_components/boreale`. Restart Home Assistant.
 3. The long-term statistics stay in the recorder: delete them in *Settings ›
@@ -1186,7 +1186,8 @@ and its version, and the console only its own tree. A ready-to-copy Mosquitto
   page, *⋮ › Download diagnostics*: names and account ids left out).
 - A security problem: privately, as [SECURITY.md](https://github.com/JigSawFr/boreale-ha/blob/main/SECURITY.md) says, never in
   a public issue.
-- Working on the integration (tests, coverage, the quality scale, the parity
+- Working on the integration (a development Home Assistant in one command
+  with `scripts/dev.sh up`, tests, coverage, the quality scale, the parity
   with PlayGuard's entity table, translations, releases):
   [CONTRIBUTING.md](https://github.com/JigSawFr/boreale-ha/blob/main/CONTRIBUTING.md). Changes are listed in
   [CHANGELOG.md](https://github.com/JigSawFr/boreale-ha/blob/main/CHANGELOG.md).

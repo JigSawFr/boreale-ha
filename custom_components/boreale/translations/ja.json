@@ -807,11 +807,11 @@
       "description": "PlayGuard は未対応のファームウェアでは閲覧のみモードで開き、すべての指示を拒否します。本体の PlayGuard を更新してください（更新の確認時に案内されます）。本体がそれを伝えると、この表示は消えます。"
     },
     "taken_over": {
-      "title": "PlayGuard は Boréale for Nintendo Switch になりました",
+      "title": "PlayGuard は Boréale になりました",
       "description": "コンソールは、エンティティ、履歴、統計とともに、インテグレーション {legacy} から Boréale へ移行しました。そのアクション、トリガー、条件（{legacy}.add_bonus_time、{legacy}.game_started、{legacy}.is_playing…）を使うオートメーション、スクリプト、ブループリントは、代わりに boreale.… を使う必要があります。古い名前はもう応答しません。対応が済んだら、これを無視してください。"
     },
     "taken_over_installed": {
-      "title": "PlayGuard は Boréale for Nintendo Switch になりました",
+      "title": "PlayGuard は Boréale になりました",
       "description": "コンソールは、エンティティ、履歴、統計とともに、インテグレーション {legacy} から Boréale へ移行しました。そのアクション、トリガー、条件（{legacy}.add_bonus_time、{legacy}.game_started、{legacy}.is_playing…）を使うオートメーション、スクリプト、ブループリントは、代わりに boreale.… を使う必要があります。古い名前はもう応答しません。対応が済んだら、これを無視してください。\n\n古いインテグレーションがまだインストールされています。設定 › Marketplace で PlayGuard をアンインストールするか（Home Assistant 2026.11 より前は HACS）、フォルダー custom_components/{legacy} を削除してから、Home Assistant を再起動してください。"
     },
     "bridge_source_down": {
