@@ -5,7 +5,7 @@ Pick the place that fits, and you will get an answer sooner.
 
 | You want to… | Go to |
 |---|---|
-| Set up a console, or solve a common problem | The README's [set-up](../README.md#set-up) and [troubleshooting](../README.md#troubleshooting) first |
+| Set up a console, or solve a common problem | The [getting started](../docs/getting-started.md) and [troubleshooting](../docs/troubleshooting.md) first |
 | Report something the integration gets wrong (an entity, an action, a repair, the statistics) | A [bug report](https://github.com/JigSawFr/playguard-ha/issues/new?template=1-bug.yml), with the console's diagnostics (its device page, *⋮ › Download diagnostics*) |
 | Report something the console does with an order, or PlayGuard's own Home Assistant device | A [PlayGuard bug report](https://github.com/JigSawFr/PlayGuard/issues/new?template=1-bug.yml), with PlayGuard's diagnostic report |
 | Ask how to do something, or talk an idea through | PlayGuard's [Discussions](https://github.com/JigSawFr/PlayGuard/discussions) |

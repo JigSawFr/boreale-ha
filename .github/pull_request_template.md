@@ -25,4 +25,4 @@ Only what CI does not check (ruff, pytest, coverage, hassfest, hacs and the titl
 - [ ] `quality_scale.yaml` is still true (no rule left behind)
 - [ ] New strings are in `translations/en.json` and the 13 other languages; icons in `icons.json`
 - [ ] An entity change follows PlayGuard's `entities.json` (or the console's change comes first)
-- [ ] A user-visible change is in both `README.md` and `README.fr.md`
+- [ ] A user-visible change is in `docs/` and `docs/fr/` (the README only if its short list changes), and in `site/`

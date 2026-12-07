@@ -50,7 +50,7 @@ from .test_playshelf import (
 ROOT = Path(__file__).resolve().parent.parent
 BLUEPRINTS = ROOT / "blueprints"
 FILES = sorted((BLUEPRINTS / "automation" / "boreale").glob("*.yaml"))
-READMES = [(ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "README.fr.md")]
+READMES = [(ROOT / name).read_text(encoding="utf-8") for name in ("docs/examples.md", "docs/fr/examples.md")]
 
 
 @pytest.fixture(autouse=True)
@@ -141,7 +141,7 @@ def _local(freezer: FrozenDateTimeFactory, hass: HomeAssistant, when: str) -> da
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
 def test_blueprint_file(path: Path) -> None:
-    """Its source is its own file on main, and both READMEs link to it."""
+    """Its source is its own file on main, and both example pages link to it."""
     data = load_yaml_dict(path)
     url = f"https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/{path.name}"
     assert data["blueprint"]["source_url"] == url
@@ -161,7 +161,7 @@ def _entities(node: Any) -> list[str]:
 
 @pytest.mark.parametrize("readme", READMES, ids=("en", "fr"))
 async def test_dashboard_example(hass: HomeAssistant, setup, readme: str) -> None:
-    """The README's dashboard: its entities are the console's, its list renders."""
+    """The examples' dashboard: its entities are the console's, its list renders."""
     block = readme[readme.index("type: vertical-stack") :]
     block = block[: block.index("```")].replace("living_room", "salon").replace("a1b2c3d4", CONSOLE_ID)
     dashboard = yaml.safe_load(block)
@@ -817,7 +817,7 @@ async def test_bridge_rescan_when_a_tracker_is_home(
 
 @pytest.mark.parametrize("readme", READMES, ids=("en", "fr"))
 async def test_bridge_dashboard_example(hass: HomeAssistant, mqtt_mock, readme: str) -> None:
-    """The README's dashboard for a bridge: every entity it names is the bridge's, and its conditions are met."""
+    """The examples' dashboard for a bridge: every entity it names is the bridge's, and its conditions are met."""
     block = readme[readme.rindex("type: vertical-stack") :]
     dashboard = yaml.safe_load(block[: block.index("```")])
     await set_up_bridge(hass, mqtt_mock, ONE_DOWN)  # the bridge is named Shelf: its entities are `shelf_…`
