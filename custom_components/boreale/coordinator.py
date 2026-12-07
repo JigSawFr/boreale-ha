@@ -141,6 +141,11 @@ def order_clock() -> float:
     return time.monotonic()
 
 
+def _without_time(doc: dict[str, Any]) -> dict[str, Any]:
+    """A state without its build time (`ts`), the one key that moves with no news."""
+    return {k: v for k, v in doc.items() if k != "ts"}
+
+
 class PlayGuardConsole:
     """The console behind one config entry."""
 
@@ -178,7 +183,7 @@ class PlayGuardConsole:
         # off are not created again at the next start.
         self.unpublished: frozenset[str] = frozenset(entry.data.get(CONF_UNPUBLISHED, ()))
 
-        self._listeners: list[Callable[[], None]] = []
+        self._listeners: list[tuple[Callable[[], None], bool]] = []  # (listener, follows the clock)
         self._event_listeners: list[Callable[[dict[str, Any]], None]] = []
         self._shelf_event_listeners: list[Callable[[dict[str, Any]], None]] = []
         # The orders whose action waits for the console's answer: (order, payload, answer).
@@ -335,10 +340,14 @@ class PlayGuardConsole:
             ir.async_delete_issue(self.hass, DOMAIN, self._issue_refused(reason))
 
     @callback
-    def async_add_listener(self, listener: Callable[[], None]) -> CALLBACK_TYPE:
-        """Called after every document; returns the removal."""
-        self._listeners.append(listener)
-        return lambda: self._listeners.remove(listener)
+    def async_add_listener(self, listener: Callable[[], None], *, clock: bool = False) -> CALLBACK_TYPE:
+        """Called after every document that says something new; returns the
+        removal. With `clock`, also after a state that only moved in time (its
+        `ts`, or the very same document): what is counted from the state's
+        time or from when the console spoke follows it."""
+        entry = (listener, clock)
+        self._listeners.append(entry)
+        return lambda: self._listeners.remove(entry)
 
     @callback
     def async_add_event_listener(self, listener: Callable[[dict[str, Any]], None]) -> CALLBACK_TYPE:
@@ -352,9 +361,12 @@ class PlayGuardConsole:
         return lambda: self._shelf_event_listeners.remove(listener)
 
     @callback
-    def _changed(self) -> None:
-        for listener in list(self._listeners):
-            listener()
+    def _changed(self, *, clock_only: bool = False) -> None:
+        """Tells the listeners; `clock_only`: nothing new but the time, so only
+        those that follow it."""
+        for listener, clock in list(self._listeners):
+            if clock or not clock_only:
+                listener()
 
     @callback
     def _seen(self, msg: ReceiveMessage) -> None:
@@ -391,6 +403,7 @@ class PlayGuardConsole:
         if not self._readable("state", doc):
             return
         self._follow_extra_time(self.state, doc)
+        unchanged = self.state is not None and _without_time(self.state) == _without_time(doc)
         self.state = doc
         self._clear_refusals()
         self._update_device()
@@ -398,7 +411,11 @@ class PlayGuardConsole:
         self._follow_publishes()
         self._follow_functions()
         self._check_app_closed()
-        self._changed()
+        if unchanged:
+            _LOGGER.debug(
+                "%s: the state says nothing new (only its time), only the clock followers are told", self.base
+            )
+        self._changed(clock_only=unchanged)
 
     @callback
     def _on_system(self, msg: ReceiveMessage) -> None:

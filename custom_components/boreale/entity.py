@@ -17,6 +17,9 @@ class PlayGuardEntity(Entity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    # Counted from the state's time or from when the console spoke: written
+    # again by a state that only moved in time.
+    follows_clock = False
 
     def __init__(self, console: PlayGuardConsole, definition: EntityDef) -> None:
         self.console = console
@@ -29,7 +32,7 @@ class PlayGuardEntity(Entity):
             self._attr_entity_category = EntityCategory(definition.category)
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(self.console.async_add_listener(self._handle_update))
+        self.async_on_remove(self.console.async_add_listener(self._handle_update, clock=self.follows_clock))
 
     @callback
     def async_entity_id_changed(self, old_entity_id: str) -> None:
