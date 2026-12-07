@@ -1,0 +1,92 @@
+blueprint:
+  name: PlayGuard — spoken announcement before play ends
+  description: >-
+    Some minutes before play has to stop (the end of today's limit or bedtime,
+    whichever comes first, from the console's *Play ends* sensor), an Assist
+    satellite says it out loud, with the game being played. Needs an Assist
+    satellite (a Voice Assistant or any device that supports announcements).
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/announce.yaml
+  input:
+    play_ends:
+      name: Play ends
+      description: The console's *Play ends* sensor.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: sensor
+              device_class: timestamp
+    now_playing:
+      name: Now playing
+      description: The console's *Now playing* sensor.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+              domain: sensor
+    satellite:
+      name: Assist satellite
+      description: Where it is said (the room where the console is).
+      selector:
+        entity:
+          filter:
+            - domain: assist_satellite
+    before:
+      name: How long before
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: min
+    message:
+      name: Message
+      description: >-
+        What is said. `left` is the minutes left and `game` the game played
+        (empty when none is known).
+      default: >-
+        {{ left }} minutes left{{ (' on ' ~ game) if game else '' }}. Time to
+        save and wrap up.
+      selector:
+        text:
+          multiline: true
+    chime:
+      name: Chime first
+      description: Play the satellite's chime before the message.
+      default: true
+      selector:
+        boolean:
+
+mode: single
+max_exceeded: silent
+
+trigger_variables:
+  play_ends: !input play_ends
+  before: !input before
+
+triggers:
+  # True from `before` minutes before play ends until it does: fires once per
+  # game played (the sensor has no value when nobody plays).
+  - trigger: template
+    value_template: >-
+      {%- set at = states(play_ends) | as_datetime -%}
+      {{ at is not none and at - timedelta(minutes=before | int) <= now() < at }}
+
+variables:
+  play_ends: !input play_ends
+  now_playing: !input now_playing
+  game: "{{ states(now_playing) if states(now_playing) not in ['unknown', 'unavailable', ''] else '' }}"
+  left: "{{ ((states(play_ends) | as_datetime - now()).total_seconds() / 60) | round(0, 'ceil') | int }}"
+
+actions:
+  - action: assist_satellite.announce
+    target:
+      entity_id: !input satellite
+    data:
+      message: !input message
+      preannounce: !input chime

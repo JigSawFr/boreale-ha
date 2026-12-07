@@ -26,6 +26,7 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_mqtt_message,
     async_fire_time_changed,
+    async_mock_service,
 )
 import yaml
 
@@ -375,6 +376,69 @@ async def test_time_left_bedtime(
     await hass.async_block_till_done()
     assert [n["message"] for n in notified] == ["5 min left on Moonhop Odyssey before bedtime."]
     assert notified[0]["data"]["actions"] == []
+
+
+async def test_announce(hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, state, mqtt_mock) -> None:
+    """Some minutes before play ends, the satellite says it, with the game."""
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    state["timer"]["remaining_min"] = 20
+    publish(hass, "state", state)
+    await hass.async_block_till_done()
+    play_ends = _id(hass, "sensor", "play_ends")
+    ends = dt_util.parse_datetime(hass.states.get(play_ends).state)
+    inputs = {
+        "play_ends": play_ends,
+        "now_playing": _id(hass, "sensor", "now_playing"),
+        "satellite": "assist_satellite.kitchen",
+    }
+    freezer.move_to(ends - timedelta(minutes=12))
+    await _automation(hass, "announce.yaml", inputs)
+    _later(freezer, hass, 1)
+    await hass.async_block_till_done()
+    assert said == []
+    _later(freezer, hass, 1)  # 10 minutes left
+    await _soon(lambda: said)
+    [call] = said
+    assert call.data["entity_id"] == ["assist_satellite.kitchen"]
+    assert call.data["message"].startswith("10 minutes left on Moonhop Odyssey.")
+    assert call.data["preannounce"] is True
+
+
+@pytest.mark.parametrize(
+    ("free_when", "day_off", "limited"),
+    [("on", "on", True), ("on", "off", False), ("off", "off", True), ("off", "on", False)],
+)
+async def test_holidays(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, mqtt_mock, free_when, day_off, limited
+) -> None:
+    """On a day off the limit for today is set at the set time; other days, nothing."""
+    hass.states.async_set("calendar.holidays", day_off)
+    inputs = {
+        "console": _id(hass, "sensor", "now_playing"),
+        "free_day": "calendar.holidays",
+        "free_when": free_when,
+        "minutes": 240,
+    }
+    _local(freezer, hass, "05:59:00")
+    await _automation(hass, "holidays.yaml", inputs)
+    assert _orders(mqtt_mock, "max_screentime_today") == []
+    _local(freezer, hass, "06:00:01")
+    await hass.async_block_till_done()
+    assert _orders(mqtt_mock, "max_screentime_today") == (["240"] if limited else [])
+
+
+async def test_holidays_when_the_entity_changes(hass: HomeAssistant, setup, mqtt_mock) -> None:
+    hass.states.async_set("calendar.holidays", "off")
+    inputs = {"console": _id(hass, "sensor", "now_playing"), "free_day": "calendar.holidays", "minutes": 120}
+    await _automation(hass, "holidays.yaml", inputs)
+    hass.states.async_set("calendar.holidays", "unavailable")
+    hass.states.async_set("calendar.holidays", "on")
+    await hass.async_block_till_done()
+    assert _orders(mqtt_mock, "max_screentime_today") == []  # coming back from unavailable is not a change
+    hass.states.async_set("calendar.holidays", "off")
+    hass.states.async_set("calendar.holidays", "on")
+    await hass.async_block_till_done()
+    assert _orders(mqtt_mock, "max_screentime_today") == ["120"]
 
 
 async def test_console_offline(hass: HomeAssistant, freezer: FrozenDateTimeFactory, setup, phone, notified) -> None:

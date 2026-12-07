@@ -1,0 +1,97 @@
+blueprint:
+  name: PlayGuard — another limit on days off and holidays
+  description: >-
+    On the days an entity says are free (a school holidays calendar, a public
+    holidays or workday sensor, a schedule, a switch), the console's limit for
+    today is set to what you choose, early in the morning (and when the entity
+    changes). Other days are left to the console's own weekly limits. Needs
+    *Orders may change the play timer* on the console.
+  domain: automation
+  author: JigSawFr
+  homeassistant:
+    min_version: 2026.10.0
+  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/holidays.yaml
+  input:
+    console:
+      name: Console
+      description: Any entity of the console.
+      selector:
+        entity:
+          filter:
+            - integration: boreale
+    free_day:
+      name: Days off
+      description: >-
+        The entity that tells a day off: a calendar (school holidays), the
+        *Workday* sensor, a schedule, a switch or a helper.
+      selector:
+        entity:
+          filter:
+            - domain:
+                - calendar
+                - binary_sensor
+                - schedule
+                - input_boolean
+                - switch
+    free_when:
+      name: Days off when it is
+      description: >-
+        `on` for a calendar of holidays or a schedule; `off` for the *Workday*
+        sensor (it is on on working days).
+      default: "on"
+      selector:
+        select:
+          options:
+            - label: "On"
+              value: "on"
+            - label: "Off"
+              value: "off"
+    minutes:
+      name: Limit on those days
+      default: 180
+      selector:
+        number:
+          min: 0
+          max: 1440
+          step: 5
+          unit_of_measurement: min
+    at:
+      name: Set at
+      description: When the limit is set each morning.
+      default: "06:00:00"
+      selector:
+        time:
+
+mode: restart
+max_exceeded: silent
+
+trigger_variables:
+  free_day: !input free_day
+
+triggers:
+  - trigger: time
+    at: !input at
+  - trigger: state
+    entity_id: !input free_day
+    not_from:
+      - unavailable
+      - unknown
+    not_to:
+      - unavailable
+      - unknown
+
+conditions:
+  - condition: template
+    value_template: "{{ is_state(free_day, free_when) }}"
+
+variables:
+  free_day: !input free_day
+  free_when: !input free_when
+
+actions:
+  - action: boreale.set_limits
+    target:
+      entity_id: !input console
+    data:
+      day: today
+      minutes: !input minutes
