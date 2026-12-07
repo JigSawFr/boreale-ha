@@ -44,7 +44,7 @@ SITE_URL = HA.url
 # The language the legal texts are written in, the others translating it
 # (legal_translation, said on the other languages' legal page).
 ORIGINAL = "fr"
-OWNER = "JigSawFr"
+OWNER = "boreale-labs"
 REPO = "boreale-ha"
 # The documentation (the README, in French for French readers) and
 # PlayGuard's guide to its side of the link, on GitHub.

@@ -4,7 +4,7 @@
 
 A bug report with the console's diagnostics, a feature request, a fix in the French or
 English text: all welcome. [Getting help](.github/SUPPORT.md) says where each one goes,
-and what belongs to [PlayGuard](https://github.com/JigSawFr/PlayGuard) itself (what the
+and what belongs to [PlayGuard](https://github.com/boreale-labs/PlayGuard) itself (what the
 console does with an order, its *Remote access* settings, its own Home Assistant device).
 
 ## Set-up
@@ -153,7 +153,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `tests/` | One test module per part, PlayGuard's fixtures, the parity, translation and quality-scale checks |
 | `tools/` | The site's build and check (`build_site.py`, `check_site.py`), and `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`) |
 | `scripts/` | The per-module coverage gate, the release zip, the pre-release's version (`prerelease.py`), the Home Assistant logos (`render_branding.mjs`) |
-| `branding/` | The icon (a house around the aurora's night and a console) and the mark, from Boréale's brand kit (`branding/ha/` in JigSawFr/boreale, with the README's banner and icon, the social preview and the site's icons, copied by its `tools/sync_branding.py`: change them there); the logos, this repository's own, which `node scripts/render_branding.mjs` (Node and Playwright) renders to `brand/` |
+| `branding/` | The icon (a house around the aurora's night and a console) and the mark, from Boréale's brand kit (`branding/ha/` in boreale-labs/boreale, with the README's banner and icon, the social preview and the site's icons, copied by its `tools/sync_branding.py`: change them there); the logos, this repository's own, which `node scripts/render_branding.mjs` (Node and Playwright) renders to `brand/` |
 | `.github/readme/` | The README's images: the banner, the social preview (uploaded by hand in *Settings › General*), the screenshots (a demo console in a real Home Assistant) |
 
 ## Formats
@@ -188,7 +188,7 @@ which reads [conventional commits](https://www.conventionalcommits.org/), as Pla
   `vX.Y.Z` and publishes the release. `release-please.yml` then attaches **`boreale.zip`**
   (what the Marketplace installs, `hacs.json`'s `zip_release`), `SHA256SUMS.txt` and a
   [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations):
-  `gh attestation verify boreale.zip -R JigSawFr/boreale-ha` checks that a download was
+  `gh attestation verify boreale.zip -R boreale-labs/boreale-ha` checks that a download was
   built by this repository's CI. `scripts/package.py` gives the zip fixed dates (the tag's
   commit), order and modes, so the same tag gives the same bytes, and refuses a tag that is
   not `manifest.json`'s version.

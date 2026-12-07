@@ -7,14 +7,14 @@ Back to the [README](../README.md).
 - **Nintendo Switch** consoles (the original, the OLED model, the Lite)
   running Atmosphère and a PlayGuard that has *Console › Remote access*.
   What PlayGuard itself supports is in its
-  [compatibility](https://github.com/JigSawFr/PlayGuard/blob/main/docs/compatibility.md)
+  [compatibility](https://github.com/boreale-labs/PlayGuard/blob/main/docs/compatibility.md)
   page: tested on firmware 22.0.0 to 23.0.1 (Atmosphère 1.11.x to 1.12.1); on a newer
   firmware it opens read-only, and every order is refused until a release of
   PlayGuard supports it; before firmware 21.0.0, it has no play timer
   (limits, bedtime, extra time, blocking all games).
 - A console's **sysMMC and emuMMC** are two devices: each has its own
   parental controls and its own console id.
-- A **Lantern bridge** ([lantern-bridge](https://github.com/JigSawFr/lantern-bridge), with an MQTT broker in its settings): its status, counters and a rescan button. See *Set-up › A Lantern bridge*.
+- A **Lantern bridge** ([lantern-bridge](https://github.com/boreale-labs/lantern-bridge), with an MQTT broker in its settings): its status, counters and a rescan button. See *Set-up › A Lantern bridge*.
 - **Not supported**: the Nintendo Switch 2 (there is no Atmosphère for it),
   and a console without PlayGuard. For Nintendo's own Parental Controls app
   and account, see Home Assistant's *Nintendo Switch Parental Controls*
@@ -37,7 +37,7 @@ Back to the [README](../README.md).
    Remote access › MQTT / Home Assistant* (broker address, port, user name
    and password, the name in Home Assistant), then *Remote link* on. Its
    *Status* reads *Online*. PlayGuard's
-   [Home Assistant guide](https://github.com/JigSawFr/PlayGuard/blob/main/docs/home-assistant.md)
+   [Home Assistant guide](https://github.com/boreale-labs/PlayGuard/blob/main/docs/home-assistant.md)
    has the details, and the optional agent that keeps the link up while
    PlayGuard is closed.
 4. To change the limits, bedtime or extra time from Home Assistant: *Orders
@@ -51,7 +51,7 @@ From Home Assistant's [Marketplace](https://www.home-assistant.io/integrations/m
 (*Settings › Marketplace*, Home Assistant 2026.11 and later):
 
 1. *Settings › Marketplace › Add from link*: enter
-   `https://github.com/JigSawFr/boreale-ha`, type *Integration*; or the
+   `https://github.com/boreale-labs/boreale-ha`, type *Integration*; or the
    first button at the top of this page (My Home Assistant opens the
    repository in your Marketplace, and offers to add it). Adding a repository
    from a link asks you to connect a GitHub account, once. In PlayGuard,
@@ -76,10 +76,10 @@ update then offers the pre-releases too, and the release once it is out. Turn
 it back off to stay on releases: the next release replaces the pre-release.
 
 By hand: download `boreale.zip` from the
-[latest release](https://github.com/JigSawFr/boreale-ha/releases/latest),
+[latest release](https://github.com/boreale-labs/boreale-ha/releases/latest),
 extract it into a `custom_components/boreale` folder of your configuration,
 and restart Home Assistant. Each release's zip carries a build provenance
-attestation: `gh attestation verify boreale.zip -R JigSawFr/boreale-ha`
+attestation: `gh attestation verify boreale.zip -R boreale-labs/boreale-ha`
 checks that it was built by this repository's CI (`SHA256SUMS.txt`, next to
 it, has its checksum).
 

@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report privately through GitHub, from the repository's **Security** tab:
-[Report a vulnerability](https://github.com/JigSawFr/boreale-ha/security/advisories/new).
+[Report a vulnerability](https://github.com/boreale-labs/boreale-ha/security/advisories/new).
 That opens a private advisory visible only to you and the maintainer. Please do not open a
 public issue: the integration sends orders to a console that guards a child's play time,
 and a way around what PlayGuard allows is useful to exactly the people it is meant to hold
@@ -47,7 +47,7 @@ The latest release. Fixes are not backported.
   credentials of its own; Home Assistant's MQTT integration holds the broker's.
 - **PlayGuard itself.** What the console does with an order, the PIN, the agent sysmodule
   and the console's own Home Assistant discovery belong to PlayGuard: report them under
-  [its security policy](https://github.com/JigSawFr/PlayGuard/security/policy).
+  [its security policy](https://github.com/boreale-labs/PlayGuard/security/policy).
 - **Home Assistant.** The recorder, the MQTT integration, users and permissions belong to
   [Home Assistant's security policy](https://www.home-assistant.io/security/).
 - **Nintendo's parental controls.** Neither PlayGuard nor this integration is affiliated

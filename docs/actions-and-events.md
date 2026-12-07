@@ -70,7 +70,7 @@ them), with one of these event types:
 | Event type | When |
 |---|---|
 | `command_applied` | The order was carried out. |
-| `command_rejected` | The order was refused; `reason` says why (`policy_off`, `timer_writes_disabled`, `read_only`, `not_confirmed`, `out_of_range`, `no_such_profile` …, see PlayGuard's [protocol](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md)). |
+| `command_rejected` | The order was refused; `reason` says why (`policy_off`, `timer_writes_disabled`, `read_only`, `not_confirmed`, `out_of_range`, `no_such_profile` …, see PlayGuard's [protocol](https://github.com/boreale-labs/PlayGuard/blob/main/docs/sync-protocol.md)). |
 | `command_waiting` | The order waits for PlayGuard (the agent keeps it until PlayGuard confirms it, under *Ask on the console*). |
 | `play_started` | A game started (`game`, `app_id`). |
 | `play_stopped` | The game stopped: closed, suspended, or another one started (`play_stopped` comes first). |
@@ -172,7 +172,7 @@ lists:
 Nothing is polled: a console pushes over MQTT, and Home Assistant only
 listens. (A Lantern bridge pushes its state the same way, every 30 seconds.)
 A document that is too big (over 256 KiB, 1 MiB for the games list) or nested
-too deep is ignored, the last good one stays; see [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
+too deep is ignored, the last good one stays; see [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).
 
 - The console publishes its **state** when it changes, and every `poll_s`
   seconds for a fresh time stamp (30 by default, 10 to 300, in its

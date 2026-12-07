@@ -6,7 +6,7 @@ fifteen languages, as Boréale's other sites: English at the root, each other
 one in its folder (`/fr/`, `/fr-ca/`, `/de/` … `/zh-hant/`).
 
 What Boréale's sites share is `library/boreale-site`, a submodule
-(`JigSawFr/boreale-site`, its README): the languages, the brand's colours and
+(`boreale-labs/boreale-site`, its README): the languages, the brand's colours and
 fonts (`boreale.css`), the page chrome (`chrome.css`, `chrome.js`: the header
 with the menu of Boréale's sites, this site under *Integrations*, and the
 language menu, the sky, buttons, cards, sections' rhythm and footer), the
@@ -50,7 +50,7 @@ here. After a clone: `git submodule update --init`.
 - `assets/`: this site's own, `site.css` (the hero, the dashboard drawn
   beside it, the install steps, the other pages), the icons (`favicon.svg`, the mark; the PNGs and `favicon.ico`) and
   the social preview, from Boréale's brand kit (`branding/ha/` in
-  JigSawFr/boreale, copied by its `tools/sync_branding.py`). boreale-site's assets (`chrome.css` and `chrome.js` among them) are copied
+  boreale-labs/boreale, copied by its `tools/sync_branding.py`). boreale-site's assets (`chrome.css` and `chrome.js` among them) are copied
   beside them at the build; one of them here too stops it.
 - No contact address: the contact is the repository's issues, a security
   flaw its private advisories (`.well-known/security.txt`).

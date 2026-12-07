@@ -1,7 +1,7 @@
 """Constants of the Boréale integration (PlayGuard's module for now).
 
 The wire contract (topics, documents, orders) is PlayGuard's
-docs/sync-protocol.md: https://github.com/JigSawFr/PlayGuard
+docs/sync-protocol.md: https://github.com/boreale-labs/PlayGuard
 """
 
 from __future__ import annotations

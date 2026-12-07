@@ -10,7 +10,7 @@ body:
         diagnostics*. They hold the console's last state and its last diagnostic report,
         with the console's name, the profiles, account ids and game names left out.
         Something the console itself does with an order belongs to
-        [PlayGuard](https://github.com/JigSawFr/PlayGuard/issues/new/choose).
+        [PlayGuard](https://github.com/boreale-labs/PlayGuard/issues/new/choose).
 
   - type: textarea
     id: what

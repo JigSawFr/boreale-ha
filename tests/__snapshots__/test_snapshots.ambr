@@ -3132,7 +3132,7 @@
         'installed_version': '1.1.0',
         'latest_version': '1.4.0',
         'release_summary': 'PlayGuard 1.4.0',
-        'release_url': 'https://github.com/JigSawFr/PlayGuard/releases/tag/v1.4.0',
+        'release_url': 'https://github.com/boreale-labs/PlayGuard/releases/tag/v1.4.0',
         'skipped_version': None,
         'supported_features': 16,
         'title': 'PlayGuard',

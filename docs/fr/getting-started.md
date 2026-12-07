@@ -7,7 +7,7 @@ Retour au [README](../../README.fr.md).
 - Les consoles **Nintendo Switch** (le modèle d'origine, le modèle OLED, la
   Lite) sous Atmosphère, avec un PlayGuard qui a *Console › Accès à
   distance*. Ce que PlayGuard lui-même prend en charge est sur sa page
-  [compatibilité](https://github.com/JigSawFr/PlayGuard/blob/main/docs/fr/compatibility.md) :
+  [compatibilité](https://github.com/boreale-labs/PlayGuard/blob/main/docs/fr/compatibility.md) :
   testé sur les firmwares 22.0.0 à 23.0.1 (Atmosphère 1.11.x à 1.12.1) ; sur un firmware
   plus récent, il s'ouvre en lecture seule, et chaque ordre est refusé jusqu'à
   ce qu'une version de PlayGuard le prenne en charge ; avant le firmware 21.0.0,
@@ -15,7 +15,7 @@ Retour au [README](../../README.fr.md).
   console).
 - La **sysMMC et l'emuMMC** d'une console sont deux appareils : chacune a son
   propre contrôle parental et son propre identifiant de console.
-- Un **pont Lantern** ([lantern-bridge](https://github.com/JigSawFr/lantern-bridge), 0.1 ou plus récent) : son état, sa version et ses compteurs, poussés par MQTT. Voir *Configuration › Un pont Lantern*.
+- Un **pont Lantern** ([lantern-bridge](https://github.com/boreale-labs/lantern-bridge), 0.1 ou plus récent) : son état, sa version et ses compteurs, poussés par MQTT. Voir *Configuration › Un pont Lantern*.
 - **Non pris en charge** : la Nintendo Switch 2 (Atmosphère n'existe pas pour
   elle), et une console sans PlayGuard. Pour l'application et le compte
   Contrôle parental de Nintendo, voyez plutôt l'intégration *Nintendo Switch
@@ -38,7 +38,7 @@ Retour au [README](../../README.fr.md).
    Accès à distance › MQTT / Home Assistant* (adresse du broker, port, nom
    d'utilisateur et mot de passe, nom dans Home Assistant), puis *Lien à
    distance* activé. Son *État* affiche *En ligne*. Le
-   [guide Home Assistant](https://github.com/JigSawFr/PlayGuard/blob/main/docs/home-assistant.fr.md)
+   [guide Home Assistant](https://github.com/boreale-labs/PlayGuard/blob/main/docs/home-assistant.fr.md)
    de PlayGuard donne les détails, et l'agent facultatif qui garde le lien quand
    PlayGuard est fermé.
 4. Pour changer les limites, l'heure du coucher ou le temps en plus depuis Home
@@ -53,7 +53,7 @@ de Home Assistant (*Paramètres › Marketplace*, Home Assistant 2026.11 et
 suivants) :
 
 1. *Paramètres › Marketplace › Ajouter depuis un lien* : saisissez
-   `https://github.com/JigSawFr/boreale-ha`, type *Intégration* ; ou le
+   `https://github.com/boreale-labs/boreale-ha`, type *Intégration* ; ou le
    premier bouton en haut de cette page (My Home Assistant ouvre le dépôt dans
    votre Marketplace, et propose de l'ajouter). Ajouter un dépôt depuis un
    lien demande de connecter un compte GitHub, une fois. Dans PlayGuard,
@@ -79,10 +79,10 @@ aussi les pré-versions, et la version une fois publiée. Désactivez-le pour
 rester sur les versions : la prochaine remplace la pré-version.
 
 À la main : téléchargez `boreale.zip` depuis la
-[dernière version](https://github.com/JigSawFr/boreale-ha/releases/latest),
+[dernière version](https://github.com/boreale-labs/boreale-ha/releases/latest),
 extrayez-le dans un dossier `custom_components/boreale` de votre
 configuration, et redémarrez Home Assistant. Le zip de chaque version porte une
-attestation de provenance de build : `gh attestation verify boreale.zip -R JigSawFr/boreale-ha`
+attestation de provenance de build : `gh attestation verify boreale.zip -R boreale-labs/boreale-ha`
 vérifie qu'il a été construit par la CI de ce dépôt (`SHA256SUMS.txt`, à côté,
 donne sa somme de contrôle).
 

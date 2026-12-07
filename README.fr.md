@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/JigSawFr/boreale-ha/main/.github/readme/banner.png" alt="Boréale for Home Assistant" width="100%">
+<img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/banner.png" alt="Boréale for Home Assistant" width="100%">
 
 ### Boréale pour Home Assistant — Vos homebrews Switch, à la maison
 
 **Temps&nbsp;de&nbsp;jeu · Limites · Temps&nbsp;en&nbsp;plus · Coucher · Statistiques · MQTT&nbsp;local**
 
-[![validate](https://github.com/JigSawFr/boreale-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/JigSawFr/boreale-ha/actions/workflows/validate.yml)
-[![latest release](https://img.shields.io/github/v/release/JigSawFr/boreale-ha)](https://github.com/JigSawFr/boreale-ha/releases/latest)
+[![validate](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/boreale-labs/boreale-ha/actions/workflows/validate.yml)
+[![latest release](https://img.shields.io/github/v/release/boreale-labs/boreale-ha)](https://github.com/boreale-labs/boreale-ha/releases/latest)
 [![status: early preview](https://img.shields.io/badge/status-early%20preview-orange.svg)](https://boreale.dev/?utm_source=github&utm_medium=readme)
 [![Marketplace: custom](https://img.shields.io/badge/Marketplace-custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
-[![quality scale: platinum](https://img.shields.io/badge/quality%20scale-platinum-a8b5c5.svg)](https://github.com/JigSawFr/boreale-ha/blob/main/custom_components/boreale/quality_scale.yaml)
-[![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://github.com/JigSawFr/boreale-ha/blob/main/LICENSE)
+[![quality scale: platinum](https://img.shields.io/badge/quality%20scale-platinum-a8b5c5.svg)](https://github.com/boreale-labs/boreale-ha/blob/main/custom_components/boreale/quality_scale.yaml)
+[![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://github.com/boreale-labs/boreale-ha/blob/main/LICENSE)
 
-[English](https://github.com/JigSawFr/boreale-ha/blob/main/README.md) · **Français**
+[English](https://github.com/boreale-labs/boreale-ha/blob/main/README.md) · **Français**
 
-[![Ouvrez votre instance Home Assistant et ouvrez un dépôt dans la Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=JigSawFr&repository=boreale-ha&category=integration)
+[![Ouvrez votre instance Home Assistant et ouvrez un dépôt dans la Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=boreale-labs&repository=boreale-ha&category=integration)
 [![Ouvrez votre instance Home Assistant et commencez à configurer une nouvelle intégration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
 
 [**Installer**](#-installer) ·
@@ -23,16 +23,16 @@
 [**Documentation**](#-documentation) ·
 [**Entités**](docs/fr/entities.md) ·
 [**ha.boreale.dev**](https://ha.boreale.dev/fr/?utm_source=github&utm_medium=readme) ·
-[**PlayGuard**](https://github.com/JigSawFr/PlayGuard)
+[**PlayGuard**](https://github.com/boreale-labs/PlayGuard)
 
-<img src="https://raw.githubusercontent.com/JigSawFr/boreale-ha/main/.github/readme/dashboard.png" alt="La carte d'une console sur un tableau de bord : le temps restant aujourd'hui, le temps joué face à la limite, le jeu en cours, du temps en plus en un geste, l'heure du coucher et la semaine" width="100%">
+<img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/dashboard.png" alt="La carte d'une console sur un tableau de bord : le temps restant aujourd'hui, le temps joué face à la limite, le jeu en cours, du temps en plus en un geste, l'heure du coucher et la semaine" width="100%">
 
 </div>
 
 ---
 
 **Boréale for Home Assistant** est l'intégration Home Assistant de [Boréale](https://boreale.dev/fr/?utm_source=github&utm_medium=readme).
-Elle commence par [PlayGuard](https://github.com/JigSawFr/PlayGuard),
+Elle commence par [PlayGuard](https://github.com/boreale-labs/PlayGuard),
 le homebrew Nintendo Switch qui gère le contrôle parental de la console hors
 ligne : limites de temps de jeu, heure du coucher, restrictions, temps en plus,
 verrou de console. PlayGuard publie l'état de la console, son temps de jeu et
@@ -50,7 +50,7 @@ automatisation.
 
 > [!NOTE]
 > Il faut une Nintendo Switch sous Atmosphère avec
-> [PlayGuard](https://github.com/JigSawFr/PlayGuard), Home Assistant 2026.11 ou
+> [PlayGuard](https://github.com/boreale-labs/PlayGuard), Home Assistant 2026.11 ou
 > plus récent et un broker MQTT. La Nintendo Switch 2 n'est pas prise en charge.
 
 ## ✨ Fonctionnalités
@@ -72,12 +72,12 @@ automatisation.
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JigSawFr/boreale-ha/main/.github/readme/device.png" alt="La page de l'appareil de la console : ses contrôles, ses capteurs et son activité" width="72%">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/device.png" alt="La page de l'appareil de la console : ses contrôles, ses capteurs et son activité" width="72%">
   <br><sub><b>L'appareil de la console</b></sub>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JigSawFr/boreale-ha/main/.github/readme/discovered.png" alt="Une console trouvée sur le broker, proposée sous Découvertes" width="72%">
+  <img src="https://raw.githubusercontent.com/boreale-labs/boreale-ha/main/.github/readme/discovered.png" alt="Une console trouvée sur le broker, proposée sous Découvertes" width="72%">
   <br><sub><b>Trouvée sur le broker</b></sub>
 </p>
 
@@ -89,7 +89,7 @@ automatisation.
 
 Pas de console sous la main ? `scripts/dev.sh up` lance dans Docker un Home
 Assistant, un broker et des consoles simulées (jeux et prénoms fictifs), avec
-l'intégration montée depuis votre copie. Voir [CONTRIBUTING.md](https://github.com/JigSawFr/boreale-ha/blob/main/CONTRIBUTING.md) (en anglais).
+l'intégration montée depuis votre copie. Voir [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md) (en anglais).
 
 ## 📦 Installer
 
@@ -109,13 +109,13 @@ PlayGuard : [Prise en main](docs/fr/getting-started.md).
 
 ## 🤝 Contribuer
 
-- Un problème : [Obtenir de l'aide](https://github.com/JigSawFr/boreale-ha/blob/main/.github/SUPPORT.md) (en anglais) ; un rapport de bug demande les diagnostics de la console.
-- [CONTRIBUTING.md](https://github.com/JigSawFr/boreale-ha/blob/main/CONTRIBUTING.md) · [CHANGELOG.md](https://github.com/JigSawFr/boreale-ha/blob/main/CHANGELOG.md) · [CODE_OF_CONDUCT.md](https://github.com/JigSawFr/boreale-ha/blob/main/CODE_OF_CONDUCT.md) · [SECURITY.md](https://github.com/JigSawFr/boreale-ha/blob/main/SECURITY.md) (une faille s'y signale en privé, jamais dans un ticket public), tous en anglais.
+- Un problème : [Obtenir de l'aide](https://github.com/boreale-labs/boreale-ha/blob/main/.github/SUPPORT.md) (en anglais) ; un rapport de bug demande les diagnostics de la console.
+- [CONTRIBUTING.md](https://github.com/boreale-labs/boreale-ha/blob/main/CONTRIBUTING.md) · [CHANGELOG.md](https://github.com/boreale-labs/boreale-ha/blob/main/CHANGELOG.md) · [CODE_OF_CONDUCT.md](https://github.com/boreale-labs/boreale-ha/blob/main/CODE_OF_CONDUCT.md) · [SECURITY.md](https://github.com/boreale-labs/boreale-ha/blob/main/SECURITY.md) (une faille s'y signale en privé, jamais dans un ticket public), tous en anglais.
 - Soutenir PlayGuard : [GitHub Sponsors](https://github.com/sponsors/JigSawFr) ou [Ko-fi](https://ko-fi.com/jigsawfr).
 
 ## 🧭 Comment c'est fait
 
-[![Human-led, AI-assisted](https://raw.githubusercontent.com/JigSawFr/boreale/main/branding/badge-ai.svg)](https://boreale.dev/fr/how/?utm_source=github&utm_medium=readme)
+[![Human-led, AI-assisted](https://raw.githubusercontent.com/boreale-labs/boreale/main/branding/badge-ai.svg)](https://boreale.dev/fr/how/?utm_source=github&utm_medium=readme)
 
 Boréale pour Home Assistant est fait par [JigSawFr](https://github.com/JigSawFr),
 ingénieur full stack qui fait tourner du logiciel en production depuis des
@@ -133,6 +133,6 @@ sur [boreale.dev](https://boreale.dev/fr/how/?utm_source=github&utm_medium=readm
 
 ## 📜 Licence et crédits
 
-**GPLv3** (voir [`LICENSE`](https://github.com/JigSawFr/boreale-ha/blob/main/LICENSE)), comme PlayGuard. Maintenu par [JigSawFr](https://github.com/JigSawFr).
+**GPLv3** (voir [`LICENSE`](https://github.com/boreale-labs/boreale-ha/blob/main/LICENSE)), comme PlayGuard. Maintenu par [JigSawFr](https://github.com/JigSawFr).
 
 <sub>Ni affilié à Nintendo ni au projet Home Assistant, ni approuvé par eux. Nintendo Switch est une marque de Nintendo.</sub>

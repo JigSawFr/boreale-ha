@@ -73,7 +73,7 @@ dans un PlayGuard qui les a), avec l'un de ces types d'événements :
 | Type d'événement | Quand |
 |---|---|
 | `command_applied` | L'ordre a été exécuté. |
-| `command_rejected` | L'ordre a été refusé ; `reason` dit pourquoi (`policy_off`, `timer_writes_disabled`, `read_only`, `not_confirmed`, `out_of_range`, `no_such_profile`…, voir le [protocole](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md) de PlayGuard, en anglais). |
+| `command_rejected` | L'ordre a été refusé ; `reason` dit pourquoi (`policy_off`, `timer_writes_disabled`, `read_only`, `not_confirmed`, `out_of_range`, `no_such_profile`…, voir le [protocole](https://github.com/boreale-labs/PlayGuard/blob/main/docs/sync-protocol.md) de PlayGuard, en anglais). |
 | `command_waiting` | L'ordre attend PlayGuard (l'agent le garde jusqu'à ce que PlayGuard le confirme, avec *Demander sur la console*). |
 | `play_started` | Un jeu est lancé (`game`, `app_id`). |
 | `play_stopped` | Le jeu s'arrête : fermé, suspendu, ou un autre lancé (`play_stopped` vient d'abord). |
@@ -179,7 +179,7 @@ lists:
 Rien n'est interrogé : une console pousse par MQTT, et Home Assistant ne fait
 qu'écouter. (Le pont Lantern fait exception : il est lu toutes les 60 secondes en
 HTTP.)
-Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop imbriqué est ignoré, le dernier bon reste ; voir [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
+Un document trop gros (plus de 256 Kio, 1 Mio pour la liste des jeux) ou trop imbriqué est ignoré, le dernier bon reste ; voir [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).
 
 - La console publie son **état** quand il change, et toutes les `poll_s`
   secondes pour un horodatage frais (30 par défaut, de 10 à 300, dans son
