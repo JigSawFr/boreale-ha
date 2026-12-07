@@ -807,11 +807,11 @@
       "description": "在尚未支援的韌體上，PlayGuard 會以唯讀模式開啟，並拒絕所有指令。請在主機上更新 PlayGuard（檢查更新時會提示）。主機回報後，此問題就會消失。"
     },
     "taken_over": {
-      "title": "PlayGuard 現已更名為 Boréale for Nintendo Switch",
+      "title": "PlayGuard 現已更名為 Boréale",
       "description": "你的主機已從整合 {legacy} 遷移到 Boréale，實體、歷史紀錄和統計資料都已保留。使用其動作、觸發條件和條件（{legacy}.add_bonus_time、{legacy}.game_started、{legacy}.is_playing…）的自動化、腳本和藍圖現在必須改用 boreale.…：舊名稱已不再回應。完成後忽略此提示即可。"
     },
     "taken_over_installed": {
-      "title": "PlayGuard 現已更名為 Boréale for Nintendo Switch",
+      "title": "PlayGuard 現已更名為 Boréale",
       "description": "你的主機已從整合 {legacy} 遷移到 Boréale，實體、歷史紀錄和統計資料都已保留。使用其動作、觸發條件和條件（{legacy}.add_bonus_time、{legacy}.game_started、{legacy}.is_playing…）的自動化、腳本和藍圖現在必須改用 boreale.…：舊名稱已不再回應。完成後忽略此提示即可。\n\n舊整合仍已安裝：請在「設定 › Marketplace」中解除安裝 PlayGuard（Home Assistant 2026.11 之前為 HACS），或刪除資料夾 custom_components/{legacy}，然後重新啟動 Home Assistant。"
     },
     "bridge_source_down": {

@@ -197,7 +197,7 @@ suivants) :
    lien demande de connecter un compte GitHub, une fois. Dans PlayGuard,
    *Accès à distance › Home Assistant › Installer l'intégration Home
    Assistant* affiche les deux mêmes boutons en QR codes, pour un téléphone.
-2. Ouvrez **Boréale for Nintendo Switch**, puis *Installer* : la Marketplace
+2. Ouvrez **Boréale**, puis *Installer* : la Marketplace
    installe le `boreale.zip` de la dernière version (*⋮ › Installer une autre
    version* pour une autre), puis ouvre aussitôt la
    [configuration](#-configuration), sans redémarrage.
@@ -210,7 +210,7 @@ ajouté depuis un lien toutes les 48 heures, par le compte GitHub connecté.
 **Pré-versions** : ce que contient la prochaine version à ce stade, publié en
 `X.Y.Z-dev.N` à chaque changement (le journal des modifications de la version
 à venir dans ses notes). Pour les recevoir, activez l'interrupteur
-*Pré-version* de l'appareil du dépôt Boréale for Nintendo Switch dans
+*Pré-version* de l'appareil du dépôt Boréale dans
 *Paramètres › Appareils et services › Marketplace* (désactivé par défaut :
 activez-le d'abord sur la page de l'appareil) ; la mise à jour propose alors
 aussi les pré-versions, et la version une fois publiée. Désactivez-le pour
@@ -247,13 +247,13 @@ demander. Une réparation dit ensuite ce qui vous reste à faire :
 **Trouvée sur le broker.** Chaque console qui publie (PlayGuard ouvert, ou son
 agent actif) apparaît dans *Paramètres › Appareils et services › Découvertes* :
 
-1. Sélectionnez **Boréale for Nintendo Switch** sous *Découvertes*.
+1. Sélectionnez **Boréale** sous *Découvertes*.
 2. Confirmez la console (son nom et son identifiant sont affichés). Rien à saisir.
 
 **À la main** (une console qui n'est pas trouvée, ou un préfixe autre que
 `playguard`) :
 
-1. *Paramètres › Appareils et services › Ajouter une intégration › Boréale for Nintendo Switch*.
+1. *Paramètres › Appareils et services › Ajouter une intégration › Boréale*.
 2. L'intégration écoute le broker quelques secondes, et liste les consoles
    dont l'état y est et qui ne sont pas encore ajoutées (leur nom, leur
    identifiant, et leur préfixe quand ce n'est pas `playguard` ; sous un
@@ -276,7 +276,7 @@ ajoutée deux fois.
 MQTT*, le même que celui de Home Assistant). Il publie alors sous
 `lantern-bridge/<son identifiant>` et apparaît dans *Paramètres › Appareils et
 services › Découvertes* comme une console : confirmez-le. À la main :
-*Ajouter une intégration › Boréale for Nintendo Switch › Un pont Lantern*, et
+*Ajouter une intégration › Boréale › Un pont Lantern*, et
 le préfixe de topic (`lantern-bridge` sauf réglage contraire) ; le premier pont
 du broker pas encore configuré est ajouté. C'est une entrée et un appareil,
 reconnu par l'identifiant du pont : si son préfixe change, il suit par la
@@ -305,7 +305,7 @@ que celui que lit cette intégration.
 
 ## 🔧 Options et reconfiguration
 
-*Paramètres › Appareils et services › Boréale for Nintendo Switch › ⚙ (Configurer)* :
+*Paramètres › Appareils et services › Boréale › ⚙ (Configurer)* :
 
 | Option | Par défaut | Ce qu'elle fait |
 |---|---|---|
@@ -878,7 +878,7 @@ Un tableau de bord familial : le temps de jeu du jour et ce qui reste, le jeu
 en cours, du temps en plus d'un geste, le blocage de tous les jeux, les 14
 derniers jours, et les derniers jeux joués (depuis *Jeux installés*).
 Remplacez `living_room` et `a1b2c3d4` (l'identifiant de la
-console, *Paramètres › Appareils et services › Boréale for Nintendo Switch*) par les vôtres :
+console, *Paramètres › Appareils et services › Boréale*) par les vôtres :
 
 ```yaml
 type: vertical-stack
@@ -938,8 +938,7 @@ cards:
 Un tableau de bord pour un pont Lantern : sa santé, la bibliothèque et le
 trafic, les sources qui ne répondent pas (affichées seulement s'il y en a), la
 mise à jour, et un bouton qui relit les sources. Remplacez `shelf` par le nom
-de votre pont (*Paramètres › Appareils et services › Boréale for Nintendo
-Switch*, l'appareil du pont) :
+de votre pont (*Paramètres › Appareils et services › Boréale*, l'appareil du pont) :
 
 ```yaml
 type: vertical-stack
@@ -1190,20 +1189,20 @@ console passé minuit. Choisissez la statistique `playguard:<console id>_play_ti
 </details>
 
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et
-services › Boréale for Nintendo Switch › ⋮ › Télécharger les diagnostics* : les derniers documents
+services › Boréale › ⋮ › Télécharger les diagnostics* : les derniers documents
 et le dernier rapport de la console, sans les noms) et ouvrez un
 [ticket](https://github.com/JigSawFr/boreale-ha/issues).
 
 ## 🧹 Désinstallation
 
-1. *Paramètres › Appareils et services › Boréale for Nintendo Switch*, puis pour chaque console
+1. *Paramètres › Appareils et services › Boréale*, puis pour chaque console
    *⋮ › Supprimer*. Supprimer l'entrée d'une console demande à la console de
    publier de nouveau son propre appareil Home Assistant (une console en veille
    le fait quand elle sort de veille), et efface la version de l'intégration
    sur le broker (PlayGuard ne signale plus ses nouvelles versions) ; pour vous
    passer de l'appareil de la console, désactivez *Créer l'appareil dans Home
    Assistant* dans PlayGuard.
-2. *Paramètres › Marketplace › Boréale for Nintendo Switch › ⋮ › Désinstaller*
+2. *Paramètres › Marketplace › Boréale › ⋮ › Désinstaller*
    (la suppression de l'entrée de la dernière console le propose aussi) ; à la
    main : supprimez `custom_components/boreale`. Redémarrez Home Assistant.
 3. Les statistiques à long terme restent dans l'enregistreur : supprimez-les
@@ -1256,7 +1255,8 @@ Assistant. Les documents d'une console sont très en dessous des deux limites.
   noms ni les identifiants de compte).
 - Un problème de sécurité : en privé, comme le dit [SECURITY.md](https://github.com/JigSawFr/boreale-ha/blob/main/SECURITY.md)
   (en anglais), jamais dans un ticket public.
-- Travailler sur l'intégration (tests, couverture, échelle de qualité, parité
+- Travailler sur l'intégration (un Home Assistant de développement en une
+  commande avec `scripts/dev.sh up`, tests, couverture, échelle de qualité, parité
   avec la table des entités de PlayGuard, traductions, versions) :
   [CONTRIBUTING.md](https://github.com/JigSawFr/boreale-ha/blob/main/CONTRIBUTING.md) (en anglais). Les changements sont listés
   dans [CHANGELOG.md](https://github.com/JigSawFr/boreale-ha/blob/main/CHANGELOG.md).

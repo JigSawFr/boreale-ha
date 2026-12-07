@@ -1,0 +1,7 @@
+# Starting configuration of the development Home Assistant (dev/compose.yaml).
+default_config:
+
+logger:
+  default: warning
+  logs:
+    custom_components.boreale: debug

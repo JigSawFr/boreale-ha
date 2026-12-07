@@ -1,6 +1,6 @@
 {
   "domain": "boreale",
-  "name": "Boréale for Nintendo Switch",
+  "name": "Boréale",
   "after_dependencies": [
     "recorder"
   ],
