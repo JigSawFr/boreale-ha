@@ -149,7 +149,7 @@ desktop and axe's accessibility checks ([`site/README.md`](site/README.md)).
 | `statistics.py` | Finished days into the recorder's long-term statistics |
 | `repairs.py`, `diagnostics.py` | The fixable repair, the redacted diagnostics |
 | `brand/` | The integration's icon (from Boréale's brand kit) and logos (rendered from `branding/` by `scripts/render_branding.mjs`), for Home Assistant 2026.3+ |
-| `blueprints/automation/boreale/` | The blueprints the README offers to import (`tests/test_blueprints.py` sets each one up) |
+| `blueprints/automation/boreale/` | The blueprints the docs offer to import (`tests/test_blueprints.py` sets each one up) |
 | `tests/` | One test module per part, PlayGuard's fixtures, the parity, translation and quality-scale checks |
 | `tools/` | The site's build and check (`build_site.py`, `check_site.py`), and `fake_agent.py`, the made-up console and bridge agent (shared with `tests/broker/`) |
 | `scripts/` | The per-module coverage gate, the release zip, the pre-release's version (`prerelease.py`), the Home Assistant logos (`render_branding.mjs`) |
@@ -207,7 +207,10 @@ which reads [conventional commits](https://www.conventionalcommits.org/), as Pla
   CI run.
 - Dependabot moves the pinned actions and the test harness (`requirements_test.txt`, one
   per Home Assistant release) with `ci(deps)` titles. The minimum Home Assistant
-  (`hacs.json`, the README) moves by hand, when the integration needs it.
+  (`hacs.json`, the docs) moves by hand, when the integration needs it.
 
-When a change is visible to users, update [README.md](README.md) and
-[README.fr.md](README.fr.md) **both**.
+When a change is visible to users, update the docs and the site too: the README
+stays short (features, install, links), the detail lives in [`docs/`](docs/)
+and [`docs/fr/`](docs/fr/) (both languages), and in `site/`. Examples and
+blueprints are in `docs/examples.md` and `docs/fr/examples.md`
+(`tests/test_blueprints.py` reads them).
