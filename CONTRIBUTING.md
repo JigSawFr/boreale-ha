@@ -17,9 +17,35 @@ pip install -r requirements_test.txt    # Home Assistant 2026.10.1 and its test 
 pip install ruff==0.17.0
 ```
 
-To try it in a real Home Assistant, copy (or link) `custom_components/boreale` into the
+To try it in a real Home Assistant, the quickest way is the development environment below
+(one command, Docker). Or copy (or link) `custom_components/boreale` into the
 `custom_components` folder of a test configuration, with an MQTT broker and a console
-running PlayGuard with *Remote access* on, or the made-up agent below.
+running PlayGuard with *Remote access* on, or the made-up agent after it.
+
+### Try it in one command
+
+```sh
+scripts/dev.sh up
+```
+
+starts, with Docker, a throw-away Home Assistant (<http://localhost:8123>) with this
+integration mounted from the working tree, a Mosquitto that enforces the ACL of
+[`docs/broker-security.md`](docs/broker-security.md) (users `homeassistant`, `playguard`,
+`lantern-bridge`, password `dev`, port 1883 on `127.0.0.1` only), and two made-up agents
+(`tools/fake_agent.py`): a console with PlayGuard and PlayShelf, and a Lantern bridge.
+Once, in Home Assistant: create the user, add the *MQTT* integration (broker `mosquitto`,
+port 1883, user `homeassistant`, password `dev`), then *Boréale* (*Console*, id `a1b2c3d4`,
+then *Bridge*). The entities appear; blueprints are mounted too.
+
+| Command | |
+|---|---|
+| `scripts/dev.sh logs [service]` | follow the logs (Home Assistant by default; `console`, `bridge`, `mosquitto`) |
+| `scripts/dev.sh agent [console\|bridge]` | type the agent's commands (`bump`, `crash`, `return`, `leave`, `online`, `reject`, `quit`; detach with Ctrl-P Ctrl-Q) |
+| `scripts/dev.sh restart` | restart Home Assistant after a change in `custom_components/` |
+| `scripts/dev.sh down` / `reset` | stop / stop and forget the configuration |
+
+`dev/mosquitto/acl` is the page's ACL; `tests/test_dev_environment.py` checks that every
+rule is in the page, so change both together.
 
 ### Try it without a console
 

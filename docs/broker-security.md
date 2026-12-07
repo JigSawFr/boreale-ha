@@ -75,6 +75,9 @@ topic write lantern-bridge/+/event
 topic read  lantern-bridge/+/order/+
 ```
 
+The development environment (`scripts/dev.sh up`, see CONTRIBUTING.md) runs a Mosquitto with exactly
+these rules (`dev/mosquitto/acl`), a quick way to see them at work.
+
 To give each console its own user, named like the console's id (`living-room`), replace the
 `user playguard` block with patterns: `%u` is the user name.
 

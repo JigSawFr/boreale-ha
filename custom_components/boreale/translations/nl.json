@@ -807,11 +807,11 @@
       "description": "PlayGuard opent in alleen-lezen op een firmware die het nog niet ondersteunt, en weigert elke opdracht. Werk PlayGuard bij op de console (het biedt dat aan wanneer het op updates controleert). Deze melding verdwijnt zodra de console dat meldt."
     },
     "taken_over": {
-      "title": "PlayGuard is nu Boréale for Nintendo Switch",
+      "title": "PlayGuard is nu Boréale",
       "description": "Je consoles zijn verhuisd van de integratie {legacy} naar Boréale, met hun entiteiten, hun geschiedenis en hun statistieken. Automatiseringen, scripts en blueprints die de acties, triggers en voorwaarden ervan gebruiken ({legacy}.add_bonus_time, {legacy}.game_started, {legacy}.is_playing…) moeten nu boreale.… gebruiken: de oude namen reageren niet meer. Negeer dit zodra het klaar is."
     },
     "taken_over_installed": {
-      "title": "PlayGuard is nu Boréale for Nintendo Switch",
+      "title": "PlayGuard is nu Boréale",
       "description": "Je consoles zijn verhuisd van de integratie {legacy} naar Boréale, met hun entiteiten, hun geschiedenis en hun statistieken. Automatiseringen, scripts en blueprints die de acties, triggers en voorwaarden ervan gebruiken ({legacy}.add_bonus_time, {legacy}.game_started, {legacy}.is_playing…) moeten nu boreale.… gebruiken: de oude namen reageren niet meer. Negeer dit zodra het klaar is.\n\nDe oude integratie is nog geïnstalleerd: verwijder PlayGuard via Instellingen › Marketplace (vóór Home Assistant 2026.11 in HACS), of verwijder de map custom_components/{legacy}, en start Home Assistant opnieuw."
     },
     "bridge_source_down": {
