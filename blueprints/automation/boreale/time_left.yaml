@@ -10,7 +10,7 @@ blueprint:
   author: JigSawFr
   homeassistant:
     min_version: 2026.10.0
-  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/time_left.yaml
+  source_url: https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/time_left.yaml
   input:
     play_ends:
       name: Play ends

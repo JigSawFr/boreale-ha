@@ -33,7 +33,7 @@ _LOGGER = logging.getLogger(__name__)
 PARALLEL_UPDATES = 0
 # GitHub's releases: read again after six hours.
 CHECK_EVERY = timedelta(hours=6)
-RELEASES = "https://api.github.com/repos/JigSawFr/PlayGuard/releases/latest"
+RELEASES = "https://api.github.com/repos/boreale-labs/PlayGuard/releases/latest"
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 SUMMARY_MAX = 255  # Home Assistant's limit for release_summary
 

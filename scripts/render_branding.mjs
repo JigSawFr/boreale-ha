@@ -2,7 +2,7 @@
 // Assistant shows (custom_components/boreale/brand/logo.png and dark_logo.png,
 // 1065x256, each at @2x too). The icon, the mark, brand/icon.png and
 // icon@2x.png, the site's icons and favicons, the README's banner and icon and
-// the social preview come from Boréale's brand kit (JigSawFr/boreale,
+// the social preview come from Boréale's brand kit (boreale-labs/boreale,
 // branding/ha/, copied by its tools/sync_branding.py).
 // Needs Node and Playwright (Chromium); loads Sora from Google Fonts.
 //   node scripts/render_branding.mjs

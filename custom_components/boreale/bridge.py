@@ -1,6 +1,6 @@
 """A Lantern bridge: its state, pushed over MQTT.
 
-The bridge (https://github.com/JigSawFr/lantern-bridge) publishes under
+The bridge (https://github.com/boreale-labs/lantern-bridge) publishes under
 `<prefix>/<bridge id>`: `state`, a retained JSON document with a `schema`
 (this reads schema 1, and skips a newer one), and `availability` (`online` or
 `offline`, its last will), and `event`, one journal line as it happens (not
@@ -455,7 +455,7 @@ class BridgeRescan(BridgeEntity, ButtonEntity):
         await self.hub.async_rescan()
 
 
-RELEASE_PAGE = "https://github.com/JigSawFr/lantern-bridge/releases/tag/"
+RELEASE_PAGE = "https://github.com/boreale-labs/lantern-bridge/releases/tag/"
 
 
 class BridgeUpdate(BridgeEntity, UpdateEntity):

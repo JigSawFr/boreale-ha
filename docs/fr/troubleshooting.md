@@ -163,7 +163,7 @@ console passé minuit. Choisissez la statistique `playguard:<console id>_play_ti
 Pour tout le reste, téléchargez les diagnostics (*Paramètres › Appareils et
 services › Boréale › ⋮ › Télécharger les diagnostics* : les derniers documents
 et le dernier rapport de la console, sans les noms) et ouvrez un
-[ticket](https://github.com/JigSawFr/boreale-ha/issues).
+[ticket](https://github.com/boreale-labs/boreale-ha/issues).
 
 ## 🧹 Désinstallation
 
@@ -201,7 +201,7 @@ secondes, pour lister les
 consoles qui y sont. Chaque document porte un `schema` (absent : 1) : un
 schéma plus récent que celui de l'intégration n'est pas lu (une réparation le
 signale), un champ inconnu est ignoré. Le contrat est le
-[`docs/sync-protocol.md`](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md)
+[`docs/sync-protocol.md`](https://github.com/boreale-labs/PlayGuard/blob/main/docs/sync-protocol.md)
 de PlayGuard (en anglais).
 
 **Ce que le broker protège.** Quiconque peut publier sur les topics d'une
@@ -209,7 +209,7 @@ console peut lui envoyer un ordre ou inventer son état : c'est le broker qui
 décide qui le peut. Refuser les clients anonymes, passer par TLS, laisser Home
 Assistant n'écrire que les ordres `…/set` et sa version, et la console que son
 propre arbre. Un `acl_file` Mosquitto prêt à copier est dans
-[Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md)
+[Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md)
 (en anglais).
 
 **Les documents sont bornés.** Un document retenu de plus de 256 Kio (1 Mio pour

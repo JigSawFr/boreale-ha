@@ -1,7 +1,7 @@
 """Boréale: the Boréale homebrews in Home Assistant, through MQTT (for now
 PlayGuard, a Nintendo Switch's parental controls).
 
-PlayGuard (https://github.com/JigSawFr/PlayGuard) publishes the console's
+PlayGuard (https://github.com/boreale-labs/PlayGuard) publishes the console's
 state, play time and events on an MQTT broker and takes orders from it. This
 integration finds the consoles on the broker by itself, replaces the
 console's own Home Assistant discovery with the same entities, adds game names,

@@ -153,7 +153,7 @@ account's) in a
 For anything else, download the diagnostics (*Settings › Devices & services
 › PlayGuard › ⋮ › Download diagnostics*: the console's last documents and
 report, names left out) and open an
-[issue](https://github.com/JigSawFr/boreale-ha/issues).
+[issue](https://github.com/boreale-labs/boreale-ha/issues).
 
 ## 🧹 Removal
 
@@ -188,7 +188,7 @@ hand listens to `+/+/state`, `+/+/+/state` and `+/+/+/+/state` for a few
 seconds, to list the consoles there. Every document carries a `schema` (none is 1): one newer than
 the integration's is not read (a repair says so), a field it does not know is
 skipped. The contract is PlayGuard's
-[`docs/sync-protocol.md`](https://github.com/JigSawFr/PlayGuard/blob/main/docs/sync-protocol.md).
+[`docs/sync-protocol.md`](https://github.com/boreale-labs/PlayGuard/blob/main/docs/sync-protocol.md).
 
 **Documents are bounded.** A retained document heavier than 256 KiB (1 MiB for
 the games list, the one that grows with the library) or nested deeper than 32
@@ -200,4 +200,4 @@ exhaust Home Assistant's memory. A console's own documents are far below both.
 send it an order or make up its state: the broker decides who may. Refuse
 anonymous clients, use TLS, let Home Assistant write only the `…/set` orders
 and its version, and the console only its own tree. A ready-to-copy Mosquitto
-`acl_file` is in [Securing the broker](https://github.com/JigSawFr/boreale-ha/blob/main/docs/broker-security.md).
+`acl_file` is in [Securing the broker](https://github.com/boreale-labs/boreale-ha/blob/main/docs/broker-security.md).

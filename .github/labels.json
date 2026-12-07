@@ -1,7 +1,7 @@
 [
   { "name": "bug",              "color": "d73a4a", "description": "The integration does something it should not, or not something it should" },
   { "name": "enhancement",      "color": "a2eeef", "description": "Something the integration could do for a console that it does not yet" },
-  { "name": "playguard",        "color": "5319e7", "description": "Needs a change on the console's side first (JigSawFr/PlayGuard)" },
+  { "name": "playguard",        "color": "5319e7", "description": "Needs a change on the console's side first (boreale-labs/PlayGuard)" },
   { "name": "i18n",             "color": "1d76db", "description": "A translation, or a string that needs one" },
   { "name": "documentation",    "color": "0075ca", "description": "README, CONTRIBUTING or another Markdown file" },
   { "name": "dependencies",     "color": "0366d6", "description": "A pinned action or the test harness moves (Dependabot)" },

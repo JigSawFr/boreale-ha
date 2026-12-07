@@ -8,7 +8,7 @@ blueprint:
   author: JigSawFr
   homeassistant:
     min_version: 2026.10.0
-  source_url: https://github.com/JigSawFr/boreale-ha/blob/main/blueprints/automation/boreale/bridge_source_down.yaml
+  source_url: https://github.com/boreale-labs/boreale-ha/blob/main/blueprints/automation/boreale/bridge_source_down.yaml
   input:
     sources_down:
       name: Sources down
